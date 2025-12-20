@@ -5,7 +5,7 @@
       :ios-src="iosSrc"
       :alt="alt"
       ar
-      ar-modes="webxr scene-viewer quick-look"
+      ar-modes="scene-viewer quick-look"
       camera-controls
       auto-rotate
       shadow-intensity="1"

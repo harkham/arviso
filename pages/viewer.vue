@@ -47,6 +47,7 @@ watch(currentModelSrc, () => {
      const viewer = document.querySelector('model-viewer') as any
      if (viewer && viewer.activateAR) {
        try {
+         // Force native behavior note: activateAR() triggers the configured mode
          viewer.activateAR()
        } catch(e) {
          console.log('Auto-AR blocked', e)
