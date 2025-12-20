@@ -1,0 +1,15 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm install
+
+# We don't copy the rest here because we use volumes for development
+# But for the build step/first run we might need it.
+# The volume mapping in docker-compose handles the code sync.
+
+ENV NUXT_HOST=0.0.0.0
+ENV NUXT_PORT=3000
+
+CMD ["npm", "run", "dev"]
