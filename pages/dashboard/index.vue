@@ -208,8 +208,18 @@ const deleteModel = async (model: any) => {
         <div class="models-grid">
           <div v-for="model in models" :key="model.id" class="model-card">
              <div class="model-preview">
-                <span>3D</span>
-             </div>
+                <ClientOnly>
+                  <model-viewer 
+                    :src="`/storage/${model.file_path}`"
+                    camera-orbit="45deg 55deg 2.5m"
+                    disable-zoom
+                    disable-pan
+                    disable-tap
+                    interaction-prompt="none"
+                    loading="lazy"
+                  ></model-viewer>
+                </ClientOnly>
+              </div>
              <h4>{{ model.name }}</h4>
              <p>{{ model.description }}</p>
              <div class="card-actions">
@@ -455,15 +465,19 @@ const deleteModel = async (model: any) => {
 }
 
 .model-preview {
-  height: 120px;
+  height: 140px;
   background: rgba(0, 0, 0, 0.3);
   border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin-bottom: 12px;
-  color: var(--text-muted);
-  font-weight: bold;
+  overflow: hidden;
+  position: relative;
+}
+
+.model-preview model-viewer {
+  width: 100%;
+  height: 100%;
+  --poster-color: transparent;
+  pointer-events: none;
 }
 
 .model-card h4 {
