@@ -5,7 +5,7 @@ export const useAuth = () => {
 
     const login = async (credentials: any) => {
         try {
-            const { data, error } = await useFetch('http://localhost:8000/api/auth/login', {
+            const { data, error } = await useFetch('/api/auth/login', {
                 method: 'POST',
                 body: credentials
             })
@@ -29,7 +29,7 @@ export const useAuth = () => {
         if (!token.value) return
 
         try {
-            const { data, error } = await useFetch('http://localhost:8000/api/auth/me', {
+            const { data, error } = await useFetch('/api/auth/me', {
                 headers: {
                     Authorization: `Bearer ${token.value}`
                 }

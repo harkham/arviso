@@ -1,3 +1,57 @@
+<script setup lang="ts">
+const { user, token } = useAuth()
+const config = useRuntimeConfig()
+
+// Default model
+const defaultModel = 'https://modelviewer.dev/shared-assets/models/Astronaut.glb'
+const defaultIos = 'https://modelviewer.dev/shared-assets/models/Astronaut.usdz'
+
+const currentModelSrc = ref(defaultModel)
+// iOS src logic could be more complex (needs .usdz conversion), keeping default for now or null
+const currentModelIos = ref(defaultIos) 
+
+const userModels = ref<any[]>([])
+
+const route = useRoute()
+
+onMounted(async () => {
+  if (token.value) {
+    try {
+      const { data } = await useFetch('/api/models', {
+        headers: { Authorization: `Bearer ${token.value}` }
+      })
+      userModels.value = data.value as any[] || []
+      
+      // Auto-select model from query param
+      const modelId = route.query.modelId
+      if (modelId) {
+        const targetModel = userModels.value.find((m: any) => m.id == modelId)
+        if (targetModel) {
+          selectModel(targetModel)
+          // Try to auto-activate AR (may be blocked by browser policies without user gesture)
+          /* 
+           const viewer = document.querySelector('model-viewer') as any
+           if (viewer && viewer.activateAR) {
+             setTimeout(() => viewer.activateAR(), 500)
+           }
+          */
+        }
+      }
+    } catch (e) {
+      console.error('Failed to fetch models', e)
+    }
+  }
+})
+
+const selectModel = (model: any) => {
+  // Assuming the file path is relative to storage root
+  currentModelSrc.value = `/storage/${model.file_path}`
+  // Reset iOS src or handle conversion if applicable. For now, we keep default or set to null to avoid mismatch error?
+  // Ideally, we'd need a .usdz version for iOS AR.
+  currentModelIos.value = '' 
+}
+</script>
+
 <template>
   <div class="page-wrapper">
     <AppHeader />
@@ -23,11 +77,33 @@
             <div class="model-wrapper">
               <ClientOnly>
                 <ModelViewer 
-                  src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
-                  ios-src="https://modelviewer.dev/shared-assets/models/Astronaut.usdz"
-                  alt="A 3D model of an astronaut"
+                  :src="currentModelSrc"
+                  :ios-src="currentModelIos"
+                  alt="A 3D model"
+                  ar
+                  ar-modes="webxr scene-viewer quick-look"
+                  camera-controls
+                  auto-rotate
                 />
               </ClientOnly>
+
+              <!-- Model Selector Overlay -->
+              <div v-if="userModels.length > 0" class="model-selector">
+                <div 
+                  v-for="model in userModels" 
+                  :key="model.id" 
+                  class="model-thumb"
+                  @click="selectModel(model)"
+                  :class="{ active: currentModelSrc.includes(model.file_path) }"
+                >
+                  <div class="thumb-icon">3D</div>
+                  <span class="thumb-name">{{ model.name }}</span>
+                </div>
+              </div>
+              <div v-else-if="user" class="model-selector-empty">
+                 <NuxtLink to="/dashboard">Upload models</NuxtLink> to see them here.
+              </div>
+
             </div>
           </div>
         </div>
@@ -162,6 +238,77 @@
   background: radial-gradient(circle at center, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
   border-radius: 30px;
   position: relative;
+  overflow: hidden; /* Ensure selector doesn't spill out */
+}
+
+/* Model Selector Styles */
+.model-selector {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  max-width: 90%;
+  overflow-x: auto;
+  z-index: 20;
+}
+
+.model-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 12px;
+  transition: background 0.2s;
+  min-width: 80px;
+}
+
+.model-thumb:hover, .model-thumb.active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.thumb-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.thumb-name {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70px;
+}
+
+.model-selector-empty {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  background: var(--glass-bg);
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.model-selector-empty a {
+  color: var(--primary);
+  font-weight: bold;
 }
 
 .glow {

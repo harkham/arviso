@@ -32,7 +32,7 @@ onMounted(async () => {
 
 const updateProfile = async () => {
   try {
-    const { error } = await useFetch('http://localhost:8000/api/user/profile', {
+    const { error } = await useFetch('/api/user/profile', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.value}` },
       body: companyForm.value
@@ -47,7 +47,7 @@ const updateProfile = async () => {
 
 const fetchModels = async () => {
   try {
-    const { data } = await useFetch('http://localhost:8000/api/models', {
+    const { data } = await useFetch('/api/models', {
       headers: { Authorization: `Bearer ${token.value}` }
     })
     models.value = data.value as any[] || []
@@ -71,7 +71,7 @@ const uploadModel = async () => {
   formData.append('description', modelDesc.value)
 
   try {
-    const { error } = await useFetch('http://localhost:8000/api/models', {
+    const { error } = await useFetch('/api/models', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.value}` },
       body: formData
@@ -153,7 +153,10 @@ const uploadModel = async () => {
              </div>
              <h4>{{ model.name }}</h4>
              <p>{{ model.description }}</p>
-             <a :href="`http://localhost:8000/storage/${model.file_path}`" target="_blank" class="link-view">Download/View</a>
+             <div class="card-actions">
+               <NuxtLink :to="`/?modelId=${model.id}`" class="btn-view-ar">View in AR</NuxtLink>
+               <!-- Optional: Keep direct download if needed, or remove -->
+             </div>
           </div>
           <div v-if="models.length === 0" class="empty-state">
             No models uploaded yet.
@@ -378,10 +381,20 @@ const uploadModel = async () => {
   border-radius: 8px;
 }
 
-.link-view:hover {
-  background: var(--primary);
+.link-view, .btn-view-ar {
+  display: block;
+  text-align: center;
+  font-size: 13px;
   color: white;
-  border-color: var(--primary);
+  text-decoration: none;
+  background: var(--primary);
+  padding: 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.link-view:hover, .btn-view-ar:hover {
+  background: var(--primary-dark);
 }
 
 .empty-state {

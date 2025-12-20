@@ -41,5 +41,9 @@ export default defineNuxtConfig({
   experimental: {
     payloadExtraction: false
   },
-  devtools: { enabled: true }
+  devtools: { enabled: true },
+  routeRules: {
+    '/api/**': { proxy: 'http://web:80/api/**' },
+    '/storage/**': { proxy: 'http://web:80/storage/**' }
+  }
 })
