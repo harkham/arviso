@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class Model3DController extends Controller
 {
@@ -31,5 +32,23 @@ class Model3DController extends Controller
         }
 
         return response()->json(['error' => 'File not found'], 400);
+    }
+
+    public function destroy($id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        // Delete file from storage
+        if ($model->file_path && Storage::disk('public')->exists($model->file_path)) {
+            Storage::disk('public')->delete($model->file_path);
+        }
+
+        $model->delete();
+
+        return response()->json(['message' => 'Model deleted'], 200);
     }
 }

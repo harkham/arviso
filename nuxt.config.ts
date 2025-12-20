@@ -14,7 +14,10 @@ export default defineNuxtConfig({
   },
   vite: {
     server: {
-      allowedHosts: true
+      allowedHosts: true,
+      watch: {
+        ignored: ['**/api/**']
+      }
     }
   },
   app: {

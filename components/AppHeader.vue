@@ -10,13 +10,22 @@
         <!-- Add more links here if needed -->
       </nav>
 
-      <div class="auth-buttons">
+      <div class="auth-buttons" v-if="user">
+        <NuxtLink to="/dashboard" class="btn btn-ghost">Dashboard</NuxtLink>
+        <NuxtLink to="/studio" class="btn btn-primary">Open Studio</NuxtLink>
+      </div>
+      <div class="auth-buttons" v-else>
         <NuxtLink to="/login" class="btn btn-ghost">Log In</NuxtLink>
         <NuxtLink to="/signup" class="btn btn-primary">Get Started</NuxtLink>
       </div>
     </div>
   </header>
 </template>
+
+<script setup lang="ts">
+import { useAuth } from '~/composables/useAuth'
+const { user } = useAuth()
+</script>
 
 <style scoped>
 .app-header {

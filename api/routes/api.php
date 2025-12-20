@@ -20,4 +20,5 @@ Route::group([
     Route::post('user/profile', [App\Http\Controllers\UserProfileController::class, 'update']);
     Route::get('models', [App\Http\Controllers\Model3DController::class, 'index']);
     Route::post('models', [App\Http\Controllers\Model3DController::class, 'store']);
+    Route::delete('models/{id}', [App\Http\Controllers\Model3DController::class, 'destroy']);
 });

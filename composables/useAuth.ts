@@ -1,18 +1,17 @@
 
 export const useAuth = () => {
-    const token = useCookie('auth_token')
-    const user = useState('auth_user', () => null)
+    const token = useCookie('auth_token', {
+        maxAge: 60 * 60 * 24 * 7 // 7 days
+    })
+    const user = useState<any>('auth_user', () => null)
 
     const login = async (credentials: any) => {
         try {
-            const { data, error } = await useFetch('/api/auth/login', {
+            const result = await $fetch<any>('/api/auth/login', {
                 method: 'POST',
                 body: credentials
             })
 
-            if (error.value) throw error.value
-
-            const result = data.value as any
             token.value = result.access_token
 
             // Fetch user data immediately
@@ -29,16 +28,15 @@ export const useAuth = () => {
         if (!token.value) return
 
         try {
-            const { data, error } = await useFetch('/api/auth/me', {
+            const data = await $fetch<any>('/api/auth/me', {
                 headers: {
                     Authorization: `Bearer ${token.value}`
                 }
             })
 
-            if (error.value) throw error.value
-
-            user.value = data.value
+            user.value = data
         } catch (e) {
+            console.error('Fetch user failed', e)
             user.value = null
             token.value = null
         }
@@ -58,3 +56,4 @@ export const useAuth = () => {
         logout
     }
 }
+

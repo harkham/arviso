@@ -19,6 +19,9 @@ const modelName = ref('')
 const modelDesc = ref('')
 const uploading = ref(false)
 
+// Logo
+const logoFile = ref<File | null>(null)
+
 // Init data
 onMounted(async () => {
   if (user.value) {
@@ -32,25 +35,56 @@ onMounted(async () => {
 
 const updateProfile = async () => {
   try {
-    const { error } = await useFetch('/api/user/profile', {
+    const formData = new FormData()
+    formData.append('company_name', companyForm.value.company_name || '')
+    formData.append('company_description', companyForm.value.company_description || '')
+    
+    if (logoFile.value) {
+      formData.append('company_logo', logoFile.value)
+      console.log('Logo file:', logoFile.value.name, logoFile.value.size)
+    }
+
+    console.log('Sending profile update...')
+    const response = await fetch('/api/user/profile', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token.value}` },
-      body: companyForm.value
+      headers: { 
+        Authorization: `Bearer ${token.value}` 
+      },
+      body: formData
     })
-    if (error.value) throw error.value
-    alert('Profile updated!')
+    
+    const data = await response.json()
+    console.log('Response:', response.status, data)
+    
+    if (!response.ok) {
+      console.error('Update failed:', data)
+      throw new Error(data.message || 'Update failed')
+    }
+    
+    alert('Profil mis à jour !')
+    logoFile.value = null
     await fetchUser()
-  } catch (e) {
-    alert('Update failed')
+    // Sync companyForm with updated user data
+    if (user.value) {
+      companyForm.value = { ...user.value }
+    }
+  } catch (e: any) {
+    console.error('Error:', e)
+    alert('Échec de la mise à jour: ' + (e.message || 'Unknown error'))
   }
+}
+
+const handleLogoChange = (e: Event) => {
+  const target = e.target as HTMLInputElement
+  if (target.files && target.files[0]) logoFile.value = target.files[0]
 }
 
 const fetchModels = async () => {
   try {
-    const { data } = await useFetch('/api/models', {
+    const data = await $fetch('/api/models', {
       headers: { Authorization: `Bearer ${token.value}` }
     })
-    models.value = data.value as any[] || []
+    models.value = data as any[] || []
   } catch (e) {
     console.error(e)
   }
@@ -58,7 +92,7 @@ const fetchModels = async () => {
 
 const handleFileChange = (e: Event) => {
   const target = e.target as HTMLInputElement
-  if (target.files) modelFile.value = target.files[0]
+  if (target.files && target.files[0]) modelFile.value = target.files[0]
 }
 
 const uploadModel = async () => {
@@ -89,16 +123,36 @@ const uploadModel = async () => {
     uploading.value = false
   }
 }
+
+const deleteModel = async (model: any) => {
+  if (!confirm(`Supprimer "${model.name}" ? Cette action est irréversible.`)) return
+  
+  try {
+    const response = await fetch(`/api/models/${model.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+    
+    if (!response.ok) throw new Error('Delete failed')
+    
+    await fetchModels()
+  } catch (e) {
+    console.error(e)
+    alert('Échec de la suppression')
+  }
+}
 </script>
 
 <template>
   <div class="dashboard-page">
+    <AppHeader />
     <div class="dashboard-container">
       
       <!-- Header -->
       <div class="dashboard-header">
         <h1>Dashboard</h1>
         <div class="user-actions">
+           <NuxtLink to="/studio" class="btn-studio">✨ Open Studio</NuxtLink>
            <span>{{ user?.name }}</span>
            <button @click="useAuth().logout()" class="btn-logout">Logout</button>
         </div>
@@ -114,8 +168,13 @@ const uploadModel = async () => {
               <input v-model="companyForm.company_name" placeholder="Enter company name" />
             </div>
             <div class="form-group">
-              <label>Logo URL</label>
-              <input v-model="companyForm.company_logo" placeholder="https://..." />
+              <label>Logo</label>
+              <div class="logo-upload-area">
+                <img v-if="companyForm.company_logo" :src="`/storage/${companyForm.company_logo}`" class="logo-preview" alt="Logo" />
+                <div v-else class="logo-placeholder">No logo</div>
+                <input type="file" @change="handleLogoChange" accept="image/*" class="file-input" />
+                <span v-if="logoFile" class="file-name">{{ logoFile.name }}</span>
+              </div>
             </div>
             <div class="form-group full-width">
               <label>Description</label>
@@ -155,7 +214,7 @@ const uploadModel = async () => {
              <p>{{ model.description }}</p>
              <div class="card-actions">
                <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">View in AR</NuxtLink>
-               <!-- Optional: Keep direct download if needed, or remove -->
+               <button @click="deleteModel(model)" class="btn-delete" title="Supprimer">🗑️</button>
              </div>
           </div>
           <div v-if="models.length === 0" class="empty-state">
@@ -173,9 +232,26 @@ const uploadModel = async () => {
 <style scoped>
 .dashboard-page {
   min-height: 100vh;
-  padding: 40px 20px;
+  padding: 100px 20px 40px; /* Increased top padding for fixed header */
   position: relative;
   overflow-x: hidden;
+}
+
+.btn-studio {
+  text-decoration: none;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #c084fc 0%, #818cf8 100%);
+  color: white;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 4px 15px rgba(129, 140, 248, 0.3);
+  transition: all 0.3s ease;
+}
+
+.btn-studio:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(129, 140, 248, 0.5);
 }
 
 .dashboard-container {
@@ -303,6 +379,40 @@ const uploadModel = async () => {
   opacity: 0.9;
 }
 
+/* Logo Upload */
+.logo-upload-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.logo-preview {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--glass-border);
+}
+
+.logo-placeholder {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px dashed var(--glass-border);
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.file-name {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 /* Upload Section */
 .upload-section {
   background: rgba(255, 255, 255, 0.03);
@@ -395,6 +505,28 @@ const uploadModel = async () => {
 
 .link-view:hover, .btn-view-ar:hover {
   background: var(--primary-dark);
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-delete {
+  background: transparent;
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.btn-delete:hover {
+  background: #ef4444;
+  color: white;
 }
 
 .empty-state {
