@@ -154,7 +154,7 @@ const uploadModel = async () => {
              <h4>{{ model.name }}</h4>
              <p>{{ model.description }}</p>
              <div class="card-actions">
-               <NuxtLink :to="`/?modelId=${model.id}`" class="btn-view-ar">View in AR</NuxtLink>
+               <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">View in AR</NuxtLink>
                <!-- Optional: Keep direct download if needed, or remove -->
              </div>
           </div>
