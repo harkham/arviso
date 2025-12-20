@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+
+Route::group([
+    'middleware' => 'api',
+    'prefix' => 'auth'
+], function ($router) {
+    Route::post('login', [AuthController::class, 'login']);
+    Route::post('logout', [AuthController::class, 'logout']);
+    Route::post('refresh', [AuthController::class, 'refresh']);
+    Route::get('me', [AuthController::class, 'me']);
+});
+
+Route::group([
+    'middleware' => ['api', 'auth:api']
+], function ($router) {
+    Route::post('user/profile', [App\Http\Controllers\UserProfileController::class, 'update']);
+    Route::get('models', [App\Http\Controllers\Model3DController::class, 'index']);
+    Route::post('models', [App\Http\Controllers\Model3DController::class, 'store']);
+});

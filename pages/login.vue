@@ -1,7 +1,24 @@
+<script setup lang="ts">
+const { login } = useAuth()
+const email = ref('test@example.com')
+const password = ref('password')
+const loading = ref(false)
+
+const handleLogin = async () => {
+  loading.value = true
+  const success = await login({ email: email.value, password: password.value })
+  loading.value = false
+  
+  if (success) {
+    navigateTo('/dashboard')
+  } else {
+    alert('Invalid credentials')
+  }
+}
+</script>
+
 <template>
   <div class="auth-page">
-    <AppHeader />
-    
     <div class="auth-container">
       <div class="auth-card">
         <h2>Welcome Back</h2>
@@ -10,15 +27,17 @@
         <form @submit.prevent="handleLogin" class="auth-form">
           <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" id="email" placeholder="name@company.com" required>
+            <input v-model="email" type="email" id="email" placeholder="name@company.com" required>
           </div>
           
           <div class="form-group">
             <label for="password">Password</label>
-            <input type="password" id="password" placeholder="••••••••" required>
+            <input v-model="password" type="password" id="password" placeholder="Enter your password" required>
           </div>
           
-          <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+          <button type="submit" :disabled="loading" class="btn btn-primary btn-block">
+            {{ loading ? 'Signing in...' : 'Sign In' }}
+          </button>
         </form>
         
         <p class="auth-footer">
@@ -30,12 +49,6 @@
     <div class="glow glow-1"></div>
   </div>
 </template>
-
-<script setup>
-const handleLogin = () => {
-  alert('Login logic would go here!')
-}
-</script>
 
 <style scoped>
 .auth-page {
@@ -124,6 +137,11 @@ input:focus {
   background: var(--primary-dark);
 }
 
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .auth-footer {
   margin-top: 24px;
   text-align: center;
@@ -148,7 +166,7 @@ input:focus {
 }
 
 .glow-1 {
-  background: var(--primary);
+  background: var(--secondary);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
