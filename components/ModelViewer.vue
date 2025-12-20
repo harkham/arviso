@@ -15,18 +15,25 @@
       <div slot="progress-bar" class="progress-bar hide" slot-scope="scope">
           <div class="update-bar"></div>
       </div>
-      
-      <button slot="ar-button" class="ar-button">
-          View in your space
-      </button>
-
-      <div class="controls">
-        <div class="control-panel">
-           <h3>Controls</h3>
-           <button @click="toggleRotate">Toggle Rotation</button>
-           <button @click="resetCamera">Reset Camera</button>
-        </div>
+      <div class="controls-container">
+        <button class="btn-icon" @click="showControls = !showControls" title="Settings">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+        
+        <transition name="fade">
+          <div v-if="showControls" class="control-menu">
+             <button @click="toggleRotate" class="menu-item">
+                <span>Auto-Rotate</span>
+             </button>
+             <button @click="resetCamera" class="menu-item">
+                <span>Reset View</span>
+             </button>
+          </div>
+        </transition>
       </div>
+
+      <!-- AR Overlay Slot -->
+      <slot name="overlay"></slot>
     </model-viewer>
   </div>
 </template>
@@ -41,6 +48,7 @@ const props = defineProps({
 })
 
 const viewerRef = ref(null)
+const showControls = ref(false)
 
 const toggleRotate = () => {
   const viewer = viewerRef.value
@@ -95,44 +103,82 @@ const resetCamera = () => {
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.controls {
+.controls-container {
   position: absolute;
   top: 20px;
   right: 20px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  padding: 16px;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 10px;
-  max-width: 200px;
+  z-index: 100;
 }
 
-.control-panel h3 {
-  margin: 0 0 10px 0;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #666;
-}
-
-.control-panel button {
-  width: 100%;
-  padding: 8px 12px;
-  background: #0070f3;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: 500;
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  color: white; /* Depends on background, assuming dark theme or mixed */
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  margin-bottom: 8px;
+  transition: all 0.2s;
+}
+
+/* Adjust icon color for light background of the viewer */
+.btn-icon {
+  background: rgba(255, 255, 255, 0.6);
+  color: #333;
+}
+
+.btn-icon:hover {
+  background: rgba(255, 255, 255, 0.8);
+  transform: scale(1.05);
+}
+
+.control-menu {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 140px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.menu-item {
+  background: transparent;
+  border: none;
+  padding: 10px;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
   transition: background 0.2s;
 }
 
-.control-panel button:hover {
-  background: #0051a2;
+.menu-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 
 /* Hide loading bar when done (simplified) */

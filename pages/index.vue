@@ -11,6 +11,7 @@ const currentModelSrc = ref(defaultModel)
 const currentModelIos = ref(defaultIos) 
 
 const userModels = ref<any[]>([])
+const showList = ref(false)
 
 const route = useRoute()
 
@@ -84,26 +85,40 @@ const selectModel = (model: any) => {
                   ar-modes="webxr scene-viewer quick-look"
                   camera-controls
                   auto-rotate
-                />
-              </ClientOnly>
-
-              <!-- Model Selector Overlay -->
-              <div v-if="userModels.length > 0" class="model-selector">
-                <div 
-                  v-for="model in userModels" 
-                  :key="model.id" 
-                  class="model-thumb"
-                  @click="selectModel(model)"
-                  :class="{ active: currentModelSrc.includes(model.file_path) }"
                 >
-                  <div class="thumb-icon">3D</div>
-                  <span class="thumb-name">{{ model.name }}</span>
-                </div>
-              </div>
-              <div v-else-if="user" class="model-selector-empty">
-                 <NuxtLink to="/dashboard">Upload models</NuxtLink> to see them here.
-              </div>
+                  <template #overlay>
+                    <!-- Model Selector Overlay -->
+                    <div class="ar-overlay-controls">
+                      <button 
+                        v-if="userModels.length > 0" 
+                        class="btn-toggle-list"
+                        @click="showList = !showList"
+                      >
+                        {{ showList ? 'Hide Models' : 'Change Model' }}
+                      </button>
 
+                      <transition name="fade">
+                        <div v-if="showList && userModels.length > 0" class="model-selector">
+                          <div 
+                            v-for="model in userModels" 
+                            :key="model.id" 
+                            class="model-thumb"
+                            @click="selectModel(model)"
+                            :class="{ active: currentModelSrc.includes(model.file_path) }"
+                          >
+                            <div class="thumb-icon">3D</div>
+                            <span class="thumb-name">{{ model.name }}</span>
+                          </div>
+                        </div>
+                      </transition>
+                      
+                      <div v-if="user && userModels.length === 0" class="model-selector-empty">
+                         <NuxtLink to="/dashboard">Upload models</NuxtLink> to see them here.
+                      </div>
+                    </div>
+                  </template>
+                </ModelViewer>
+              </ClientOnly>
             </div>
           </div>
         </div>
@@ -241,12 +256,46 @@ const selectModel = (model: any) => {
   overflow: hidden; /* Ensure selector doesn't spill out */
 }
 
-/* Model Selector Styles */
-.model-selector {
+/* AR Controls Container */
+.ar-overlay-controls {
   position: absolute;
   top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 1000;
+  pointer-events: none; /* Let clicks pass through empty areas */
+}
+
+.btn-toggle-list {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+
+.btn-toggle-list:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Model Selector Styles */
+.model-selector {
+  /* Position relative to the container now */
+  position: relative; 
+  top: auto;
+  left: auto;
+  transform: none;
+  
   display: flex;
   gap: 12px;
   padding: 10px;
@@ -256,7 +305,18 @@ const selectModel = (model: any) => {
   border-radius: 16px;
   max-width: 90%;
   overflow-x: auto;
-  z-index: 20;
+  pointer-events: auto;
+}
+
+/* Transition */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 
 .model-thumb {
@@ -296,10 +356,7 @@ const selectModel = (model: any) => {
 }
 
 .model-selector-empty {
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  pointer-events: auto;
   padding: 10px 20px;
   background: var(--glass-bg);
   border-radius: 20px;
