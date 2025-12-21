@@ -60,19 +60,23 @@ const plans = [
       'SLA garanti'
     ],
     limitations: [],
-    cta: 'Contacter les ventes',
+    cta: 'Passer à Enterprise',
     popular: false,
     value: 'enterprise'
   }
 ]
 
-const currentPlan = computed(() => user.value?.plan || 'free')
+const currentPlan = computed(() => user.value ? (user.value.plan || 'free') : null)
+const router = useRouter()
 
 const selectPlan = (plan: string) => {
-  if (plan === 'enterprise') {
-    window.location.href = 'mailto:contact@arviso.com?subject=ARVISO Enterprise'
-  } else {
-    // Future: Stripe integration
+  if (!user.value) {
+    router.push({ path: '/signup', query: { plan } })
+    return
+  }
+
+  // Future: Stripe integration for all paid plans
+  if (plan !== 'free') {
     alert('Intégration paiement bientôt disponible !')
   }
 }
@@ -94,7 +98,7 @@ const selectPlan = (plan: string) => {
             v-for="plan in plans" 
             :key="plan.value" 
             class="plan-card"
-            :class="{ popular: plan.popular, current: currentPlan === plan.value }"
+            :class="[plan.value, { popular: plan.popular, current: currentPlan === plan.value }]"
           >
             <div v-if="plan.popular" class="popular-badge">Le plus populaire</div>
             <div v-if="currentPlan === plan.value" class="current-badge">Plan actuel</div>
@@ -109,11 +113,19 @@ const selectPlan = (plan: string) => {
 
             <button 
               class="btn-plan"
-              :class="{ 'btn-primary': plan.popular, 'btn-outline': !plan.popular }"
+              :class="[
+                plan.value,
+                { 
+                  'btn-outline': plan.value === 'free',
+                  'btn-primary': plan.value !== 'free' 
+                }
+              ]"
               :disabled="currentPlan === plan.value"
               @click="selectPlan(plan.value)"
             >
-              {{ currentPlan === plan.value ? 'Plan actuel' : plan.cta }}
+              <span v-if="currentPlan === plan.value">Plan actuel</span>
+              <span v-else-if="!user">Commencer</span>
+              <span v-else>{{ plan.cta }}</span>
             </button>
 
             <ul class="features-list">
@@ -216,8 +228,20 @@ const selectPlan = (plan: string) => {
 }
 
 .plan-card.popular {
-  border-color: var(--primary);
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+  /* Pro Card Style */
+}
+
+/* Specific Plan Colors */
+.plan-card.pro {
+  border-color: #8b5cf6;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.1) 0%, transparent 100%);
+  box-shadow: 0 10px 40px rgba(139, 92, 246, 0.15);
+}
+
+.plan-card.enterprise {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, transparent 100%);
+  box-shadow: 0 10px 40px rgba(245, 158, 11, 0.15);
 }
 
 .plan-card.current {
@@ -229,13 +253,16 @@ const selectPlan = (plan: string) => {
   top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
   color: white;
   padding: 6px 16px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
 }
+
+/* Specific Badge for Enterprise maybe? Or just keep "Populaire" only for Pro */
 
 .current-badge {
   position: absolute;
@@ -287,8 +314,21 @@ const selectPlan = (plan: string) => {
 }
 
 .btn-plan.btn-primary {
-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+  /* Default primary fallback */
+  background: var(--primary);
   color: white;
+}
+
+.btn-plan.pro {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: white;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+
+.btn-plan.enterprise {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
 }
 
 .btn-plan.btn-outline {

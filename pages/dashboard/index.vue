@@ -519,11 +519,18 @@ onMounted(async () => {
           📦 Produits
         </button>
         <button 
-          @click="activeTab = 'activity'" 
+          @click="activeTab = 'stats'" 
           class="tab-btn" 
-          :class="{ active: activeTab === 'activity' }"
+          :class="{ active: activeTab === 'stats' }"
         >
-          📈 Activité
+          📊 Statistiques
+        </button>
+        <button 
+          @click="activeTab = 'showroom'" 
+          class="tab-btn" 
+          :class="{ active: activeTab === 'showroom' }"
+        >
+          🌐 Showroom
         </button>
         <button 
           @click="activeTab = 'settings'" 
@@ -642,12 +649,15 @@ onMounted(async () => {
         </div>
       </div>
 
-      <!-- Tab: Activity -->
-      <div v-if="activeTab === 'activity'" class="tab-content">
+      <!-- Tab: Stats -->
+      <div v-if="activeTab === 'stats'" class="tab-content">
         <!-- Analytics Chart -->
         <div v-if="analytics" class="dashboard-card">
           <div class="card-header-flex">
-            <h2>📊 Statistiques</h2>
+            <h2>
+              📊 Statistiques
+              <span class="premium-badge">PRO</span>
+            </h2>
             <div class="period-toggle">
               <button 
                 :class="{ active: analyticsPeriod === 7 }" 
@@ -667,12 +677,12 @@ onMounted(async () => {
               <div class="stat-label">Vues totales</div>
             </div>
             <div class="stat-card">
-              <div class="stat-value">{{ leads.length }}</div>
-              <div class="stat-label">Demandes reçues</div>
-            </div>
-            <div class="stat-card">
               <div class="stat-value">{{ models.length }}</div>
               <div class="stat-label">Modèles actifs</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">{{ collections.length }}</div>
+              <div class="stat-label">Collections</div>
             </div>
           </div>
           
@@ -697,12 +707,9 @@ onMounted(async () => {
             </div>
           </div>
           
-          <!-- Pro: Model Breakdown -->
+          <!-- Model Breakdown -->
           <div v-if="analytics.model_breakdown && analytics.model_breakdown.length > 0" class="model-breakdown">
-            <h3>
-              Vues par modèle 
-              <span class="premium-badge">PRO</span>
-            </h3>
+            <h3>Vues par modèle</h3>
             <table class="breakdown-table">
               <thead>
                 <tr>
@@ -757,64 +764,135 @@ onMounted(async () => {
             </div>
           </form>
         </div>
+      </div>
 
-        <!-- Showroom Settings -->
-        <div class="dashboard-card">
-          <h2>🌐 Configuration Showroom</h2>
-          <p class="card-subtitle">Personnalisez votre espace public</p>
-          
-          <div class="showroom-form">
-            <div class="form-row">
-              <label class="toggle-label">
-                <input type="checkbox" v-model="showroomForm.showroom_enabled" @change="updateShowroom" class="toggle-input" />
-                <span class="toggle-switch"></span>
-                <span>Activer le Showroom</span>
-              </label>
+      <!-- Tab: Showroom -->
+      <div v-if="activeTab === 'showroom'" class="tab-content showroom-tab">
+        
+        <!-- Status Card -->
+        <div class="showroom-status-card" :class="{ active: showroomForm.showroom_enabled }">
+          <div class="status-content">
+            <div class="status-icon">{{ showroomForm.showroom_enabled ? '🟢' : '🔴' }}</div>
+            <div class="status-text">
+              <h3>{{ showroomForm.showroom_enabled ? 'Showroom Actif' : 'Showroom Désactivé' }}</h3>
+              <p>{{ showroomForm.showroom_enabled ? 'Votre showroom est visible publiquement' : 'Activez votre showroom pour le rendre accessible' }}</p>
             </div>
+          </div>
+          <label class="big-toggle">
+            <input type="checkbox" v-model="showroomForm.showroom_enabled" @change="updateShowroom" />
+            <span class="toggle-track">
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
 
-            <div v-if="showroomForm.showroom_enabled" class="showroom-options">
+        <div v-if="showroomForm.showroom_enabled" class="showroom-sections">
+          
+          <!-- URL & Access Section -->
+          <div class="dashboard-card showroom-section">
+            <div class="section-header">
+              <span class="section-icon">🔗</span>
+              <h3>Lien Public</h3>
+            </div>
+            <div class="url-config">
               <div class="form-group">
-                <label>Slug URL (Adresse web)</label>
-                <div class="input-with-prefix">
-                  <span class="prefix">arviso.com/showroom/</span>
-                  <input v-model="showroomForm.showroom_slug" placeholder="mon-entreprise" pattern="[a-z0-9-]+" />
+                <label>Adresse de votre showroom</label>
+                <div class="slug-input-group">
+                  <span class="slug-prefix">{{ window?.location?.origin }}/showroom/</span>
+                  <input 
+                    v-model="showroomForm.showroom_slug" 
+                    placeholder="mon-entreprise" 
+                    pattern="[a-z0-9-]+"
+                    class="slug-input"
+                  />
                 </div>
               </div>
+              <div v-if="showroomUrl" class="url-actions">
+                <div class="live-url">
+                  <span class="url-badge">URL Active</span>
+                  <a :href="showroomUrl" target="_blank" class="url-link">{{ showroomUrl }}</a>
+                </div>
+                <div class="url-buttons">
+                  <button type="button" @click="copyShowroomUrl" class="btn-action">
+                    📋 Copier le lien
+                  </button>
+                  <button type="button" @click="openShowroomQR" class="btn-action">
+                    📱 QR Code
+                  </button>
+                  <a :href="showroomUrl" target="_blank" class="btn-action primary">
+                    🔗 Ouvrir le Showroom
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
 
+          <!-- Theme Section -->
+          <div class="dashboard-card showroom-section">
+            <div class="section-header">
+              <span class="section-icon">🎨</span>
+              <h3>Apparence</h3>
+            </div>
+            <div class="theme-config">
               <div class="form-group">
                 <label>Couleur principale</label>
-                <div class="color-picker-wrapper">
-                  <input type="color" v-model="showroomForm.theme_color" class="color-input" />
-                  <span class="color-value">{{ showroomForm.theme_color }}</span>
+                <p class="form-hint">Cette couleur sera utilisée pour les boutons et accents</p>
+                <div class="color-picker-row">
+                  <input type="color" v-model="showroomForm.theme_color" class="color-picker-large" />
+                  <div class="color-preview" :style="{ background: showroomForm.theme_color }">
+                    <span class="color-hex">{{ showroomForm.theme_color }}</span>
+                  </div>
+                  <div class="color-presets">
+                    <button 
+                      v-for="color in ['#6366f1', '#8b5cf6', '#ec4899', '#ef4444', '#f59e0b', '#10b981']" 
+                      :key="color"
+                      @click="showroomForm.theme_color = color"
+                      class="color-preset"
+                      :style="{ background: color }"
+                      :class="{ active: showroomForm.theme_color === color }"
+                    ></button>
+                  </div>
                 </div>
-              </div>
-
-              <!-- Banner Upload (Premium only) -->
-              <div class="form-group banner-upload">
-                <label>
-                  Bannière Header 
-                  <span class="premium-badge">PRO</span>
-                </label>
-                <p class="form-hint">Image de fond en filigrane (1920x400 recommandé)</p>
-                <div v-if="showroomForm.showroom_banner" class="banner-preview">
-                  <img :src="`/storage/${showroomForm.showroom_banner}`" alt="Bannière" />
-                  <button type="button" @click="removeBanner" class="btn-remove-banner">✕</button>
-                </div>
-                <label v-else class="banner-upload-btn">
-                  <input type="file" @change="handleBannerChange" accept="image/*" hidden />
-                  🖼️ Télécharger une bannière
-                </label>
-              </div>
-
-              <div v-if="showroomUrl" class="showroom-url-box">
-                <span class="url-text">{{ showroomUrl }}</span>
-                <button type="button" @click="copyShowroomUrl" class="btn-copy">📋 Copier</button>
-                <a :href="showroomUrl" target="_blank" class="btn-preview">🔗 Voir en ligne</a>
               </div>
             </div>
-
-            <button type="button" @click="updateShowroom" class="btn btn-primary">💾 Sauvegarder Showroom</button>
           </div>
+
+          <!-- Banner Section (Premium) -->
+          <div class="dashboard-card showroom-section premium-section">
+            <div class="section-header">
+              <span class="section-icon">🖼️</span>
+              <h3>Bannière Header</h3>
+              <span class="premium-badge">PRO</span>
+            </div>
+            <p class="section-desc">Ajoutez une image de fond en filigrane pour personnaliser l'en-tête de votre showroom</p>
+            
+            <div class="banner-config">
+              <div v-if="showroomForm.showroom_banner" class="banner-current">
+                <img :src="`/storage/${showroomForm.showroom_banner}`" alt="Bannière actuelle" />
+                <div class="banner-overlay">
+                  <button type="button" @click="removeBanner" class="btn-remove">
+                    🗑️ Supprimer
+                  </button>
+                </div>
+              </div>
+              <label v-else class="banner-upload-zone">
+                <input type="file" @change="handleBannerChange" accept="image/*" hidden />
+                <div class="upload-content">
+                  <span class="upload-icon">📤</span>
+                  <span class="upload-text">Cliquez pour télécharger</span>
+                  <span class="upload-hint">PNG, JPG, WebP • 1920×400 recommandé</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Save Button -->
+          <div class="showroom-save">
+            <button type="button" @click="updateShowroom" class="btn-save-showroom">
+              💾 Sauvegarder les modifications
+            </button>
+          </div>
+
         </div>
       </div>
 
@@ -1973,6 +2051,35 @@ onMounted(async () => {
   border-radius: 16px;
 }
 
+/* Responsive: Dashboard Header & Usage Bar */
+@media (max-width: 768px) {
+  .dashboard-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .dashboard-header h1 {
+    font-size: 24px;
+  }
+  
+  .usage-bar {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  
+  .usage-item {
+    flex: 1;
+    min-width: 100px;
+  }
+  
+  .plan-badge {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+}
+
 .usage-item {
   min-width: 140px;
 }
@@ -2018,18 +2125,23 @@ onMounted(async () => {
 }
 
 .plan-badge.free {
-  background: rgba(100, 116, 139, 0.3);
+  background: rgba(148, 163, 184, 0.2);
   color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
 }
 
 .plan-badge.pro {
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  color: white;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(99, 102, 241, 0.2));
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
 }
 
 .plan-badge.enterprise {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: white;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(249, 115, 22, 0.2));
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.1);
 }
 
 /* Period Toggle */
@@ -2148,5 +2260,396 @@ onMounted(async () => {
   text-align: right;
   font-weight: 600;
   color: var(--primary);
+}
+
+/* ========== SHOWROOM TAB ========== */
+.showroom-tab {
+  max-width: 900px;
+}
+
+.showroom-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* Status Card */
+.showroom-status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 20px;
+  padding: 28px 32px;
+  transition: all 0.4s ease;
+}
+
+.showroom-status-card.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.status-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.status-icon {
+  font-size: 36px;
+}
+
+.status-text h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.status-text p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* Big Toggle */
+.big-toggle {
+  position: relative;
+  cursor: pointer;
+}
+
+.big-toggle input {
+  opacity: 0;
+  position: absolute;
+}
+
+.toggle-track {
+  display: block;
+  width: 64px;
+  height: 36px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 18px;
+  position: relative;
+  transition: background 0.3s;
+}
+
+.big-toggle input:checked + .toggle-track {
+  background: #10b981;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.3s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.big-toggle input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(28px);
+}
+
+/* Section Headers */
+.showroom-section {
+  padding: 28px !important;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-icon {
+  font-size: 24px;
+}
+
+.section-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.section-desc {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: -10px 0 20px;
+}
+
+/* URL Config */
+.url-config {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.slug-input-group {
+  display: flex;
+  align-items: center;
+  background: rgba(0,0,0,0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+}
+
+.slug-prefix {
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.slug-input {
+  flex: 1;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.slug-input:focus {
+  outline: none;
+}
+
+.url-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.live-url {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.url-badge {
+  padding: 4px 10px;
+  background: #10b981;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.url-link {
+  color: #818cf8;
+  text-decoration: none;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.url-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-action:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: var(--primary);
+}
+
+.btn-action.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn-action.primary:hover {
+  opacity: 0.9;
+}
+
+/* Color Picker */
+.color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.color-picker-large {
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.color-preview {
+  width: 120px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-hex {
+  color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.color-presets {
+  display: flex;
+  gap: 10px;
+}
+
+.color-preset {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.color-preset:hover {
+  transform: scale(1.1);
+}
+
+.color-preset.active {
+  border-color: white;
+  box-shadow: 0 0 12px rgba(255,255,255,0.5);
+}
+
+/* Banner Section */
+.premium-section {
+  border: 1px dashed rgba(245, 158, 11, 0.3);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.03) 0%, transparent 100%);
+}
+
+.banner-config {
+  margin-top: 16px;
+}
+
+.banner-current {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  max-height: 200px;
+}
+
+.banner-current img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.banner-current:hover .banner-overlay {
+  opacity: 1;
+}
+
+.btn-remove {
+  padding: 12px 24px;
+  background: rgba(239, 68, 68, 0.9);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.banner-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  border: 2px dashed var(--glass-border);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.banner-upload-zone:hover {
+  border-color: var(--primary);
+  background: rgba(99, 102, 241, 0.05);
+}
+
+.upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-icon {
+  font-size: 36px;
+}
+
+.upload-text {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.upload-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Save Button */
+.showroom-save {
+  margin-top: 8px;
+}
+
+.btn-save-showroom {
+  width: 100%;
+  padding: 18px 32px;
+  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+  border: none;
+  border-radius: 16px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-save-showroom:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
 }
 </style>

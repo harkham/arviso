@@ -3,9 +3,47 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
+    /**
+     * Register a new user.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function register(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8',
+            'plan' => 'nullable|string|in:free,pro,enterprise',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'plan' => $request->plan ?? 'free',
+        ]);
+
+        $token = auth('api')->login($user);
+
+        return response()->json([
+            'message' => 'Compte créé avec succès !',
+            'access_token' => $token,
+            'token_type' => 'bearer',
+            'user' => $user,
+        ], 201);
+    }
+
     /**
      * Get a JWT via given credentials.
      *

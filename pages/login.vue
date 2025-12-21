@@ -1,47 +1,55 @@
 <script setup lang="ts">
 const { login } = useAuth()
-const email = ref('test@example.com')
-const password = ref('password')
+const toast = useToast()
+const email = ref('')
+const password = ref('')
 const loading = ref(false)
+const error = ref('')
 
 const handleLogin = async () => {
+  error.value = ''
   loading.value = true
   const success = await login({ email: email.value, password: password.value })
   loading.value = false
   
   if (success) {
+    toast.success('Connexion réussie !')
     navigateTo('/dashboard')
   } else {
-    alert('Invalid credentials')
+    error.value = 'Email ou mot de passe incorrect'
   }
 }
 </script>
 
 <template>
   <div class="auth-page">
+    <AppHeader />
+    
     <div class="auth-container">
       <div class="auth-card">
-        <h2>Welcome Back</h2>
-        <p class="auth-subtitle">Sign in to your account</p>
+        <h2>Bon retour !</h2>
+        <p class="auth-subtitle">Connectez-vous à votre compte</p>
         
         <form @submit.prevent="handleLogin" class="auth-form">
           <div class="form-group">
             <label for="email">Email</label>
-            <input v-model="email" type="email" id="email" placeholder="name@company.com" required>
+            <input v-model="email" type="email" id="email" placeholder="vous@entreprise.com" required>
           </div>
           
           <div class="form-group">
-            <label for="password">Password</label>
-            <input v-model="password" type="password" id="password" placeholder="Enter your password" required>
+            <label for="password">Mot de passe</label>
+            <input v-model="password" type="password" id="password" placeholder="Votre mot de passe" required>
           </div>
+
+          <div v-if="error" class="error-message">{{ error }}</div>
           
           <button type="submit" :disabled="loading" class="btn btn-primary btn-block">
-            {{ loading ? 'Signing in...' : 'Sign In' }}
+            {{ loading ? 'Connexion...' : 'Se connecter' }}
           </button>
         </form>
         
         <p class="auth-footer">
-          Don't have an account? <NuxtLink to="/signup">Sign up</NuxtLink>
+          Pas encore de compte ? <NuxtLink to="/signup">Créer un compte</NuxtLink>
         </p>
       </div>
     </div>
@@ -140,6 +148,17 @@ input:focus {
 .btn-primary:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.error-message {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: #f87171;
+  margin-bottom: 16px;
+  text-align: center;
+  font-size: 14px;
 }
 
 .auth-footer {

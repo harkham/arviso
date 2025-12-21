@@ -12,7 +12,6 @@
 
       <div class="header-right">
         <div class="auth-buttons" v-if="user">
-          <span class="user-name">{{ user.name }}</span>
           <NuxtLink to="/dashboard" class="btn btn-ghost">Dashboard</NuxtLink>
           <NuxtLink to="/studio" class="btn btn-studio">✨ Studio</NuxtLink>
           <button @click="logout" class="btn btn-logout">Déconnexion</button>
@@ -111,14 +110,6 @@ const { user, logout } = useAuth()
   box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
 }
 
-.user-name {
-  color: var(--text-muted);
-  font-size: 14px;
-  padding-right: 10px;
-  border-right: 1px solid var(--glass-border);
-  margin-right: 10px;
-}
-
 .btn-studio {
   background: linear-gradient(135deg, #c084fc 0%, #818cf8 100%);
   color: white;
@@ -160,32 +151,45 @@ const { user, logout } = useAuth()
   color: var(--text-color);
 }
 
-.lang-switcher {
-  display: flex;
-  gap: 4px;
-  background: rgba(255,255,255,0.05);
-  padding: 4px;
-  border-radius: 8px;
+/* Responsive Mobile */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 12px;
+  }
+  
+  .logo {
+    font-size: 20px;
+  }
+  
+  .nav-links {
+    display: none;
+  }
+  
+  .auth-buttons {
+    gap: 8px;
+  }
+  
+  .btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  
+  .btn-ghost {
+    display: none;
+  }
+  
+  .btn-studio {
+    padding: 8px 14px;
+  }
+  
+  .btn-logout {
+    padding: 8px 12px;
+  }
 }
 
-.lang-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.lang-btn:hover {
-  color: var(--text-color);
-}
-
-.lang-btn.active {
-  background: var(--primary);
-  color: white;
+@media (max-width: 480px) {
+  .btn-logout {
+    display: none;
+  }
 }
 </style>
