@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Lead;
 use App\Models\User;
+use App\Models\Model3D;
+use App\Mail\ProductQuestion;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class LeadsController extends Controller
 {
     /**
-     * Submit a lead (public endpoint)
+     * Submit a product question (public endpoint)
      */
     public function store(Request $request, $slug)
     {
@@ -24,19 +26,33 @@ class LeadsController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email',
-            'phone' => 'nullable|string|max:50',
-            'company' => 'nullable|string|max:255',
-            'message' => 'nullable|string|max:2000',
-            'model_id' => 'nullable|exists:models_3d,id',
+            'message' => 'required|string|max:2000',
+            'model_id' => 'nullable|integer',
         ]);
 
-        $validated['user_id'] = $user->id;
+        // Find the product if model_id provided
+        $product = null;
+        if (!empty($validated['model_id'])) {
+            $product = Model3D::where('id', $validated['model_id'])
+                ->where('user_id', $user->id)
+                ->first();
+        }
 
-        $lead = Lead::create($validated);
+        if (!$product) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+
+        // Send email to showroom owner
+        try {
+            Mail::to($user->email)->send(new ProductQuestion($validated, $product, $user));
+        } catch (\Exception $e) {
+            // Log error but still return success (SMTP may not be configured)
+            \Log::warning('Failed to send product question email: ' . $e->getMessage());
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'Votre demande a été envoyée !',
+            'message' => 'Votre question a été envoyée !',
         ], 201);
     }
 

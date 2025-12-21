@@ -271,23 +271,19 @@ const submitContact = async () => {
               </table>
             </div>
             
-            <!-- Contact Form Toggle -->
+            <!-- Question Form Toggle -->
             <button v-if="!showContactForm" @click="showContactForm = true" class="btn-contact">
-              📧 Demander un devis
+              ❓ Poser une question
             </button>
             
-            <!-- Contact Form -->
+            <!-- Question Form -->
             <div v-else class="contact-form">
-              <h3>Demande de devis</h3>
+              <h3>Votre question</h3>
               <div class="form-row">
                 <input v-model="contactForm.name" placeholder="Votre nom *" required />
                 <input v-model="contactForm.email" type="email" placeholder="Email *" required />
               </div>
-              <div class="form-row">
-                <input v-model="contactForm.phone" placeholder="Téléphone" />
-                <input v-model="contactForm.company" placeholder="Société" />
-              </div>
-              <textarea v-model="contactForm.message" rows="3" placeholder="Votre message..."></textarea>
+              <textarea v-model="contactForm.message" rows="4" placeholder="Votre question sur ce produit..." required></textarea>
               <div class="form-actions">
                 <button type="button" @click="showContactForm = false" class="btn-cancel">Annuler</button>
                 <button @click="submitContact" :disabled="submitting" class="btn-submit">

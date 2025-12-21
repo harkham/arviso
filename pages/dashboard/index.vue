@@ -719,32 +719,6 @@ onMounted(async () => {
             </table>
           </div>
         </div>
-
-        <!-- Leads -->
-        <div class="dashboard-card">
-          <h2>📧 Demandes de Devis ({{ leads.length }})</h2>
-          <div v-if="leads.length === 0" class="empty-state">
-            Aucune demande reçue pour le moment.
-          </div>
-          <div v-else class="leads-list">
-            <div v-for="lead in leads" :key="lead.id" class="lead-card">
-              <div class="lead-header">
-                <strong>{{ lead.name }}</strong>
-                <span class="lead-date">{{ new Date(lead.created_at).toLocaleDateString('fr-FR') }}</span>
-              </div>
-              <div class="lead-info">
-                <span>📧 {{ lead.email }}</span>
-                <span v-if="lead.phone">📞 {{ lead.phone }}</span>
-                <span v-if="lead.company">🏢 {{ lead.company }}</span>
-              </div>
-              <div v-if="lead.model" class="lead-model">
-                Produit : <strong>{{ lead.model.name }}</strong>
-              </div>
-              <div v-if="lead.message" class="lead-message">{{ lead.message }}</div>
-              <button @click="deleteLead(lead)" class="btn-delete-lead">🗑️</button>
-            </div>
-          </div>
-        </div>
       </div>
 
       <!-- Tab: Settings -->
