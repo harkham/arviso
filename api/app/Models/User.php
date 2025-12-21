@@ -77,4 +77,14 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(\App\Models\Model3D::class);
     }
+
+    public function leads()
+    {
+        return $this->hasMany(\App\Models\Lead::class);
+    }
+
+    public function collections()
+    {
+        return $this->hasMany(\App\Models\Collection::class);
+    }
 }

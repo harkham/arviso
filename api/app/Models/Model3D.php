@@ -16,12 +16,38 @@ class Model3D extends Model
         'user_id',
         'name',
         'description',
+        'long_description',
         'file_path',
         'visibility',
+        'price',
+        'currency',
+        'specifications',
+        'category',
+        'collection_id',
+        'status',
+        'view_count',
+    ];
+
+    protected $casts = [
+        'specifications' => 'array',
+        'price' => 'decimal:2',
+        'view_count' => 'integer',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
     }
+
+    public function collection()
+    {
+        return $this->belongsTo(Collection::class);
+    }
+
+    public function views()
+    {
+        return $this->hasMany(ModelView::class, 'model_id');
+    }
 }
+
+

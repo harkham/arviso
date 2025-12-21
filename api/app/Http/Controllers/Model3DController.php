@@ -71,4 +71,31 @@ class Model3DController extends Controller
             'model' => $model
         ]);
     }
+
+    public function update(Request $request, $id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'description' => 'nullable|string|max:500',
+            'long_description' => 'nullable|string',
+            'price' => 'nullable|numeric|min:0',
+            'currency' => 'nullable|string|max:3',
+            'specifications' => 'nullable|array',
+            'category' => 'nullable|string|max:100',
+            'status' => 'nullable|in:available,out_of_stock,coming_soon,discontinued',
+        ]);
+
+        $model->update($validated);
+
+        return response()->json([
+            'message' => 'Model updated',
+            'model' => $model
+        ]);
+    }
 }

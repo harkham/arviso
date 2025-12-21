@@ -20,11 +20,19 @@ class ShowroomController extends Controller
             return response()->json(['error' => 'Showroom not found'], 404);
         }
 
-        // Get only public/featured models
+        // Get only public/featured models with collection
         $models = $user->models3d()
+            ->with('collection:id,name,color')
             ->whereIn('visibility', ['public', 'featured'])
             ->orderByRaw("FIELD(visibility, 'featured', 'public')")
             ->get();
+
+        // Get collections that have public models
+        $collectionIds = $models->pluck('collection_id')->filter()->unique();
+        $collections = $user->collections()
+            ->whereIn('id', $collectionIds)
+            ->orderBy('sort_order')
+            ->get(['id', 'name', 'color']);
 
         return response()->json([
             'company' => [
@@ -33,7 +41,9 @@ class ShowroomController extends Controller
                 'description' => $user->company_description,
                 'theme_color' => $user->theme_color ?? '#6366f1',
             ],
-            'models' => $models
+            'models' => $models,
+            'collections' => $collections
         ]);
     }
 }
+

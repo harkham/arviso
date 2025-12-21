@@ -37,16 +37,6 @@ const showroomUrl = computed(() => {
   return ''
 })
 
-// Init data
-onMounted(async () => {
-  if (user.value) {
-    syncForms()
-  } else {
-    await fetchUser()
-    if (user.value) syncForms()
-  }
-  await fetchModels()
-})
 
 const syncForms = () => {
   if (!user.value) return
@@ -202,6 +192,195 @@ const copyShowroomUrl = () => {
   navigator.clipboard.writeText(showroomUrl.value)
   alert('URL copiée !')
 }
+
+// Edit Modal
+const editingModel = ref<any>(null)
+const editForm = ref({
+  name: '',
+  description: '',
+  long_description: '',
+  price: null as number | null,
+  currency: 'EUR',
+  category: '',
+  status: 'available',
+  specifications: [] as { key: string; value: string }[]
+})
+
+const openEditModal = (model: any) => {
+  editingModel.value = model
+  editForm.value = {
+    name: model.name || '',
+    description: model.description || '',
+    long_description: model.long_description || '',
+    price: model.price ? parseFloat(model.price) : null,
+    currency: model.currency || 'EUR',
+    category: model.category || '',
+    status: model.status || 'available',
+    specifications: model.specifications 
+      ? Object.entries(model.specifications).map(([key, value]) => ({ key, value: value as string }))
+      : []
+  }
+}
+
+const closeEditModal = () => {
+  editingModel.value = null
+}
+
+const addSpec = () => {
+  editForm.value.specifications.push({ key: '', value: '' })
+}
+
+const removeSpec = (index: number) => {
+  editForm.value.specifications.splice(index, 1)
+}
+
+const saveModel = async () => {
+  if (!editingModel.value) return
+  
+  try {
+    // Convert specs array to object
+    const specsObject: Record<string, string> = {}
+    editForm.value.specifications.forEach(spec => {
+      if (spec.key.trim()) {
+        specsObject[spec.key.trim()] = spec.value
+      }
+    })
+
+    const response = await fetch(`/api/models/${editingModel.value.id}`, {
+      method: 'PUT',
+      headers: { 
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.value}` 
+      },
+      body: JSON.stringify({
+        name: editForm.value.name,
+        description: editForm.value.description,
+        long_description: editForm.value.long_description,
+        price: editForm.value.price,
+        currency: editForm.value.currency,
+        category: editForm.value.category,
+        status: editForm.value.status,
+        specifications: Object.keys(specsObject).length > 0 ? specsObject : null
+      })
+    })
+
+    if (!response.ok) throw new Error('Save failed')
+    
+    alert('Modèle mis à jour !')
+    closeEditModal()
+    await fetchModels()
+  } catch (e) {
+    alert('Échec de la sauvegarde')
+  }
+}
+
+const statusLabels: Record<string, string> = {
+  available: '✅ Disponible',
+  out_of_stock: '❌ Rupture',
+  coming_soon: '🔜 Bientôt',
+  discontinued: '⛔ Arrêté'
+}
+
+const formatPrice = (price: any, currency: string) => {
+  if (!price) return ''
+  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(price)
+}
+
+// Leads
+const leads = ref<any[]>([])
+const fetchLeads = async () => {
+  try {
+    leads.value = await $fetch('/api/leads', {
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+  } catch (e) {
+    console.error('Failed to fetch leads')
+  }
+}
+
+const deleteLead = async (lead: any) => {
+  if (!confirm('Supprimer ce lead ?')) return
+  
+  try {
+    await fetch(`/api/leads/${lead.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+    await fetchLeads()
+  } catch (e) {
+    alert('Échec de la suppression')
+  }
+}
+
+// Analytics
+const analytics = ref<any>(null)
+const fetchAnalytics = async () => {
+  try {
+    analytics.value = await $fetch('/api/analytics', {
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+  } catch (e) {
+    console.error('Failed to fetch analytics')
+  }
+}
+
+// Collections
+const collections = ref<any[]>([])
+const newCollectionName = ref('')
+
+const fetchCollections = async () => {
+  try {
+    collections.value = await $fetch('/api/collections', {
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+  } catch (e) {
+    console.error('Failed to fetch collections')
+  }
+}
+
+const createCollection = async () => {
+  if (!newCollectionName.value.trim()) return
+  
+  try {
+    await fetch('/api/collections', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.value}` 
+      },
+      body: JSON.stringify({ name: newCollectionName.value })
+    })
+    newCollectionName.value = ''
+    await fetchCollections()
+  } catch (e) {
+    alert('Échec de la création')
+  }
+}
+
+const deleteCollection = async (col: any) => {
+  if (!confirm(`Supprimer la collection "${col.name}" ?`)) return
+  
+  try {
+    await fetch(`/api/collections/${col.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+    await fetchCollections()
+  } catch (e) {
+    alert('Échec de la suppression')
+  }
+}
+
+// Fetch all data on mount
+onMounted(async () => {
+  if (user.value) {
+    syncForms()
+  } else {
+    await fetchUser()
+    if (user.value) syncForms()
+  }
+  await Promise.all([fetchModels(), fetchLeads(), fetchAnalytics(), fetchCollections()])
+})
 </script>
 
 <template>
@@ -323,6 +502,12 @@ const copyShowroomUrl = () => {
              <h4>{{ model.name }}</h4>
              <p>{{ model.description }}</p>
              
+             <!-- Price & Category -->
+             <div class="model-meta">
+               <span v-if="model.price" class="price-tag">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
+               <span v-if="model.category" class="category-tag">{{ model.category }}</span>
+             </div>
+             
              <!-- Visibility Select -->
              <div class="visibility-row">
                <select 
@@ -337,7 +522,8 @@ const copyShowroomUrl = () => {
              </div>
              
              <div class="card-actions">
-               <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">View in AR</NuxtLink>
+               <button @click="openEditModal(model)" class="btn-edit" title="Éditer">✏️</button>
+               <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">AR</NuxtLink>
                <button @click="deleteModel(model)" class="btn-delete" title="Supprimer">🗑️</button>
              </div>
           </div>
@@ -347,6 +533,153 @@ const copyShowroomUrl = () => {
         </div>
       </div>
 
+      <!-- Analytics Summary -->
+      <div v-if="analytics" class="dashboard-card">
+        <h2>📊 Statistiques</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value">{{ analytics.total_views }}</div>
+            <div class="stat-label">Vues totales</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ leads.length }}</div>
+            <div class="stat-label">Demandes reçues</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ models.length }}</div>
+            <div class="stat-label">Modèles</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">{{ collections.length }}</div>
+            <div class="stat-label">Collections</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leads -->
+      <div class="dashboard-card">
+        <h2>📧 Demandes de Devis ({{ leads.length }})</h2>
+        <div v-if="leads.length === 0" class="empty-state">
+          Aucune demande reçue pour le moment.
+        </div>
+        <div v-else class="leads-list">
+          <div v-for="lead in leads" :key="lead.id" class="lead-card">
+            <div class="lead-header">
+              <strong>{{ lead.name }}</strong>
+              <span class="lead-date">{{ new Date(lead.created_at).toLocaleDateString('fr-FR') }}</span>
+            </div>
+            <div class="lead-info">
+              <span>📧 {{ lead.email }}</span>
+              <span v-if="lead.phone">📞 {{ lead.phone }}</span>
+              <span v-if="lead.company">🏢 {{ lead.company }}</span>
+            </div>
+            <div v-if="lead.model" class="lead-model">
+              Produit : <strong>{{ lead.model.name }}</strong>
+            </div>
+            <div v-if="lead.message" class="lead-message">{{ lead.message }}</div>
+            <button @click="deleteLead(lead)" class="btn-delete-lead">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collections -->
+      <div class="dashboard-card">
+        <h2>📁 Collections</h2>
+        <div class="collection-form">
+          <input v-model="newCollectionName" placeholder="Nouvelle collection..." @keyup.enter="createCollection" />
+          <button @click="createCollection" class="btn btn-primary">+ Créer</button>
+        </div>
+        <div v-if="collections.length === 0" class="empty-state">
+          Aucune collection. Créez-en une pour organiser vos modèles.
+        </div>
+        <div v-else class="collections-list">
+          <div v-for="col in collections" :key="col.id" class="collection-item">
+            <div class="collection-info">
+              <span class="collection-color" :style="{ background: col.color }"></span>
+              <strong>{{ col.name }}</strong>
+              <span class="collection-count">{{ col.models_count || 0 }} modèle(s)</span>
+            </div>
+            <button @click="deleteCollection(col)" class="btn-delete-small">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    
+    <!-- Edit Modal -->
+    <div v-if="editingModel" class="modal-overlay" @click.self="closeEditModal">
+      <div class="edit-modal">
+        <div class="modal-header">
+          <h2>Éditer le produit</h2>
+          <button @click="closeEditModal" class="btn-close">✕</button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nom</label>
+            <input v-model="editForm.name" placeholder="Nom du produit" />
+          </div>
+          
+          <div class="form-group">
+            <label>Description courte</label>
+            <input v-model="editForm.description" placeholder="Description courte (max 500 car.)" />
+          </div>
+          
+          <div class="form-group">
+            <label>Description détaillée</label>
+            <textarea v-model="editForm.long_description" rows="4" placeholder="Description détaillée du produit..."></textarea>
+          </div>
+          
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Prix</label>
+              <input v-model.number="editForm.price" type="number" step="0.01" min="0" placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <label>Devise</label>
+              <select v-model="editForm.currency">
+                <option value="EUR">EUR (€)</option>
+                <option value="USD">USD ($)</option>
+                <option value="GBP">GBP (£)</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Catégorie</label>
+              <input v-model="editForm.category" placeholder="ex: Mobilier, Électronique..." />
+            </div>
+            <div class="form-group">
+              <label>Statut</label>
+              <select v-model="editForm.status">
+                <option value="available">✅ Disponible</option>
+                <option value="out_of_stock">❌ Rupture de stock</option>
+                <option value="coming_soon">🔜 Bientôt disponible</option>
+                <option value="discontinued">⛔ Arrêté</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Caractéristiques</label>
+            <div class="specs-list">
+              <div v-for="(spec, index) in editForm.specifications" :key="index" class="spec-row">
+                <input v-model="spec.key" placeholder="Nom (ex: Dimensions)" />
+                <input v-model="spec.value" placeholder="Valeur (ex: 120x80x40 cm)" />
+                <button type="button" @click="removeSpec(index)" class="btn-remove-spec">✕</button>
+              </div>
+              <button type="button" @click="addSpec" class="btn-add-spec">+ Ajouter une caractéristique</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button @click="closeEditModal" class="btn btn-secondary">Annuler</button>
+          <button @click="saveModel" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </div>
     </div>
     
     <div class="glow glow-dashboard"></div>
@@ -842,5 +1175,306 @@ const copyShowroomUrl = () => {
 .visibility-select option {
   background: #222;
   color: white;
+}
+
+/* Model Meta (Price & Category) */
+.model-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.price-tag {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-tag {
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--primary);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.btn-edit {
+  padding: 8px 12px;
+  background: rgba(99, 102, 241, 0.2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Edit Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.edit-modal {
+  background: #1a1a2e;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.btn-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-footer {
+  padding: 20px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid var(--glass-border);
+}
+
+/* Specifications */
+.specs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spec-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+}
+
+.btn-remove-spec {
+  width: 36px;
+  height: 40px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  cursor: pointer;
+}
+
+.btn-add-spec {
+  padding: 10px;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px dashed var(--primary);
+  border-radius: 8px;
+  color: var(--primary);
+  cursor: pointer;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .spec-row {
+    grid-template-columns: 1fr auto;
+  }
+  .spec-row input:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+/* Leads List */
+.leads-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.lead-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 15px;
+  position: relative;
+}
+
+.lead-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.lead-date {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.lead-info {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.lead-model {
+  font-size: 13px;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.lead-message {
+  font-size: 14px;
+  color: rgba(255,255,255,0.8);
+  background: rgba(0,0,0,0.2);
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.btn-delete-lead {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0.5;
+}
+
+.btn-delete-lead:hover {
+  opacity: 1;
+}
+
+/* Collections */
+.collection-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.collection-form input {
+  flex: 1;
+}
+
+.collections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.collection-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+}
+
+.collection-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.collection-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.collection-count {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.btn-delete-small {
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0.5;
+  font-size: 14px;
+}
+
+.btn-delete-small:hover {
+  opacity: 1;
 }
 </style>

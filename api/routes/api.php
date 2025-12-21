@@ -21,12 +21,31 @@ Route::group([
     Route::post('user/profile', [App\Http\Controllers\UserProfileController::class, 'update']);
     Route::post('user/showroom', [App\Http\Controllers\UserProfileController::class, 'updateShowroom']);
     
+    // Models
     Route::get('models', [App\Http\Controllers\Model3DController::class, 'index']);
     Route::post('models', [App\Http\Controllers\Model3DController::class, 'store']);
+    Route::put('models/{id}', [App\Http\Controllers\Model3DController::class, 'update']);
     Route::delete('models/{id}', [App\Http\Controllers\Model3DController::class, 'destroy']);
     Route::patch('models/{id}/visibility', [App\Http\Controllers\Model3DController::class, 'updateVisibility']);
+    
+    // Collections
+    Route::get('collections', [App\Http\Controllers\CollectionController::class, 'index']);
+    Route::post('collections', [App\Http\Controllers\CollectionController::class, 'store']);
+    Route::put('collections/{id}', [App\Http\Controllers\CollectionController::class, 'update']);
+    Route::delete('collections/{id}', [App\Http\Controllers\CollectionController::class, 'destroy']);
+    
+    // Leads
+    Route::get('leads', [App\Http\Controllers\LeadsController::class, 'index']);
+    Route::patch('leads/{id}/read', [App\Http\Controllers\LeadsController::class, 'markRead']);
+    Route::delete('leads/{id}', [App\Http\Controllers\LeadsController::class, 'destroy']);
+    
+    // Analytics
+    Route::get('analytics', [App\Http\Controllers\AnalyticsController::class, 'getStats']);
 });
 
 // Public routes (no auth required)
 Route::get('showroom/{slug}', [App\Http\Controllers\ShowroomController::class, 'show']);
+Route::post('showroom/{slug}/contact', [App\Http\Controllers\LeadsController::class, 'store']);
+Route::post('track/{modelId}', [App\Http\Controllers\AnalyticsController::class, 'trackView']);
+
 
