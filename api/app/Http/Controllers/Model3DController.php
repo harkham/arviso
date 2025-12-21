@@ -14,6 +14,18 @@ class Model3DController extends Controller
 
     public function store(Request $request)
     {
+        $user = auth()->user();
+        
+        // Check plan limit
+        if (!$user->canUploadModel()) {
+            $limits = $user->getPlanLimits();
+            return response()->json([
+                'error' => 'Limite atteinte',
+                'message' => "Votre plan {$limits['name']} est limité à {$limits['models']} modèles. Passez au plan supérieur pour en ajouter plus.",
+                'upgrade' => true
+            ], 403);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'file' => 'required|file|mimes:glb,gltf,zip', // AR formats
@@ -22,7 +34,7 @@ class Model3DController extends Controller
         if ($request->hasFile('file')) {
             $path = $request->file('file')->store('models', 'public');
 
-            $model = auth()->user()->models3d()->create([
+            $model = $user->models3d()->create([
                 'name' => $request->name,
                 'description' => $request->description,
                 'file_path' => $path,

@@ -92,4 +92,42 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(\App\Models\Collection::class);
     }
+
+    // Plan helpers
+    public function getPlanLimits(): array
+    {
+        $plan = $this->plan ?? 'free';
+        return config("plans.{$plan}", config('plans.free'));
+    }
+
+    public function canUploadModel(): bool
+    {
+        $limits = $this->getPlanLimits();
+        if ($limits['models'] === -1) return true;
+        return $this->models3d()->count() < $limits['models'];
+    }
+
+    public function canCreateCollection(): bool
+    {
+        $limits = $this->getPlanLimits();
+        if ($limits['collections'] === -1) return true;
+        return $this->collections()->count() < $limits['collections'];
+    }
+
+    public function getUsage(): array
+    {
+        $limits = $this->getPlanLimits();
+        return [
+            'models' => [
+                'used' => $this->models3d()->count(),
+                'limit' => $limits['models'],
+            ],
+            'collections' => [
+                'used' => $this->collections()->count(),
+                'limit' => $limits['collections'],
+            ],
+            'plan' => $this->plan ?? 'free',
+            'plan_name' => $limits['name'],
+        ];
+    }
 }

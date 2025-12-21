@@ -47,6 +47,21 @@ const uploading = ref(false)
 // Logo
 const logoFile = ref<File | null>(null)
 
+// Usage/Limits
+const usage = ref<any>(null)
+const fetchUsage = async () => {
+  try {
+    const response = await fetch('/api/user/usage', {
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+    if (response.ok) {
+      usage.value = await response.json()
+    }
+  } catch (e) {
+    console.error('Failed to fetch usage', e)
+  }
+}
+
 // Computed
 const showroomUrl = computed(() => {
   if (showroomForm.value.showroom_slug) {
@@ -366,14 +381,27 @@ const deleteLead = async (lead: any) => {
 
 // Analytics
 const analytics = ref<any>(null)
+const analyticsPeriod = ref(7)
+
 const fetchAnalytics = async () => {
   try {
-    analytics.value = await $fetch('/api/analytics', {
+    analytics.value = await $fetch(`/api/analytics?days=${analyticsPeriod.value}`, {
       headers: { Authorization: `Bearer ${token.value}` }
     })
   } catch (e) {
     console.error('Failed to fetch analytics')
   }
+}
+
+const changeAnalyticsPeriod = async (days: number) => {
+  analyticsPeriod.value = days
+  await fetchAnalytics()
+}
+
+const getBarHeight = (views: number): number => {
+  if (!analytics.value?.chart_data) return 0
+  const maxViews = Math.max(...analytics.value.chart_data.map((d: any) => d.views), 1)
+  return (views / maxViews) * 100
 }
 
 // Collections
@@ -431,7 +459,7 @@ onMounted(async () => {
     await fetchUser()
     if (user.value) syncForms()
   }
-  await Promise.all([fetchModels(), fetchLeads(), fetchAnalytics(), fetchCollections()])
+  await Promise.all([fetchModels(), fetchLeads(), fetchAnalytics(), fetchCollections(), fetchUsage()])
 })
 </script>
 
@@ -442,8 +470,43 @@ onMounted(async () => {
       
       <!-- Header -->
       <div class="dashboard-header">
-        <h1>📊 Tableau de bord</h1>
-        <p class="dashboard-subtitle">Bienvenue, {{ user?.name }} 👋</p>
+        <div>
+          <h1>📊 Tableau de bord</h1>
+          <p class="dashboard-subtitle">Bienvenue, {{ user?.name }} 👋</p>
+        </div>
+        
+        <!-- Usage Bar -->
+        <div v-if="usage" class="usage-bar">
+          <div class="usage-item">
+            <div class="usage-label">
+              <span>📦 Modèles</span>
+              <strong>{{ usage.models.used }} / {{ usage.models.limit === -1 ? '∞' : usage.models.limit }}</strong>
+            </div>
+            <div class="usage-progress">
+              <div 
+                class="usage-fill"
+                :style="{ width: usage.models.limit === -1 ? '10%' : `${(usage.models.used / usage.models.limit) * 100}%` }"
+                :class="{ 'at-limit': usage.models.limit !== -1 && usage.models.used >= usage.models.limit }"
+              ></div>
+            </div>
+          </div>
+          <div class="usage-item">
+            <div class="usage-label">
+              <span>📁 Collections</span>
+              <strong>{{ usage.collections.used }} / {{ usage.collections.limit === -1 ? '∞' : usage.collections.limit }}</strong>
+            </div>
+            <div class="usage-progress">
+              <div 
+                class="usage-fill"
+                :style="{ width: usage.collections.limit === -1 ? '10%' : `${(usage.collections.used / usage.collections.limit) * 100}%` }"
+                :class="{ 'at-limit': usage.collections.limit !== -1 && usage.collections.used >= usage.collections.limit }"
+              ></div>
+            </div>
+          </div>
+          <div class="plan-badge" :class="usage.plan">
+            {{ usage.plan_name }}
+          </div>
+        </div>
       </div>
 
       <!-- Tabs Navigation -->
@@ -581,9 +644,23 @@ onMounted(async () => {
 
       <!-- Tab: Activity -->
       <div v-if="activeTab === 'activity'" class="tab-content">
-        <!-- Analytics Summary -->
+        <!-- Analytics Chart -->
         <div v-if="analytics" class="dashboard-card">
-          <h2>📊 Statistiques Globales</h2>
+          <div class="card-header-flex">
+            <h2>📊 Statistiques</h2>
+            <div class="period-toggle">
+              <button 
+                :class="{ active: analyticsPeriod === 7 }" 
+                @click="changeAnalyticsPeriod(7)"
+              >7 jours</button>
+              <button 
+                :class="{ active: analyticsPeriod === 30 }" 
+                @click="changeAnalyticsPeriod(30)"
+              >30 jours</button>
+            </div>
+          </div>
+          
+          <!-- Summary Stats -->
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-value">{{ analytics.total_views }}</div>
@@ -597,6 +674,49 @@ onMounted(async () => {
               <div class="stat-value">{{ models.length }}</div>
               <div class="stat-label">Modèles actifs</div>
             </div>
+          </div>
+          
+          <!-- Chart -->
+          <div v-if="analytics.chart_data" class="chart-container">
+            <h3>Vues par jour</h3>
+            <div class="bar-chart">
+              <div 
+                v-for="(day, index) in analytics.chart_data" 
+                :key="index" 
+                class="bar-item"
+              >
+                <div 
+                  class="bar" 
+                  :style="{ height: `${getBarHeight(day.views)}%` }"
+                  :title="`${day.views} vues`"
+                >
+                  <span v-if="day.views > 0" class="bar-value">{{ day.views }}</span>
+                </div>
+                <span class="bar-label">{{ day.label }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Pro: Model Breakdown -->
+          <div v-if="analytics.model_breakdown && analytics.model_breakdown.length > 0" class="model-breakdown">
+            <h3>
+              Vues par modèle 
+              <span class="premium-badge">PRO</span>
+            </h3>
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Modèle</th>
+                  <th>Vues</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in analytics.model_breakdown" :key="item.model3d_id">
+                  <td>{{ item.model3d?.name || 'N/A' }}</td>
+                  <td class="views-cell">{{ item.views }}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -1858,5 +1978,201 @@ onMounted(async () => {
 
 .btn-remove-banner:hover {
   transform: scale(1.1);
+}
+
+/* Usage Bar */
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.usage-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  padding: 12px 20px;
+  border-radius: 16px;
+}
+
+.usage-item {
+  min-width: 140px;
+}
+
+.usage-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+}
+
+.usage-label strong {
+  color: white;
+}
+
+.usage-progress {
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.usage-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.usage-fill.at-limit {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+/* Plan Badge */
+.plan-badge {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 8px;
+}
+
+.plan-badge.free {
+  background: rgba(100, 116, 139, 0.3);
+  color: #94a3b8;
+}
+
+.plan-badge.pro {
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: white;
+}
+
+.plan-badge.enterprise {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+}
+
+/* Period Toggle */
+.period-toggle {
+  display: flex;
+  gap: 6px;
+  background: rgba(255,255,255,0.05);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.period-toggle button {
+  padding: 6px 14px;
+  font-size: 13px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.period-toggle button.active {
+  background: var(--primary);
+  color: white;
+}
+
+/* Bar Chart */
+.chart-container {
+  margin-top: 30px;
+}
+
+.chart-container h3 {
+  margin: 0 0 20px 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 150px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bar {
+  width: 100%;
+  max-width: 40px;
+  background: linear-gradient(to top, var(--primary), #818cf8);
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  position: relative;
+  transition: height 0.5s ease;
+}
+
+.bar-value {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: white;
+  white-space: nowrap;
+}
+
+.bar-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Model Breakdown */
+.model-breakdown {
+  margin-top: 30px;
+}
+
+.model-breakdown h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 15px 0;
+  font-size: 16px;
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.breakdown-table th,
+.breakdown-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.breakdown-table th {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.breakdown-table .views-cell {
+  text-align: right;
+  font-weight: 600;
+  color: var(--primary);
 }
 </style>

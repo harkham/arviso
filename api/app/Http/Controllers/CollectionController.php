@@ -25,13 +25,25 @@ class CollectionController extends Controller
      */
     public function store(Request $request)
     {
+        $user = auth()->user();
+        
+        // Check plan limit
+        if (!$user->canCreateCollection()) {
+            $limits = $user->getPlanLimits();
+            return response()->json([
+                'error' => 'Limite atteinte',
+                'message' => "Votre plan {$limits['name']} est limité à {$limits['collections']} collection(s). Passez au plan supérieur pour en créer plus.",
+                'upgrade' => true
+            ], 403);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
             'color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
         ]);
 
-        $collection = auth()->user()->collections()->create($validated);
+        $collection = $user->collections()->create($validated);
 
         return response()->json($collection, 201);
     }

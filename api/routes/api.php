@@ -20,6 +20,9 @@ Route::group([
 ], function ($router) {
     Route::post('user/profile', [App\Http\Controllers\UserProfileController::class, 'update']);
     Route::post('user/showroom', [App\Http\Controllers\UserProfileController::class, 'updateShowroom']);
+    Route::get('user/usage', function () {
+        return response()->json(auth()->user()->getUsage());
+    });
     
     // Models
     Route::get('models', [App\Http\Controllers\Model3DController::class, 'index']);
