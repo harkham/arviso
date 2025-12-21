@@ -32,8 +32,10 @@ const companyForm = ref({
 const showroomForm = ref({
   showroom_enabled: false,
   showroom_slug: '',
-  theme_color: '#6366f1'
+  theme_color: '#6366f1',
+  showroom_banner: ''
 })
+const bannerFile = ref<File | null>(null)
 
 // Models
 const models = ref<any[]>([])
@@ -64,7 +66,29 @@ const syncForms = () => {
   showroomForm.value = {
     showroom_enabled: Boolean(user.value.showroom_enabled),
     showroom_slug: user.value.showroom_slug || '',
-    theme_color: user.value.theme_color || '#6366f1'
+    theme_color: user.value.theme_color || '#6366f1',
+    showroom_banner: user.value.showroom_banner || ''
+  }
+}
+
+// Banner handlers
+const handleBannerChange = (e: Event) => {
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (file) bannerFile.value = file
+}
+
+const removeBanner = async () => {
+  try {
+    await $fetch('/api/user/profile', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token.value}` },
+      body: { showroom_banner: null }
+    })
+    showroomForm.value.showroom_banner = ''
+    await fetchUser()
+    toast.success('Bannière supprimée')
+  } catch (e) {
+    toast.error('Erreur lors de la suppression')
   }
 }
 
@@ -97,13 +121,21 @@ const updateProfile = async () => {
 
 const updateShowroom = async () => {
   try {
+    const formData = new FormData()
+    formData.append('showroom_enabled', showroomForm.value.showroom_enabled ? '1' : '0')
+    formData.append('showroom_slug', showroomForm.value.showroom_slug || '')
+    formData.append('theme_color', showroomForm.value.theme_color || '')
+    
+    if (bannerFile.value) {
+      formData.append('showroom_banner', bannerFile.value)
+    }
+
     const response = await fetch('/api/user/showroom', {
       method: 'POST',
       headers: { 
-        'Content-Type': 'application/json',
         Authorization: `Bearer ${token.value}` 
       },
-      body: JSON.stringify(showroomForm.value)
+      body: formData
     })
     
     if (!response.ok) {
@@ -111,6 +143,7 @@ const updateShowroom = async () => {
       throw new Error(data.message || 'Update failed')
     }
     
+    bannerFile.value = null
     toast.success('Showroom mis à jour !')
     await fetchUser()
     if (user.value) syncForms()
@@ -660,6 +693,23 @@ onMounted(async () => {
                   <input type="color" v-model="showroomForm.theme_color" class="color-input" />
                   <span class="color-value">{{ showroomForm.theme_color }}</span>
                 </div>
+              </div>
+
+              <!-- Banner Upload (Premium only) -->
+              <div class="form-group banner-upload">
+                <label>
+                  Bannière Header 
+                  <span class="premium-badge">PRO</span>
+                </label>
+                <p class="form-hint">Image de fond en filigrane (1920x400 recommandé)</p>
+                <div v-if="showroomForm.showroom_banner" class="banner-preview">
+                  <img :src="`/storage/${showroomForm.showroom_banner}`" alt="Bannière" />
+                  <button type="button" @click="removeBanner" class="btn-remove-banner">✕</button>
+                </div>
+                <label v-else class="banner-upload-btn">
+                  <input type="file" @change="handleBannerChange" accept="image/*" hidden />
+                  🖼️ Télécharger une bannière
+                </label>
               </div>
 
               <div v-if="showroomUrl" class="showroom-url-box">
@@ -1724,5 +1774,89 @@ onMounted(async () => {
   margin-top: 0;
   font-size: 16px;
   margin-bottom: 15px;
+}
+
+/* Premium Badge - Striking Design */
+.premium-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: white;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4); }
+  50% { box-shadow: 0 4px 16px rgba(245, 158, 11, 0.6); }
+}
+
+/* Form Hint */
+.form-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 12px 0;
+}
+
+/* Banner Upload */
+.banner-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px dashed var(--glass-border);
+  border-radius: 16px;
+  color: var(--text-muted);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.banner-upload-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* Banner Preview */
+.banner-preview {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  max-height: 120px;
+}
+
+.banner-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn-remove-banner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  background: rgba(239, 68, 68, 0.9);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.btn-remove-banner:hover {
+  transform: scale(1.1);
 }
 </style>

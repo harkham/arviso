@@ -110,8 +110,18 @@ const submitContact = async () => {
 
     <!-- Showroom Content -->
     <div v-else-if="showroom" class="showroom-content">
-      <!-- Header -->
-      <header class="showroom-header">
+      <!-- Header with optional banner -->
+      <header 
+        class="showroom-header"
+        :class="{ 'has-banner': showroom.company.banner && showroom.company.plan !== 'free' }"
+      >
+        <!-- Banner Background (Premium only) -->
+        <div 
+          v-if="showroom.company.banner && showroom.company.plan !== 'free'" 
+          class="header-banner-bg"
+          :style="{ backgroundImage: `url(/storage/${showroom.company.banner})` }"
+        ></div>
+        
         <div class="company-info" v-if="showroom.company.plan !== 'free'">
           <img 
             v-if="showroom.company.logo" 
@@ -350,6 +360,25 @@ const submitContact = async () => {
               linear-gradient(to bottom, #0f172a, rgba(15, 23, 42, 0.9));
   border-bottom: 1px solid rgba(255,255,255,0.05);
   text-align: center;
+  overflow: hidden;
+}
+
+.showroom-header.has-banner {
+  min-height: 200px;
+}
+
+/* Banner Background - Watermark Effect */
+.header-banner-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.15;
+  filter: grayscale(30%);
+  mix-blend-mode: luminosity;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .company-info {

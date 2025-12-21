@@ -45,10 +45,28 @@ class UserProfileController extends Controller
         $user = auth()->user();
 
         $validated = $request->validate([
-            'showroom_enabled' => 'required|boolean',
+            'showroom_enabled' => 'required',
             'showroom_slug' => 'nullable|string|max:50|regex:/^[a-z0-9-]+$/|unique:users,showroom_slug,' . $user->id,
             'theme_color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
+            'showroom_banner' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
         ]);
+
+        // Convert string "1"/"0" to boolean
+        $validated['showroom_enabled'] = filter_var($validated['showroom_enabled'], FILTER_VALIDATE_BOOLEAN);
+
+        // Handle banner file upload
+        if ($request->hasFile('showroom_banner')) {
+            // Delete old banner if exists
+            if ($user->showroom_banner && Storage::disk('public')->exists($user->showroom_banner)) {
+                Storage::disk('public')->delete($user->showroom_banner);
+            }
+            
+            $path = $request->file('showroom_banner')->store('banners', 'public');
+            $validated['showroom_banner'] = $path;
+        } else {
+            // Don't update banner if no file provided
+            unset($validated['showroom_banner']);
+        }
 
         // Auto-generate slug if enabling showroom without slug
         if ($validated['showroom_enabled'] && empty($validated['showroom_slug'])) {

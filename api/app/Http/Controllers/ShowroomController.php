@@ -41,6 +41,7 @@ class ShowroomController extends Controller
                 'description' => $user->company_description,
                 'theme_color' => $user->theme_color ?? '#6366f1',
                 'plan' => $user->plan ?? 'free',
+                'banner' => $user->showroom_banner,
             ],
             'models' => $models,
             'collections' => $collections
