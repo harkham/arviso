@@ -132,17 +132,22 @@ const stats = [
           <div class="carousel-container">
             <button class="carousel-btn prev" @click="prevSlide">‹</button>
             
-            <div class="carousel-track">
+            <div class="carousel-track-wrapper">
               <div 
-                v-for="(feature, index) in features" 
-                :key="index"
-                class="feature-card"
-                :class="{ active: currentSlide === index }"
-                :style="{ '--feature-color': feature.color }"
+                class="carousel-track"
+                :style="{ transform: `translateX(calc(50% - ${currentSlide * 320}px - 160px))` }"
               >
-                <div class="feature-icon">{{ feature.icon }}</div>
-                <h3>{{ feature.title }}</h3>
-                <p>{{ feature.description }}</p>
+                <div 
+                  v-for="(feature, index) in features" 
+                  :key="index"
+                  class="feature-card"
+                  :class="{ active: currentSlide === index }"
+                  :style="{ '--feature-color': feature.color }"
+                >
+                  <div class="feature-icon">{{ feature.icon }}</div>
+                  <h3>{{ feature.title }}</h3>
+                  <p>{{ feature.description }}</p>
+                </div>
               </div>
             </div>
             
@@ -527,6 +532,7 @@ const stats = [
   cursor: pointer;
   transition: all 0.3s;
   flex-shrink: 0;
+  z-index: 10;
 }
 
 .carousel-btn:hover {
@@ -534,11 +540,15 @@ const stats = [
   border-color: var(--primary);
 }
 
+.carousel-track-wrapper {
+  flex: 1;
+  overflow: hidden;
+}
+
 .carousel-track {
   display: flex;
   gap: 20px;
-  overflow: hidden;
-  flex: 1;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .feature-card {

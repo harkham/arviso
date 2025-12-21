@@ -6,6 +6,9 @@ definePageMeta({
 const { user, fetchUser, token } = useAuth()
 const toast = useToast()
 
+// Tabs
+const activeTab = ref('products')
+
 // QR Modal State
 const qrModal = ref({ show: false, url: '', title: '', filename: '' })
 const openQR = (model: any) => {
@@ -410,217 +413,263 @@ onMounted(async () => {
         <p class="dashboard-subtitle">Bienvenue, {{ user?.name }} 👋</p>
       </div>
 
-      <!-- Company Info -->
-      <div class="dashboard-card">
-        <h2>🏢 Informations Entreprise</h2>
-        <form @submit.prevent="updateProfile" class="company-form">
-          <div class="company-layout">
-            <!-- Logo Section -->
-            <div class="logo-section">
-              <div class="logo-container">
-                <img v-if="companyForm.company_logo" :src="`/storage/${companyForm.company_logo}`" class="logo-preview" alt="Logo" />
-                <div v-else class="logo-placeholder">
-                  <span class="logo-icon">🏢</span>
-                </div>
-              </div>
-              <label class="logo-upload-btn">
-                <input type="file" @change="handleLogoChange" accept="image/*" hidden />
-                {{ logoFile ? logoFile.name : '📷 Changer le logo' }}
-              </label>
-            </div>
-            
-            <!-- Form Fields -->
-            <div class="fields-section">
-              <div class="form-group">
-                <label>Nom de l'entreprise</label>
-                <input v-model="companyForm.company_name" placeholder="Votre entreprise" />
-              </div>
-              <div class="form-group">
-                <label>Description</label>
-                <textarea v-model="companyForm.company_description" rows="3" placeholder="Présentez votre activité à vos clients..."></textarea>
-              </div>
-              <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
-            </div>
-          </div>
-        </form>
+      <!-- Tabs Navigation -->
+      <div class="tabs-nav">
+        <button 
+          @click="activeTab = 'products'" 
+          class="tab-btn" 
+          :class="{ active: activeTab === 'products' }"
+        >
+          📦 Produits
+        </button>
+        <button 
+          @click="activeTab = 'activity'" 
+          class="tab-btn" 
+          :class="{ active: activeTab === 'activity' }"
+        >
+          📈 Activité
+        </button>
+        <button 
+          @click="activeTab = 'settings'" 
+          class="tab-btn" 
+          :class="{ active: activeTab === 'settings' }"
+        >
+          ⚙️ Paramètres
+        </button>
       </div>
 
-      <!-- Showroom Settings -->
-      <div class="dashboard-card">
-        <h2>🌐 Showroom Public</h2>
-        <p class="card-subtitle">Partagez un lien avec vos clients pour visualiser vos modèles en AR</p>
-        
-        <div class="showroom-form">
-          <div class="form-row">
-            <label class="toggle-label">
-              <input type="checkbox" v-model="showroomForm.showroom_enabled" @change="updateShowroom" class="toggle-input" />
-              <span class="toggle-switch"></span>
-              <span>Activer le Showroom</span>
-            </label>
+      <!-- Tab: Products -->
+      <div v-if="activeTab === 'products'" class="tab-content">
+        <!-- Stats Summary Mini -->
+        <div class="stats-mini">
+          <div class="stat-badge">
+            <span class="badfe-label">Modèles</span>
+            <span class="badge-value">{{ models.length }}</span>
           </div>
+          <div class="stat-badge">
+             <span class="badfe-label">Collections</span>
+             <span class="badge-value">{{ collections.length }}</span>
+          </div>
+        </div>
 
-          <div v-if="showroomForm.showroom_enabled" class="showroom-options">
-            <div class="form-group">
-              <label>Slug URL</label>
-              <div class="input-with-prefix">
-                <span class="prefix">/showroom/</span>
-                <input v-model="showroomForm.showroom_slug" placeholder="mon-entreprise" pattern="[a-z0-9-]+" />
+        <!-- 3D Models -->
+        <div class="dashboard-card">
+          <div class="card-header-flex">
+            <h2>3D Models</h2>
+            <!-- Upload Form Inline Toggle? Or just Keep it -->
+          </div>
+          
+          <!-- Upload Form -->
+          <div class="upload-section">
+            <h3>Ajouter un modèle</h3>
+            <form @submit.prevent="uploadModel" class="upload-form">
+              <input v-model="modelName" placeholder="Nom du modèle" required />
+              <input v-model="modelDesc" placeholder="Description courte" />
+              <div class="file-input-wrapper">
+                <input type="file" @change="handleFileChange" accept=".glb,.gltf,.zip" required />
               </div>
-            </div>
-
-            <div class="form-group">
-              <label>Couleur du thème</label>
-              <input type="color" v-model="showroomForm.theme_color" class="color-input" />
-            </div>
-
-            <div v-if="showroomUrl" class="showroom-url-box">
-              <span class="url-text">{{ showroomUrl }}</span>
-              <button type="button" @click="copyShowroomUrl" class="btn-copy">📋 Copier</button>
-              <a :href="showroomUrl" target="_blank" class="btn-preview">🔗 Voir</a>
-            </div>
+              <button type="submit" :disabled="uploading" class="btn btn-success">
+                {{ uploading ? 'Upload...' : '⬆️ Upload' }}
+              </button>
+            </form>
           </div>
 
-          <button type="button" @click="updateShowroom" class="btn btn-primary">Enregistrer Showroom</button>
+          <!-- List -->
+          <div class="models-grid">
+            <div v-for="model in models" :key="model.id" class="model-card">
+               <div class="model-preview">
+                  <ClientOnly>
+                    <model-viewer 
+                      :src="`/storage/${model.file_path}`"
+                      camera-orbit="45deg 55deg 2.5m"
+                      disable-zoom
+                      disable-pan
+                      disable-tap
+                      interaction-prompt="none"
+                      loading="lazy"
+                    ></model-viewer>
+                  </ClientOnly>
+                </div>
+               <h4>{{ model.name }}</h4>
+               <p>{{ model.description }}</p>
+               
+               <div class="model-meta">
+                 <span v-if="model.price" class="price-tag">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
+                 <span v-if="model.category" class="category-tag">{{ model.category }}</span>
+               </div>
+               
+               <div class="visibility-row">
+                 <select 
+                   :value="model.visibility || 'private'" 
+                   @change="updateVisibility(model, ($event.target as HTMLSelectElement).value)"
+                   class="visibility-select"
+                 >
+                   <option value="private">🔒 Privé</option>
+                   <option value="public">🌐 Public</option>
+                   <option value="featured">⭐ Featured</option>
+                 </select>
+               </div>
+               
+               <div class="card-actions">
+                 <button @click="openQR(model)" class="btn-qr" title="QR Code">📱</button>
+                 <button @click="openEditModal(model)" class="btn-edit" title="Éditer">✏️</button>
+                 <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">AR</NuxtLink>
+                 <button @click="deleteModel(model)" class="btn-delete" title="Supprimer">🗑️</button>
+               </div>
+            </div>
+            <div v-if="models.length === 0" class="empty-state">
+              Aucun modèle pour le moment.
+            </div>
+          </div>
+        </div>
+
+        <!-- Collections -->
+        <div class="dashboard-card">
+          <h2>📁 Collections</h2>
+          <div class="collection-form">
+            <input v-model="newCollectionName" placeholder="Nouvelle collection..." @keyup.enter="createCollection" />
+            <button @click="createCollection" class="btn btn-primary">+ Créer</button>
+          </div>
+          <div v-if="collections.length === 0" class="empty-state">
+            Aucune collection. Créez-en une pour organiser vos modèles.
+          </div>
+          <div v-else class="collections-list">
+            <div v-for="col in collections" :key="col.id" class="collection-item">
+              <div class="collection-info">
+                <span class="collection-color" :style="{ background: col.color }"></span>
+                <strong>{{ col.name }}</strong>
+                <span class="collection-count">{{ col.models_count || 0 }} modèle(s)</span>
+              </div>
+              <button @click="deleteCollection(col)" class="btn-delete-small">🗑️</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 3D Models -->
-      <div class="dashboard-card">
-        <h2>3D Models</h2>
-        
-        <!-- Upload Form -->
-        <div class="upload-section">
-          <h3>Upload New Model</h3>
-          <form @submit.prevent="uploadModel" class="upload-form">
-            <input v-model="modelName" placeholder="Model Name" required />
-            <input v-model="modelDesc" placeholder="Description" />
-            <div class="file-input-wrapper">
-              <input type="file" @change="handleFileChange" accept=".glb,.gltf,.zip" required />
+      <!-- Tab: Activity -->
+      <div v-if="activeTab === 'activity'" class="tab-content">
+        <!-- Analytics Summary -->
+        <div v-if="analytics" class="dashboard-card">
+          <h2>📊 Statistiques Globales</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value">{{ analytics.total_views }}</div>
+              <div class="stat-label">Vues totales</div>
             </div>
-            <button type="submit" :disabled="uploading" class="btn btn-success">
-              {{ uploading ? 'Uploading...' : 'Upload Model' }}
-            </button>
+            <div class="stat-card">
+              <div class="stat-value">{{ leads.length }}</div>
+              <div class="stat-label">Demandes reçues</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">{{ models.length }}</div>
+              <div class="stat-label">Modèles actifs</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leads -->
+        <div class="dashboard-card">
+          <h2>📧 Demandes de Devis ({{ leads.length }})</h2>
+          <div v-if="leads.length === 0" class="empty-state">
+            Aucune demande reçue pour le moment.
+          </div>
+          <div v-else class="leads-list">
+            <div v-for="lead in leads" :key="lead.id" class="lead-card">
+              <div class="lead-header">
+                <strong>{{ lead.name }}</strong>
+                <span class="lead-date">{{ new Date(lead.created_at).toLocaleDateString('fr-FR') }}</span>
+              </div>
+              <div class="lead-info">
+                <span>📧 {{ lead.email }}</span>
+                <span v-if="lead.phone">📞 {{ lead.phone }}</span>
+                <span v-if="lead.company">🏢 {{ lead.company }}</span>
+              </div>
+              <div v-if="lead.model" class="lead-model">
+                Produit : <strong>{{ lead.model.name }}</strong>
+              </div>
+              <div v-if="lead.message" class="lead-message">{{ lead.message }}</div>
+              <button @click="deleteLead(lead)" class="btn-delete-lead">🗑️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Settings -->
+      <div v-if="activeTab === 'settings'" class="tab-content">
+        <!-- Company Info -->
+        <div class="dashboard-card">
+          <h2>🏢 Informations Entreprise</h2>
+          <form @submit.prevent="updateProfile" class="company-form">
+            <div class="company-layout">
+              <!-- Logo Section -->
+              <div class="logo-section">
+                <div class="logo-container">
+                  <img v-if="companyForm.company_logo" :src="`/storage/${companyForm.company_logo}`" class="logo-preview" alt="Logo" />
+                  <div v-else class="logo-placeholder">
+                    <span class="logo-icon">🏢</span>
+                  </div>
+                </div>
+                <label class="logo-upload-btn">
+                  <input type="file" @change="handleLogoChange" accept="image/*" hidden />
+                  {{ logoFile ? logoFile.name : '📷 Changer le logo' }}
+                </label>
+              </div>
+              
+              <!-- Form Fields -->
+              <div class="fields-section">
+                <div class="form-group">
+                  <label>Nom de l'entreprise</label>
+                  <input v-model="companyForm.company_name" placeholder="Votre entreprise" />
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <textarea v-model="companyForm.company_description" rows="3" placeholder="Présentez votre activité à vos clients..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+              </div>
+            </div>
           </form>
         </div>
 
-        <!-- List -->
-        <div class="models-grid">
-          <div v-for="model in models" :key="model.id" class="model-card">
-             <div class="model-preview">
-                <ClientOnly>
-                  <model-viewer 
-                    :src="`/storage/${model.file_path}`"
-                    camera-orbit="45deg 55deg 2.5m"
-                    disable-zoom
-                    disable-pan
-                    disable-tap
-                    interaction-prompt="none"
-                    loading="lazy"
-                  ></model-viewer>
-                </ClientOnly>
+        <!-- Showroom Settings -->
+        <div class="dashboard-card">
+          <h2>🌐 Configuration Showroom</h2>
+          <p class="card-subtitle">Personnalisez votre espace public</p>
+          
+          <div class="showroom-form">
+            <div class="form-row">
+              <label class="toggle-label">
+                <input type="checkbox" v-model="showroomForm.showroom_enabled" @change="updateShowroom" class="toggle-input" />
+                <span class="toggle-switch"></span>
+                <span>Activer le Showroom</span>
+              </label>
+            </div>
+
+            <div v-if="showroomForm.showroom_enabled" class="showroom-options">
+              <div class="form-group">
+                <label>Slug URL (Adresse web)</label>
+                <div class="input-with-prefix">
+                  <span class="prefix">arviso.com/showroom/</span>
+                  <input v-model="showroomForm.showroom_slug" placeholder="mon-entreprise" pattern="[a-z0-9-]+" />
+                </div>
               </div>
-             <h4>{{ model.name }}</h4>
-             <p>{{ model.description }}</p>
-             
-             <!-- Price & Category -->
-             <div class="model-meta">
-               <span v-if="model.price" class="price-tag">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
-               <span v-if="model.category" class="category-tag">{{ model.category }}</span>
-             </div>
-             
-             <!-- Visibility Select -->
-             <div class="visibility-row">
-               <select 
-                 :value="model.visibility || 'private'" 
-                 @change="updateVisibility(model, ($event.target as HTMLSelectElement).value)"
-                 class="visibility-select"
-               >
-                 <option value="private">🔒 Privé</option>
-                 <option value="public">🌐 Public</option>
-                 <option value="featured">⭐ Featured</option>
-               </select>
-             </div>
-             
-             <div class="card-actions">
-               <button @click="openQR(model)" class="btn-qr" title="QR Code">📱</button>
-               <button @click="openEditModal(model)" class="btn-edit" title="Éditer">✏️</button>
-               <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">AR</NuxtLink>
-               <button @click="deleteModel(model)" class="btn-delete" title="Supprimer">🗑️</button>
-             </div>
-          </div>
-          <div v-if="models.length === 0" class="empty-state">
-            No models uploaded yet.
-          </div>
-        </div>
-      </div>
 
-      <!-- Analytics Summary -->
-      <div v-if="analytics" class="dashboard-card">
-        <h2>📊 Statistiques</h2>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-value">{{ analytics.total_views }}</div>
-            <div class="stat-label">Vues totales</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">{{ leads.length }}</div>
-            <div class="stat-label">Demandes reçues</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">{{ models.length }}</div>
-            <div class="stat-label">Modèles</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-value">{{ collections.length }}</div>
-            <div class="stat-label">Collections</div>
-          </div>
-        </div>
-      </div>
+              <div class="form-group">
+                <label>Couleur principale</label>
+                <div class="color-picker-wrapper">
+                  <input type="color" v-model="showroomForm.theme_color" class="color-input" />
+                  <span class="color-value">{{ showroomForm.theme_color }}</span>
+                </div>
+              </div>
 
-      <!-- Leads -->
-      <div class="dashboard-card">
-        <h2>📧 Demandes de Devis ({{ leads.length }})</h2>
-        <div v-if="leads.length === 0" class="empty-state">
-          Aucune demande reçue pour le moment.
-        </div>
-        <div v-else class="leads-list">
-          <div v-for="lead in leads" :key="lead.id" class="lead-card">
-            <div class="lead-header">
-              <strong>{{ lead.name }}</strong>
-              <span class="lead-date">{{ new Date(lead.created_at).toLocaleDateString('fr-FR') }}</span>
+              <div v-if="showroomUrl" class="showroom-url-box">
+                <span class="url-text">{{ showroomUrl }}</span>
+                <button type="button" @click="copyShowroomUrl" class="btn-copy">📋 Copier</button>
+                <a :href="showroomUrl" target="_blank" class="btn-preview">🔗 Voir en ligne</a>
+              </div>
             </div>
-            <div class="lead-info">
-              <span>📧 {{ lead.email }}</span>
-              <span v-if="lead.phone">📞 {{ lead.phone }}</span>
-              <span v-if="lead.company">🏢 {{ lead.company }}</span>
-            </div>
-            <div v-if="lead.model" class="lead-model">
-              Produit : <strong>{{ lead.model.name }}</strong>
-            </div>
-            <div v-if="lead.message" class="lead-message">{{ lead.message }}</div>
-            <button @click="deleteLead(lead)" class="btn-delete-lead">🗑️</button>
-          </div>
-        </div>
-      </div>
 
-      <!-- Collections -->
-      <div class="dashboard-card">
-        <h2>📁 Collections</h2>
-        <div class="collection-form">
-          <input v-model="newCollectionName" placeholder="Nouvelle collection..." @keyup.enter="createCollection" />
-          <button @click="createCollection" class="btn btn-primary">+ Créer</button>
-        </div>
-        <div v-if="collections.length === 0" class="empty-state">
-          Aucune collection. Créez-en une pour organiser vos modèles.
-        </div>
-        <div v-else class="collections-list">
-          <div v-for="col in collections" :key="col.id" class="collection-item">
-            <div class="collection-info">
-              <span class="collection-color" :style="{ background: col.color }"></span>
-              <strong>{{ col.name }}</strong>
-              <span class="collection-count">{{ col.models_count || 0 }} modèle(s)</span>
-            </div>
-            <button @click="deleteCollection(col)" class="btn-delete-small">🗑️</button>
+            <button type="button" @click="updateShowroom" class="btn btn-primary">💾 Sauvegarder Showroom</button>
           </div>
         </div>
       </div>
@@ -1586,5 +1635,94 @@ onMounted(async () => {
 
 .btn-delete-small:hover {
   opacity: 1;
+}
+/* Tabs */
+.tabs-nav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+
+.tab-btn {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  padding: 10px 20px;
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-color);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Stats Mini */
+.stats-mini {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.stat-badge {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  padding: 8px 16px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.badge-value {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.card-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* Upload Form Refinement */
+.upload-section {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--glass-border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.upload-section h3 {
+  margin-top: 0;
+  font-size: 16px;
+  margin-bottom: 15px;
 }
 </style>

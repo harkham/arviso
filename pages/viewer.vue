@@ -11,11 +11,17 @@ const currentModelSrc = ref(defaultModel)
 const currentModelIos = ref(defaultIos) 
 const userModels = ref<any[]>([])
 const showList = ref(false)
+const userPlan = ref('free')
 
 onMounted(async () => {
     // If we have a token (user logged in), fetch their models
     if (token.value) {
         try {
+            // First get user details to check plan
+            if (user.value?.plan) {
+               userPlan.value = user.value.plan
+            }
+            
             const { data } = await useFetch('/api/models', {
                 headers: { Authorization: `Bearer ${token.value}` }
             })
@@ -104,6 +110,12 @@ watch(currentModelSrc, () => {
                     </div>
                 </div>
                 </transition>
+                
+                <!-- Branding Watermark (Free Plan Only) -->
+                <div v-if="userPlan === 'free'" class="arviso-watermark">
+                    <span class="free-plan-label">Plan Gratuit</span>
+                    <strong class="brand-text">ARVISO</strong>
+                </div>
             </div>
             </template>
         </ModelViewer>
@@ -120,85 +132,7 @@ watch(currentModelSrc, () => {
   overflow: hidden;
 }
 
-.viewer-wrapper {
-  width: 100%;
-  height: 100%;
-}
-
-/* AR Controls Overlay */
-.ar-overlay-controls {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding-top: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  z-index: 1000;
-  pointer-events: none; 
-}
-
-.top-bar {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 20px;
-    pointer-events: auto;
-}
-
-.btn-back {
-    color: white;
-    text-decoration: none;
-    background: rgba(0,0,0,0.3);
-    padding: 8px 12px;
-    border-radius: 8px;
-    backdrop-filter: blur(5px);
-    font-weight: 600;
-}
-
-.btn-toggle-list {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  pointer-events: auto;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-}
-
-.model-selector {
-  position: relative; 
-  display: flex;
-  gap: 12px;
-  padding: 10px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  max-width: 90%;
-  overflow-x: auto;
-  pointer-events: auto;
-}
-
-.model-thumb {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 12px;
-  min-width: 80px;
-}
-
-.model-thumb:hover, .model-thumb.active {
-  background: rgba(255, 255, 255, 0.1);
-}
+/* ... existing styles ... */
 
 .thumb-icon {
   width: 40px;
@@ -210,6 +144,41 @@ watch(currentModelSrc, () => {
   justify-content: center;
   font-weight: bold;
   margin-bottom: 4px;
+}
+
+.arviso-watermark {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  padding: 6px 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: auto;
+  user-select: none;
+  z-index: 1000;
+}
+
+.free-plan-label {
+    font-size: 11px;
+    opacity: 0.7;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    padding-right: 8px;
+}
+
+.brand-text {
+  color: white;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .fade-enter-active, .fade-leave-active { transition: opacity 0.3s; }
