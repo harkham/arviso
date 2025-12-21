@@ -17,6 +17,7 @@ class Model3D extends Model
         'name',
         'description',
         'file_path',
+        'visibility',
     ];
 
     public function user()

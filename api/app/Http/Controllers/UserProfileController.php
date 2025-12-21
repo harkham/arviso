@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class UserProfileController extends Controller
 {
@@ -38,4 +39,35 @@ class UserProfileController extends Controller
             'user' => $user
         ]);
     }
+
+    public function updateShowroom(Request $request)
+    {
+        $user = auth()->user();
+
+        $validated = $request->validate([
+            'showroom_enabled' => 'required|boolean',
+            'showroom_slug' => 'nullable|string|max:50|regex:/^[a-z0-9-]+$/|unique:users,showroom_slug,' . $user->id,
+            'theme_color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
+        ]);
+
+        // Auto-generate slug if enabling showroom without slug
+        if ($validated['showroom_enabled'] && empty($validated['showroom_slug'])) {
+            $baseSlug = Str::slug($user->company_name ?? $user->name);
+            $slug = $baseSlug;
+            $counter = 1;
+            while (\App\Models\User::where('showroom_slug', $slug)->where('id', '!=', $user->id)->exists()) {
+                $slug = $baseSlug . '-' . $counter;
+                $counter++;
+            }
+            $validated['showroom_slug'] = $slug;
+        }
+
+        $user->update($validated);
+
+        return response()->json([
+            'message' => 'Showroom settings updated',
+            'user' => $user
+        ]);
+    }
 }
+

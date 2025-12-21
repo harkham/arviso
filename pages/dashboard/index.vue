@@ -12,6 +12,13 @@ const companyForm = ref({
   company_logo: ''
 })
 
+// Showroom Form
+const showroomForm = ref({
+  showroom_enabled: false,
+  showroom_slug: '',
+  theme_color: '#6366f1'
+})
+
 // Models
 const models = ref<any[]>([])
 const modelFile = ref<File | null>(null)
@@ -22,16 +29,38 @@ const uploading = ref(false)
 // Logo
 const logoFile = ref<File | null>(null)
 
+// Computed
+const showroomUrl = computed(() => {
+  if (showroomForm.value.showroom_slug) {
+    return `${window.location.origin}/showroom/${showroomForm.value.showroom_slug}`
+  }
+  return ''
+})
+
 // Init data
 onMounted(async () => {
   if (user.value) {
-    companyForm.value = { ...user.value }
+    syncForms()
   } else {
     await fetchUser()
-    if (user.value) companyForm.value = { ...user.value }
+    if (user.value) syncForms()
   }
   await fetchModels()
 })
+
+const syncForms = () => {
+  if (!user.value) return
+  companyForm.value = { 
+    company_name: user.value.company_name || '',
+    company_description: user.value.company_description || '',
+    company_logo: user.value.company_logo || ''
+  }
+  showroomForm.value = {
+    showroom_enabled: user.value.showroom_enabled || false,
+    showroom_slug: user.value.showroom_slug || '',
+    theme_color: user.value.theme_color || '#6366f1'
+  }
+}
 
 const updateProfile = async () => {
   try {
@@ -41,36 +70,64 @@ const updateProfile = async () => {
     
     if (logoFile.value) {
       formData.append('company_logo', logoFile.value)
-      console.log('Logo file:', logoFile.value.name, logoFile.value.size)
     }
 
-    console.log('Sending profile update...')
     const response = await fetch('/api/user/profile', {
       method: 'POST',
-      headers: { 
-        Authorization: `Bearer ${token.value}` 
-      },
+      headers: { Authorization: `Bearer ${token.value}` },
       body: formData
     })
     
-    const data = await response.json()
-    console.log('Response:', response.status, data)
-    
-    if (!response.ok) {
-      console.error('Update failed:', data)
-      throw new Error(data.message || 'Update failed')
-    }
+    if (!response.ok) throw new Error('Update failed')
     
     alert('Profil mis à jour !')
     logoFile.value = null
     await fetchUser()
-    // Sync companyForm with updated user data
-    if (user.value) {
-      companyForm.value = { ...user.value }
-    }
+    if (user.value) syncForms()
   } catch (e: any) {
-    console.error('Error:', e)
-    alert('Échec de la mise à jour: ' + (e.message || 'Unknown error'))
+    alert('Échec de la mise à jour')
+  }
+}
+
+const updateShowroom = async () => {
+  try {
+    const response = await fetch('/api/user/showroom', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.value}` 
+      },
+      body: JSON.stringify(showroomForm.value)
+    })
+    
+    if (!response.ok) {
+      const data = await response.json()
+      throw new Error(data.message || 'Update failed')
+    }
+    
+    alert('Showroom mis à jour !')
+    await fetchUser()
+    if (user.value) syncForms()
+  } catch (e: any) {
+    alert('Échec: ' + (e.message || 'Unknown error'))
+  }
+}
+
+const updateVisibility = async (model: any, visibility: string) => {
+  try {
+    const response = await fetch(`/api/models/${model.id}/visibility`, {
+      method: 'PATCH',
+      headers: { 
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token.value}` 
+      },
+      body: JSON.stringify({ visibility })
+    })
+    
+    if (!response.ok) throw new Error('Update failed')
+    await fetchModels()
+  } catch (e) {
+    alert('Échec du changement de visibilité')
   }
 }
 
@@ -105,20 +162,20 @@ const uploadModel = async () => {
   formData.append('description', modelDesc.value)
 
   try {
-    const { error } = await useFetch('/api/models', {
+    const response = await fetch('/api/models', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.value}` },
       body: formData
     })
 
-    if (error.value) throw error.value
-    alert('Model uploaded!')
+    if (!response.ok) throw new Error('Upload failed')
+    alert('Modèle uploadé !')
     modelFile.value = null
     modelName.value = ''
     modelDesc.value = ''
     await fetchModels()
   } catch (e) {
-    alert('Upload failed')
+    alert('Échec de l\'upload')
   } finally {
     uploading.value = false
   }
@@ -137,9 +194,13 @@ const deleteModel = async (model: any) => {
     
     await fetchModels()
   } catch (e) {
-    console.error(e)
     alert('Échec de la suppression')
   }
+}
+
+const copyShowroomUrl = () => {
+  navigator.clipboard.writeText(showroomUrl.value)
+  alert('URL copiée !')
 }
 </script>
 
@@ -185,6 +246,45 @@ const deleteModel = async (model: any) => {
         </form>
       </div>
 
+      <!-- Showroom Settings -->
+      <div class="dashboard-card">
+        <h2>🌐 Showroom Public</h2>
+        <p class="card-subtitle">Partagez un lien avec vos clients pour visualiser vos modèles en AR</p>
+        
+        <div class="showroom-form">
+          <div class="form-row">
+            <label class="toggle-label">
+              <input type="checkbox" v-model="showroomForm.showroom_enabled" class="toggle-input" />
+              <span class="toggle-switch"></span>
+              <span>Activer le Showroom</span>
+            </label>
+          </div>
+
+          <div v-if="showroomForm.showroom_enabled" class="showroom-options">
+            <div class="form-group">
+              <label>Slug URL</label>
+              <div class="input-with-prefix">
+                <span class="prefix">/showroom/</span>
+                <input v-model="showroomForm.showroom_slug" placeholder="mon-entreprise" pattern="[a-z0-9-]+" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Couleur du thème</label>
+              <input type="color" v-model="showroomForm.theme_color" class="color-input" />
+            </div>
+
+            <div v-if="showroomUrl" class="showroom-url-box">
+              <span class="url-text">{{ showroomUrl }}</span>
+              <button type="button" @click="copyShowroomUrl" class="btn-copy">📋 Copier</button>
+              <a :href="showroomUrl" target="_blank" class="btn-preview">🔗 Voir</a>
+            </div>
+          </div>
+
+          <button type="button" @click="updateShowroom" class="btn btn-primary">Enregistrer Showroom</button>
+        </div>
+      </div>
+
       <!-- 3D Models -->
       <div class="dashboard-card">
         <h2>3D Models</h2>
@@ -222,6 +322,20 @@ const deleteModel = async (model: any) => {
               </div>
              <h4>{{ model.name }}</h4>
              <p>{{ model.description }}</p>
+             
+             <!-- Visibility Select -->
+             <div class="visibility-row">
+               <select 
+                 :value="model.visibility || 'private'" 
+                 @change="updateVisibility(model, ($event.target as HTMLSelectElement).value)"
+                 class="visibility-select"
+               >
+                 <option value="private">🔒 Privé</option>
+                 <option value="public">🌐 Public</option>
+                 <option value="featured">⭐ Featured</option>
+               </select>
+             </div>
+             
              <div class="card-actions">
                <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">View in AR</NuxtLink>
                <button @click="deleteModel(model)" class="btn-delete" title="Supprimer">🗑️</button>
@@ -574,5 +688,159 @@ const deleteModel = async (model: any) => {
   .form-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Showroom Settings */
+.card-subtitle {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+
+.showroom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.showroom-options {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.toggle-input {
+  display: none;
+}
+
+.toggle-switch {
+  width: 48px;
+  height: 26px;
+  background: #444;
+  border-radius: 13px;
+  position: relative;
+  transition: background 0.3s;
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.3s;
+}
+
+.toggle-input:checked + .toggle-switch {
+  background: var(--primary);
+}
+
+.toggle-input:checked + .toggle-switch::after {
+  transform: translateX(22px);
+}
+
+.input-with-prefix {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.input-with-prefix .prefix {
+  padding: 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.input-with-prefix input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 12px;
+  color: white;
+}
+
+.color-input {
+  width: 60px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.showroom-url-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+
+.url-text {
+  flex: 1;
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--primary);
+  word-break: break-all;
+}
+
+.btn-copy, .btn-preview {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-copy {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: white;
+}
+
+.btn-preview {
+  background: var(--primary);
+  border: none;
+  color: white;
+}
+
+/* Visibility Select */
+.visibility-row {
+  margin: 10px 0;
+}
+
+.visibility-select {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.visibility-select option {
+  background: #222;
+  color: white;
 }
 </style>

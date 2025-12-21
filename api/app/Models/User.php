@@ -25,6 +25,9 @@ class User extends Authenticatable implements JWTSubject
         'company_name',
         'company_logo',
         'company_description',
+        'showroom_slug',
+        'showroom_enabled',
+        'theme_color',
     ];
 
     /**

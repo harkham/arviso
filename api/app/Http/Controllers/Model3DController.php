@@ -51,4 +51,24 @@ class Model3DController extends Controller
 
         return response()->json(['message' => 'Model deleted'], 200);
     }
+
+    public function updateVisibility(Request $request, $id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        $validated = $request->validate([
+            'visibility' => 'required|in:private,public,featured',
+        ]);
+
+        $model->update($validated);
+
+        return response()->json([
+            'message' => 'Visibility updated',
+            'model' => $model
+        ]);
+    }
 }
