@@ -8,8 +8,8 @@
         <p class="signup-subtitle">Commencez gratuitement, évoluez selon vos besoins</p>
         
         <form @submit.prevent="handleSignup" class="signup-form">
-          <!-- Form Fields -->
-          <div class="form-section">
+          <!-- Form Fields (Only if not logged in) -->
+          <div v-if="!token" class="form-section">
             <div class="form-group">
               <label for="name">Nom complet</label>
               <input 
@@ -45,9 +45,15 @@
             </div>
           </div>
 
+          <!-- Already Logged In Message -->
+          <div v-else class="logged-in-message">
+            <p>👋 Vous êtes déjà connecté !</p>
+            <p class="email-display">Nous allons utiliser votre compte actuel pour l'abonnement.</p>
+          </div>
+
           <!-- Plan Selection -->
           <div class="plan-section">
-            <h3>Choisissez votre plan</h3>
+            <h3>{{ token ? 'Confirmez votre choix' : 'Choisissez votre plan' }}</h3>
             <div class="plan-cards">
               <!-- Free Plan -->
               <div 
@@ -118,12 +124,14 @@
 
           <!-- Submit Button -->
           <button type="submit" class="btn-signup" :disabled="loading">
-            <span v-if="loading">Création en cours...</span>
+            <span v-if="loading">Chargement...</span>
+            <span v-else-if="token && form.plan !== 'free'">Procéder au paiement</span>
+            <span v-else-if="token">Aller au Dashboard</span>
             <span v-else>Créer mon compte {{ form.plan !== 'free' ? '→ Paiement' : '' }}</span>
           </button>
         </form>
         
-        <p class="signup-footer">
+        <p class="signup-footer" v-if="!token">
           Déjà un compte ? <NuxtLink to="/login">Se connecter</NuxtLink>
         </p>
       </div>
@@ -168,36 +176,61 @@ const handleSignup = async () => {
   loading.value = true
 
   try {
-    const response = await fetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form.value)
-    })
+    // Only register if not already logged in
+    if (!token.value) {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form.value)
+      })
 
-    const data = await response.json()
+      const data = await response.json()
 
-    if (!response.ok) {
-      if (data.errors) {
-        // Validation errors
-        const firstError = Object.values(data.errors)[0] as string[]
-        throw new Error(firstError[0])
+      if (!response.ok) {
+        if (data.errors) {
+          // Validation errors
+          const firstError = Object.values(data.errors)[0] as string[]
+          throw new Error(firstError[0])
+        }
+        throw new Error(data.message || 'Erreur lors de l\'inscription')
       }
-      throw new Error(data.message || 'Erreur lors de l\'inscription')
-    }
 
-    // Save token and fetch user
-    token.value = data.access_token
-    await fetchUser()
+      // Save token and fetch user
+      token.value = data.access_token
+      await fetchUser()
+      toast.success('Compte créé avec succès !')
+    } else {
+      // Already logged in, maybe retrying payment?
+      console.log('User already logged in, proceeding to plan selection')
+    }
     
-    toast.success('Compte créé avec succès !')
-    
+    // Redirect based on plan
     // Redirect based on plan
     if (form.value.plan === 'free') {
       router.push('/dashboard')
     } else {
-      // TODO: Redirect to Stripe checkout for paid plans
-      toast.info('Paiement à venir - redirection vers dashboard')
-      router.push('/dashboard')
+      loading.value = true // Keep loading state
+      try {
+        const checkout = await $fetch<any>('/api/subscription/checkout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token.value}` },
+          body: { plan: form.value.plan }
+        })
+        
+        if (checkout.url) {
+          window.location.href = checkout.url
+        } else {
+          throw new Error('Url de paiement manquante')
+        }
+      } catch (e) {
+        toast.error('Erreur lancement paiement. Veuillez réessayer.')
+        // DO NOT redirect to dashboard on error - stay here as free user is technically created but payment failed
+        // Should we delete user? No, they can login and upgrade later.
+        // But for "SignUp flow", we shouldn't act like it "worked" if they wanted PRO.
+        // Let's just catch and show error. They are logged in now anyway.
+        // Maybe redirect to Pricing? No, stay here.
+        loading.value = false
+      }
     }
   } catch (e: any) {
     error.value = e.message || 'Une erreur est survenue'
@@ -281,6 +314,29 @@ h1 {
   outline: none;
   border-color: var(--primary);
   background: rgba(0, 0, 0, 0.4);
+}
+
+/* Logged In Message */
+.logged-in-message {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 12px;
+}
+
+.logged-in-message p:first-child {
+  font-size: 18px;
+  font-weight: 600;
+  color: #10b981;
+  margin-bottom: 8px;
+}
+
+.email-display {
+  color: var(--text-color);
+  font-size: 14px;
+  opacity: 0.8;
 }
 
 /* Plan Section */

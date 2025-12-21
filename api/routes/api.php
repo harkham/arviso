@@ -37,6 +37,10 @@ Route::group([
     Route::post('collections', [App\Http\Controllers\CollectionController::class, 'store']);
     Route::put('collections/{id}', [App\Http\Controllers\CollectionController::class, 'update']);
     Route::delete('collections/{id}', [App\Http\Controllers\CollectionController::class, 'destroy']);
+
+    // Subscriptions
+    Route::post('subscription/checkout', [App\Http\Controllers\SubscriptionController::class, 'checkout']);
+    Route::post('subscription/verify', [App\Http\Controllers\SubscriptionController::class, 'verify']);
     
     // Leads
     Route::get('leads', [App\Http\Controllers\LeadsController::class, 'index']);

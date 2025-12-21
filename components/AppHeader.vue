@@ -11,7 +11,7 @@
       </nav>
 
       <div class="header-right">
-        <div class="auth-buttons" v-if="user">
+        <div class="auth-buttons" v-if="user || token">
           <NuxtLink to="/dashboard" class="btn btn-ghost">Dashboard</NuxtLink>
           <NuxtLink to="/studio" class="btn btn-studio">✨ Studio</NuxtLink>
           <button @click="logout" class="btn btn-logout">Déconnexion</button>
@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { useAuth } from '~/composables/useAuth'
-const { user, logout } = useAuth()
+const { user, token, logout } = useAuth()
 </script>
 
 <style scoped>

@@ -453,6 +453,25 @@ const deleteCollection = async (col: any) => {
 
 // Fetch all data on mount
 onMounted(async () => {
+  // Check if returning from successful checkout
+  const route = useRoute()
+  if (route.query.checkout === 'success' && route.query.plan) {
+    try {
+      const result = await $fetch<any>('/api/subscription/verify', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token.value}` },
+        body: { plan: route.query.plan }
+      })
+      if (result.upgraded) {
+        toast.success(`🎉 Félicitations ! Vous êtes maintenant ${result.plan.toUpperCase()} !`)
+        // Refresh user data to get new plan
+        await fetchUser()
+      }
+    } catch (e) {
+      console.error('Failed to verify subscription', e)
+    }
+  }
+
   if (user.value) {
     syncForms()
   } else {

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-const { user } = useAuth()
+import { useAuth } from '~/composables/useAuth'
+import { useToast } from '~/composables/useToast'
+
+const { user, token } = useAuth()
+const router = useRouter()
+const toast = useToast()
 
 const plans = [
   {
@@ -67,17 +72,29 @@ const plans = [
 ]
 
 const currentPlan = computed(() => user.value ? (user.value.plan || 'free') : null)
-const router = useRouter()
 
-const selectPlan = (plan: string) => {
+const selectPlan = async (plan: string) => {
   if (!user.value) {
     router.push({ path: '/signup', query: { plan } })
     return
   }
 
-  // Future: Stripe integration for all paid plans
   if (plan !== 'free') {
-    alert('Intégration paiement bientôt disponible !')
+    try {
+      const checkout = await $fetch<any>('/api/subscription/checkout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token.value}` },
+        body: { plan }
+      })
+      
+      if (checkout.url) {
+        window.location.href = checkout.url
+      } else {
+        throw new Error('Url de paiement manquante')
+      }
+    } catch (e) {
+      toast.error('Erreur lancement paiement. Veuillez réessayer.')
+    }
   }
 }
 </script>

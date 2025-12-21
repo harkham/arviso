@@ -31,7 +31,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'plan' => $request->plan ?? 'free',
+            'plan' => 'free', // SECURITY: Always start as free, upgrade via Stripe webhook after payment
         ]);
 
         $token = auth('api')->login($user);
