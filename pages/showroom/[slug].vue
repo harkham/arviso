@@ -215,17 +215,15 @@ const submitContact = async () => {
                 camera-controls
                 auto-rotate
                 ar
-                ar-modes="webxr scene-viewer quick-look" 
+                ar-modes="scene-viewer quick-look webxr"
                 interaction-prompt="auto"
                 camera-orbit="30deg 75deg 150%"
                 shadow-intensity="0.8"
                 exposure="1"
               >
-                <div slot="ar-button" class="ar-button-wrapper">
-                    <button class="ar-button">
-                        <span class="ar-icon">🧊</span> Voir en Réalité Augmentée
-                    </button>
-                </div>
+                <button slot="ar-button" class="ar-button">
+                  🧊 Voir en Réalité Augmentée
+                </button>
               </model-viewer>
             </ClientOnly>
           </div>
@@ -624,23 +622,16 @@ const submitContact = async () => {
   font-weight: 700;
 }
 
-.ar-button-wrapper {
-    position: absolute;
-    bottom: 20px;
-    left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    pointer-events: none; /* Let clicks pass through wrapper */
-}
-
 .ar-button {
-  pointer-events: auto;
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   padding: 16px 32px;
-  background: var(--theme-color); /* Brand color */
+  background: var(--theme-color);
   color: white;
   border: none;
-  border-radius: 16px; /* Modern shape */
+  border-radius: 16px;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -650,13 +641,12 @@ const submitContact = async () => {
   align-items: center;
   gap: 12px;
   z-index: 10;
+  white-space: nowrap;
 }
 
 .ar-button:hover {
-  transform: scale(1.05);
+  transform: translateX(-50%) scale(1.05);
 }
-
-.ar-icon { font-size: 18px; }
 
 .specs-table {
   width: 100%;
