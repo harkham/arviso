@@ -88,6 +88,7 @@ class Model3DController extends Controller
             'currency' => 'nullable|string|max:3',
             'specifications' => 'nullable|array',
             'category' => 'nullable|string|max:100',
+            'collection_id' => 'nullable|integer|exists:collections,id',
             'status' => 'nullable|in:available,out_of_stock,coming_soon,discontinued',
         ]);
 

@@ -9,6 +9,7 @@
         </div>
       </template>
     </NuxtErrorBoundary>
+    <ToastNotifications />
   </NuxtLayout>
 </template>
 

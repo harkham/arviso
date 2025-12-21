@@ -4,6 +4,19 @@ definePageMeta({
 })
 
 const { user, fetchUser, token } = useAuth()
+const toast = useToast()
+
+// QR Modal State
+const qrModal = ref({ show: false, url: '', title: '', filename: '' })
+const openQR = (model: any) => {
+  const url = `${window.location.origin}/viewer?modelId=${model.id}`
+  qrModal.value = { show: true, url, title: model.name, filename: `qr-${model.name}` }
+}
+const openShowroomQR = () => {
+  if (!showroomUrl.value) return
+  qrModal.value = { show: true, url: showroomUrl.value, title: 'Showroom', filename: 'qr-showroom' }
+}
+const closeQR = () => { qrModal.value.show = false }
 
 // Company Form
 const companyForm = ref({
@@ -46,7 +59,7 @@ const syncForms = () => {
     company_logo: user.value.company_logo || ''
   }
   showroomForm.value = {
-    showroom_enabled: user.value.showroom_enabled || false,
+    showroom_enabled: Boolean(user.value.showroom_enabled),
     showroom_slug: user.value.showroom_slug || '',
     theme_color: user.value.theme_color || '#6366f1'
   }
@@ -70,12 +83,12 @@ const updateProfile = async () => {
     
     if (!response.ok) throw new Error('Update failed')
     
-    alert('Profil mis à jour !')
+    toast.success('Profil mis à jour !')
     logoFile.value = null
     await fetchUser()
     if (user.value) syncForms()
   } catch (e: any) {
-    alert('Échec de la mise à jour')
+    toast.error('Échec de la mise à jour')
   }
 }
 
@@ -95,11 +108,11 @@ const updateShowroom = async () => {
       throw new Error(data.message || 'Update failed')
     }
     
-    alert('Showroom mis à jour !')
+    toast.success('Showroom mis à jour !')
     await fetchUser()
     if (user.value) syncForms()
   } catch (e: any) {
-    alert('Échec: ' + (e.message || 'Unknown error'))
+    toast.error('Échec: ' + (e.message || 'Unknown error'))
   }
 }
 
@@ -117,7 +130,7 @@ const updateVisibility = async (model: any, visibility: string) => {
     if (!response.ok) throw new Error('Update failed')
     await fetchModels()
   } catch (e) {
-    alert('Échec du changement de visibilité')
+    toast.error('Échec du changement de visibilité')
   }
 }
 
@@ -159,13 +172,13 @@ const uploadModel = async () => {
     })
 
     if (!response.ok) throw new Error('Upload failed')
-    alert('Modèle uploadé !')
+    toast.success('Modèle uploadé !')
     modelFile.value = null
     modelName.value = ''
     modelDesc.value = ''
     await fetchModels()
   } catch (e) {
-    alert('Échec de l\'upload')
+    toast.error('Échec de l\'upload')
   } finally {
     uploading.value = false
   }
@@ -184,13 +197,13 @@ const deleteModel = async (model: any) => {
     
     await fetchModels()
   } catch (e) {
-    alert('Échec de la suppression')
+    toast.error('Échec de la suppression')
   }
 }
 
 const copyShowroomUrl = () => {
   navigator.clipboard.writeText(showroomUrl.value)
-  alert('URL copiée !')
+  toast.success('URL copiée !')
 }
 
 // Edit Modal
@@ -202,6 +215,7 @@ const editForm = ref({
   price: null as number | null,
   currency: 'EUR',
   category: '',
+  collection_id: null as number | null,
   status: 'available',
   specifications: [] as { key: string; value: string }[]
 })
@@ -215,6 +229,7 @@ const openEditModal = (model: any) => {
     price: model.price ? parseFloat(model.price) : null,
     currency: model.currency || 'EUR',
     category: model.category || '',
+    collection_id: model.collection_id || null,
     status: model.status || 'available',
     specifications: model.specifications 
       ? Object.entries(model.specifications).map(([key, value]) => ({ key, value: value as string }))
@@ -259,6 +274,7 @@ const saveModel = async () => {
         price: editForm.value.price,
         currency: editForm.value.currency,
         category: editForm.value.category,
+        collection_id: editForm.value.collection_id,
         status: editForm.value.status,
         specifications: Object.keys(specsObject).length > 0 ? specsObject : null
       })
@@ -266,11 +282,11 @@ const saveModel = async () => {
 
     if (!response.ok) throw new Error('Save failed')
     
-    alert('Modèle mis à jour !')
+    toast.success('Modèle mis à jour !')
     closeEditModal()
     await fetchModels()
   } catch (e) {
-    alert('Échec de la sauvegarde')
+    toast.error('Échec de la sauvegarde')
   }
 }
 
@@ -308,7 +324,7 @@ const deleteLead = async (lead: any) => {
     })
     await fetchLeads()
   } catch (e) {
-    alert('Échec de la suppression')
+    toast.error('Échec de la suppression')
   }
 }
 
@@ -353,7 +369,7 @@ const createCollection = async () => {
     newCollectionName.value = ''
     await fetchCollections()
   } catch (e) {
-    alert('Échec de la création')
+    toast.error('Échec de la création')
   }
 }
 
@@ -367,7 +383,7 @@ const deleteCollection = async (col: any) => {
     })
     await fetchCollections()
   } catch (e) {
-    alert('Échec de la suppression')
+    toast.error('Échec de la suppression')
   }
 }
 
@@ -390,38 +406,42 @@ onMounted(async () => {
       
       <!-- Header -->
       <div class="dashboard-header">
-        <h1>Dashboard</h1>
-        <div class="user-actions">
-           <NuxtLink to="/studio" class="btn-studio">✨ Open Studio</NuxtLink>
-           <span>{{ user?.name }}</span>
-           <button @click="useAuth().logout()" class="btn-logout">Logout</button>
-        </div>
+        <h1>📊 Tableau de bord</h1>
+        <p class="dashboard-subtitle">Bienvenue, {{ user?.name }} 👋</p>
       </div>
 
       <!-- Company Info -->
       <div class="dashboard-card">
-        <h2>Company Information</h2>
-        <form @submit.prevent="updateProfile" class="dashboard-form">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Company Name</label>
-              <input v-model="companyForm.company_name" placeholder="Enter company name" />
-            </div>
-            <div class="form-group">
-              <label>Logo</label>
-              <div class="logo-upload-area">
+        <h2>🏢 Informations Entreprise</h2>
+        <form @submit.prevent="updateProfile" class="company-form">
+          <div class="company-layout">
+            <!-- Logo Section -->
+            <div class="logo-section">
+              <div class="logo-container">
                 <img v-if="companyForm.company_logo" :src="`/storage/${companyForm.company_logo}`" class="logo-preview" alt="Logo" />
-                <div v-else class="logo-placeholder">No logo</div>
-                <input type="file" @change="handleLogoChange" accept="image/*" class="file-input" />
-                <span v-if="logoFile" class="file-name">{{ logoFile.name }}</span>
+                <div v-else class="logo-placeholder">
+                  <span class="logo-icon">🏢</span>
+                </div>
               </div>
+              <label class="logo-upload-btn">
+                <input type="file" @change="handleLogoChange" accept="image/*" hidden />
+                {{ logoFile ? logoFile.name : '📷 Changer le logo' }}
+              </label>
             </div>
-            <div class="form-group full-width">
-              <label>Description</label>
-              <textarea v-model="companyForm.company_description" rows="3" placeholder="Tell us about your company"></textarea>
+            
+            <!-- Form Fields -->
+            <div class="fields-section">
+              <div class="form-group">
+                <label>Nom de l'entreprise</label>
+                <input v-model="companyForm.company_name" placeholder="Votre entreprise" />
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea v-model="companyForm.company_description" rows="3" placeholder="Présentez votre activité à vos clients..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
             </div>
           </div>
-          <button type="submit" class="btn btn-primary">Save Info</button>
         </form>
       </div>
 
@@ -433,7 +453,7 @@ onMounted(async () => {
         <div class="showroom-form">
           <div class="form-row">
             <label class="toggle-label">
-              <input type="checkbox" v-model="showroomForm.showroom_enabled" class="toggle-input" />
+              <input type="checkbox" v-model="showroomForm.showroom_enabled" @change="updateShowroom" class="toggle-input" />
               <span class="toggle-switch"></span>
               <span>Activer le Showroom</span>
             </label>
@@ -522,6 +542,7 @@ onMounted(async () => {
              </div>
              
              <div class="card-actions">
+               <button @click="openQR(model)" class="btn-qr" title="QR Code">📱</button>
                <button @click="openEditModal(model)" class="btn-edit" title="Éditer">✏️</button>
                <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">AR</NuxtLink>
                <button @click="deleteModel(model)" class="btn-delete" title="Supprimer">🗑️</button>
@@ -646,10 +667,20 @@ onMounted(async () => {
             </div>
           </div>
           
+          <div class="form-group">
+            <label>📁 Collection</label>
+            <select v-model="editForm.collection_id">
+              <option :value="null">-- Aucune collection --</option>
+              <option v-for="col in collections" :key="col.id" :value="col.id">
+                {{ col.name }}
+              </option>
+            </select>
+          </div>
+          
           <div class="form-row-2">
             <div class="form-group">
-              <label>Catégorie</label>
-              <input v-model="editForm.category" placeholder="ex: Mobilier, Électronique..." />
+              <label>Catégorie (optionnel)</label>
+              <input v-model="editForm.category" placeholder="Badge affiché (ex: Promo, Nouveau...)" />
             </div>
             <div class="form-group">
               <label>Statut</label>
@@ -683,6 +714,15 @@ onMounted(async () => {
     </div>
     
     <div class="glow glow-dashboard"></div>
+    
+    <!-- QR Modal -->
+    <QRModal 
+      :show="qrModal.show"
+      :url="qrModal.url"
+      :title="qrModal.title"
+      :filename="qrModal.filename"
+      @close="closeQR"
+    />
   </div>
 </template>
 
@@ -836,33 +876,89 @@ onMounted(async () => {
   opacity: 0.9;
 }
 
-/* Logo Upload */
-.logo-upload-area {
+/* Company Section Layout */
+.company-form {
+  padding: 0;
+}
+
+.company-layout {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.logo-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 15px;
+  flex-shrink: 0;
+}
+
+.logo-container {
+  width: 120px;
+  height: 120px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+  border: 2px solid var(--glass-border);
 }
 
 .logo-preview {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .logo-placeholder {
-  width: 80px;
-  height: 80px;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px dashed var(--glass-border);
-  border-radius: 12px;
-  font-size: 12px;
-  color: var(--text-muted);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+}
+
+.logo-icon {
+  font-size: 40px;
+  opacity: 0.5;
+}
+
+.logo-upload-btn {
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: var(--primary);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.logo-upload-btn:hover {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: var(--primary);
+}
+
+.fields-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .company-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .logo-section {
+    align-items: center;
+  }
 }
 
 .file-name {
@@ -972,6 +1068,20 @@ onMounted(async () => {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.btn-qr {
+  background: transparent;
+  border: 1px solid #06b6d4;
+  color: #06b6d4;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-qr:hover {
+  background: rgba(6, 182, 212, 0.1);
 }
 
 .btn-delete {

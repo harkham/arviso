@@ -1,0 +1,71 @@
+{
+    "common": {
+        "appName": "ARVISO",
+        "login": "Log in",
+        "signup": "Sign up",
+        "logout": "Log out",
+        "dashboard": "Dashboard",
+        "pricing": "Pricing",
+        "save": "Save",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "edit": "Edit",
+        "loading": "Loading...",
+        "success": "Success",
+        "error": "Error"
+    },
+    "home": {
+        "hero": {
+            "badge": "🚀 Next generation e-commerce",
+            "title": "Bring your products to life with",
+            "titleHighlight": "Augmented Reality",
+            "subtitle": "ARVISO transforms your catalog into an immersive experience. Your customers visualize products in their space, no app needed. Increase conversions by 94%.",
+            "cta": "Start Free"
+        },
+        "features": {
+            "title": "Everything you need to",
+            "titleHighlight": "succeed"
+        },
+        "howItWorks": {
+            "title": "How it",
+            "titleHighlight": "works",
+            "step1Title": "Upload your 3D models",
+            "step1Desc": "Import your GLB/GLTF files from your dashboard in a few clicks.",
+            "step2Title": "Customize your showroom",
+            "step2Desc": "Add prices, descriptions, photos and organize by collections.",
+            "step3Title": "Share with your customers",
+            "step3Desc": "Send your showroom link and receive quote requests."
+        }
+    },
+    "dashboard": {
+        "title": "Dashboard",
+        "company": {
+            "title": "Company Information",
+            "name": "Company name",
+            "description": "Description",
+            "logo": "Logo"
+        },
+        "showroom": {
+            "title": "Public Showroom",
+            "subtitle": "Share a link with your customers to view your models in AR",
+            "enable": "Enable Showroom",
+            "slug": "URL Slug",
+            "themeColor": "Theme color"
+        },
+        "models": {
+            "title": "Your 3D Models",
+            "upload": "Upload a model",
+            "empty": "No models uploaded yet"
+        }
+    },
+    "pricing": {
+        "title": "Choose your",
+        "titleHighlight": "plan",
+        "subtitle": "Simple and transparent pricing for all needs",
+        "free": "Free",
+        "pro": "Pro",
+        "enterprise": "Enterprise",
+        "currentPlan": "Current plan",
+        "popular": "Most popular"
+    }
+}

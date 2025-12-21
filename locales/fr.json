@@ -1,0 +1,71 @@
+{
+    "common": {
+        "appName": "ARVISO",
+        "login": "Connexion",
+        "signup": "Inscription",
+        "logout": "Déconnexion",
+        "dashboard": "Tableau de bord",
+        "pricing": "Tarifs",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "edit": "Modifier",
+        "loading": "Chargement...",
+        "success": "Succès",
+        "error": "Erreur"
+    },
+    "home": {
+        "hero": {
+            "badge": "🚀 Nouvelle génération e-commerce",
+            "title": "Donnez vie à vos produits grâce à la",
+            "titleHighlight": "Réalité Augmentée",
+            "subtitle": "ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application. Augmentez vos conversions de 94%.",
+            "cta": "Commencer Gratuitement"
+        },
+        "features": {
+            "title": "Tout ce qu'il vous faut pour",
+            "titleHighlight": "réussir"
+        },
+        "howItWorks": {
+            "title": "Comment ça",
+            "titleHighlight": "fonctionne",
+            "step1Title": "Uploadez vos modèles 3D",
+            "step1Desc": "Importez vos fichiers GLB/GLTF depuis votre dashboard en quelques clics.",
+            "step2Title": "Personnalisez votre showroom",
+            "step2Desc": "Ajoutez prix, descriptions, photos et organisez par collections.",
+            "step3Title": "Partagez avec vos clients",
+            "step3Desc": "Envoyez votre lien showroom et recevez des demandes de devis."
+        }
+    },
+    "dashboard": {
+        "title": "Tableau de bord",
+        "company": {
+            "title": "Informations Entreprise",
+            "name": "Nom de l'entreprise",
+            "description": "Description",
+            "logo": "Logo"
+        },
+        "showroom": {
+            "title": "Showroom Public",
+            "subtitle": "Partagez un lien avec vos clients pour visualiser vos modèles en AR",
+            "enable": "Activer le Showroom",
+            "slug": "Slug URL",
+            "themeColor": "Couleur du thème"
+        },
+        "models": {
+            "title": "Vos Modèles 3D",
+            "upload": "Uploader un modèle",
+            "empty": "Aucun modèle uploadé"
+        }
+    },
+    "pricing": {
+        "title": "Choisissez votre",
+        "titleHighlight": "plan",
+        "subtitle": "Des tarifs simples et transparents pour tous les besoins",
+        "free": "Gratuit",
+        "pro": "Pro",
+        "enterprise": "Entreprise",
+        "currentPlan": "Plan actuel",
+        "popular": "Le plus populaire"
+    }
+}

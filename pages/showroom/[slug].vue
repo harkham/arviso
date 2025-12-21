@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
 const slug = route.params.slug as string
+const toast = useToast()
 
 const showroom = ref<any>(null)
 const loading = ref(true)
@@ -67,7 +68,7 @@ const closeDetail = () => {
 
 const submitContact = async () => {
   if (!contactForm.value.name || !contactForm.value.email) {
-    alert('Veuillez remplir votre nom et email')
+    toast.warning('Veuillez remplir votre nom et email')
     return
   }
   
@@ -81,11 +82,11 @@ const submitContact = async () => {
       }
     })
     
-    alert('Votre demande a été envoyée !')
+    toast.success('Votre demande a été envoyée !')
     showContactForm.value = false
     contactForm.value = { name: '', email: '', phone: '', company: '', message: '' }
   } catch (e) {
-    alert('Erreur lors de l\'envoi')
+    toast.error('Erreur lors de l\'envoi')
   } finally {
     submitting.value = false
   }

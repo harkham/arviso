@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2024-04-03',
   modules: [
-    // '@vite-pwa/nuxt'
+    // i18n temporarily disabled due to unhead compatibility
   ],
   vue: {
     compilerOptions: {
