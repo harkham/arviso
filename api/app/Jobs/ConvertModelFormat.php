@@ -15,8 +15,8 @@ class ConvertModelFormat implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public int $tries = 3;
-    public int $timeout = 300; // 5 minutes max
+    public int $tries = 2;
+    public int $timeout = 600; // 10 minutes max
 
     protected int $modelId;
     protected string $targetFormat;
@@ -45,7 +45,7 @@ class ConvertModelFormat implements ShouldQueue
             return;
         }
 
-        Log::info("Starting conversion for model {$this->modelId} to {$this->targetFormat}");
+        Log::info("Starting Blender conversion for model {$this->modelId} to {$this->targetFormat}");
 
         $success = match ($this->targetFormat) {
             'usdz' => $conversionService->convertToUsdz($model),

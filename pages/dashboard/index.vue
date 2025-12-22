@@ -312,10 +312,64 @@ const convertModel = async (model: any) => {
     
     toast.success(`Conversion vers ${targetFormat.toUpperCase()} en cours...`)
     await fetchModels()
+    
+    // Start polling for this model's conversion status
+    startConversionPolling(model.id, targetFormat)
   } catch (e: any) {
     toast.error(e.message || 'Échec de la conversion')
   }
 }
+
+// Polling for conversion status
+const conversionPollingIntervals = ref<Record<number, ReturnType<typeof setInterval>>>({})
+
+const startConversionPolling = (modelId: number, targetFormat: string) => {
+  // Clear any existing polling for this model
+  if (conversionPollingIntervals.value[modelId]) {
+    clearInterval(conversionPollingIntervals.value[modelId])
+  }
+  
+  // Poll every 5 seconds
+  conversionPollingIntervals.value[modelId] = setInterval(async () => {
+    try {
+      const data = await $fetch('/api/models', {
+        headers: { Authorization: `Bearer ${token.value}` }
+      }) as any[]
+      
+      const model = data.find(m => m.id === modelId)
+      if (!model) {
+        stopConversionPolling(modelId)
+        return
+      }
+      
+      if (model.conversion_status === 'completed') {
+        toast.success(`✅ Conversion ${targetFormat.toUpperCase()} terminée pour "${model.name}" !`)
+        stopConversionPolling(modelId)
+        models.value = data
+      } else if (model.conversion_status === 'failed') {
+        toast.error(`❌ Échec de conversion pour "${model.name}"`)
+        stopConversionPolling(modelId)
+        models.value = data
+      }
+    } catch (e) {
+      console.error('Polling error:', e)
+    }
+  }, 5000)
+}
+
+const stopConversionPolling = (modelId: number) => {
+  if (conversionPollingIntervals.value[modelId]) {
+    clearInterval(conversionPollingIntervals.value[modelId])
+    delete conversionPollingIntervals.value[modelId]
+  }
+}
+
+// Cleanup polling on unmount
+onUnmounted(() => {
+  Object.keys(conversionPollingIntervals.value).forEach(id => {
+    clearInterval(conversionPollingIntervals.value[Number(id)])
+  })
+})
 
 const copyShowroomUrl = () => {
   navigator.clipboard.writeText(showroomUrl.value)

@@ -10,15 +10,31 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     zip \
     unzip \
-    blender \
     python3 \
-    python3-pip
+    python3-pip \
+    wget \
+    xz-utils \
+    libxrender1 \
+    libxi6 \
+    libxxf86vm1 \
+    libxfixes3 \
+    libgl1 \
+    libglu1-mesa
 
 # Clear cache
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Download and install official Blender (with USD support)
+RUN wget -q https://download.blender.org/release/Blender4.2/blender-4.2.4-linux-x64.tar.xz -O /tmp/blender.tar.xz && \
+    tar -xf /tmp/blender.tar.xz -C /opt/ && \
+    rm /tmp/blender.tar.xz && \
+    ln -s /opt/blender-4.2.4-linux-x64/blender /usr/local/bin/blender
+
 # Install PHP extensions
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl
+
+# Install PHP Redis extension for queue worker
+RUN pecl install redis && docker-php-ext-enable redis
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
