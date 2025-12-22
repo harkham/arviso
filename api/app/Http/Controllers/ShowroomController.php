@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 class ShowroomController extends Controller
 {
     /**
-     * Get public showroom data by slug (no auth required)
+     * Get public showroom data by slug (only for public visibility)
      */
     public function show($slug)
     {
@@ -20,6 +20,75 @@ class ShowroomController extends Controller
             return response()->json(['error' => 'Showroom not found'], 404);
         }
 
+        // Only allow access if showroom is public
+        if (!$user->showroomIsPublic()) {
+            return response()->json([
+                'error' => 'This showroom is private. Use the private link.',
+                'is_private' => true
+            ], 403);
+        }
+
+        return $this->getShowroomData($user);
+    }
+
+    /**
+     * Get showroom data by private token (for private/password showrooms)
+     */
+    public function showPrivate($token)
+    {
+        $user = User::where('showroom_private_token', $token)
+            ->where('showroom_enabled', true)
+            ->first();
+
+        if (!$user) {
+            return response()->json(['error' => 'Showroom not found'], 404);
+        }
+
+        // If password protected, check if password verification required
+        if ($user->showroomRequiresPassword()) {
+            return response()->json([
+                'requires_password' => true,
+                'company' => [
+                    'name' => $user->company_name ?? $user->name,
+                    'logo' => $user->company_logo,
+                    'theme_color' => $user->theme_color ?? '#6366f1',
+                ]
+            ]);
+        }
+
+        return $this->getShowroomData($user);
+    }
+
+    /**
+     * Verify password for password-protected showroom
+     */
+    public function verifyPassword(Request $request, $token)
+    {
+        $request->validate([
+            'password' => 'required|string'
+        ]);
+
+        $user = User::where('showroom_private_token', $token)
+            ->where('showroom_enabled', true)
+            ->first();
+
+        if (!$user) {
+            return response()->json(['error' => 'Showroom not found'], 404);
+        }
+
+        if (!$user->verifyShowroomPassword($request->password)) {
+            return response()->json(['error' => 'Invalid password'], 401);
+        }
+
+        // Return full showroom data after successful verification
+        return $this->getShowroomData($user, true);
+    }
+
+    /**
+     * Helper: Get showroom data for a user
+     */
+    private function getShowroomData(User $user, bool $verified = false)
+    {
         // Get only public/featured models with collection
         $models = $user->models3d()
             ->with('collection:id,name,color')
@@ -44,8 +113,8 @@ class ShowroomController extends Controller
                 'banner' => $user->showroom_banner,
             ],
             'models' => $models,
-            'collections' => $collections
+            'collections' => $collections,
+            'verified' => $verified
         ]);
     }
 }
-

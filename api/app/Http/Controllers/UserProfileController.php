@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class UserProfileController extends Controller
@@ -49,6 +50,8 @@ class UserProfileController extends Controller
             'showroom_slug' => 'nullable|string|max:50|regex:/^[a-z0-9-]+$/|unique:users,showroom_slug,' . $user->id,
             'theme_color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
             'showroom_banner' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
+            'showroom_visibility' => 'nullable|in:public,private,password',
+            'showroom_password' => 'nullable|string|min:4',
         ]);
 
         // Convert string "1"/"0" to boolean
@@ -80,12 +83,51 @@ class UserProfileController extends Controller
             $validated['showroom_slug'] = $slug;
         }
 
+        // Handle visibility change
+        if (isset($validated['showroom_visibility'])) {
+            $visibility = $validated['showroom_visibility'];
+            
+            // Generate private token if switching to private/password and no token exists
+            if (in_array($visibility, ['private', 'password']) && !$user->showroom_private_token) {
+                $validated['showroom_private_token'] = (string) Str::uuid();
+            }
+            
+            // Hash password if provided
+            if ($visibility === 'password' && !empty($validated['showroom_password'])) {
+                $validated['showroom_password'] = Hash::make($validated['showroom_password']);
+            } elseif ($visibility !== 'password') {
+                // Clear password if not password-protected
+                $validated['showroom_password'] = null;
+            } else {
+                // Don't update password if not provided
+                unset($validated['showroom_password']);
+            }
+        } else {
+            unset($validated['showroom_password']);
+        }
+
         $user->update($validated);
 
         return response()->json([
             'message' => 'Showroom settings updated',
-            'user' => $user
+            'user' => $user,
+            'private_link' => $user->showroom_private_token 
+                ? '/s/' . $user->showroom_private_token 
+                : null
+        ]);
+    }
+
+    /**
+     * Regenerate private token
+     */
+    public function regenerateToken(Request $request)
+    {
+        $user = auth()->user();
+        $token = $user->generateShowroomToken();
+
+        return response()->json([
+            'message' => 'Private link regenerated',
+            'private_link' => '/s/' . $token
         ]);
     }
 }
-

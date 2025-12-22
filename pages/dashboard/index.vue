@@ -32,9 +32,13 @@ const companyForm = ref({
 const showroomForm = ref({
   showroom_enabled: false,
   showroom_slug: '',
+  showroom_visibility: 'public',
+  showroom_private_token: '',
+  showroom_password: '',
   theme_color: '#6366f1',
   showroom_banner: ''
 })
+const newShowroomPassword = ref('')
 const bannerFile = ref<File | null>(null)
 
 // Models
@@ -149,6 +153,9 @@ const syncForms = () => {
   showroomForm.value = {
     showroom_enabled: Boolean(user.value.showroom_enabled),
     showroom_slug: user.value.showroom_slug || '',
+    showroom_visibility: user.value.showroom_visibility || 'public',
+    showroom_private_token: user.value.showroom_private_token || '',
+    showroom_password: '', // Never show password
     theme_color: user.value.theme_color || '#6366f1',
     showroom_banner: user.value.showroom_banner || ''
   }
@@ -208,6 +215,12 @@ const updateShowroom = async () => {
     formData.append('showroom_enabled', showroomForm.value.showroom_enabled ? '1' : '0')
     formData.append('showroom_slug', showroomForm.value.showroom_slug || '')
     formData.append('theme_color', showroomForm.value.theme_color || '')
+    formData.append('showroom_visibility', showroomForm.value.showroom_visibility || 'public')
+    
+    // Only send password if it's being set (not empty)
+    if (newShowroomPassword.value) {
+      formData.append('showroom_password', newShowroomPassword.value)
+    }
     
     if (bannerFile.value) {
       formData.append('showroom_banner', bannerFile.value)
@@ -226,12 +239,36 @@ const updateShowroom = async () => {
       throw new Error(data.message || 'Update failed')
     }
     
+    const result = await response.json()
+    
+    // Update private token if returned
+    if (result.private_link) {
+      showroomForm.value.showroom_private_token = result.private_link.replace('/s/', '')
+    }
+    
     bannerFile.value = null
+    newShowroomPassword.value = '' // Clear password field
     toast.success('Showroom mis à jour !')
     await fetchUser()
     if (user.value) syncForms()
   } catch (e: any) {
     toast.error('Échec: ' + (e.message || 'Unknown error'))
+  }
+}
+
+// Computed: Private showroom URL
+const privateShowroomUrl = computed(() => {
+  if (showroomForm.value.showroom_private_token) {
+    return `${window.location.origin}/s/${showroomForm.value.showroom_private_token}`
+  }
+  return ''
+})
+
+// Copy private link
+const copyPrivateLink = () => {
+  if (privateShowroomUrl.value) {
+    navigator.clipboard.writeText(privateShowroomUrl.value)
+    toast.success('Lien privé copié !')
   }
 }
 
@@ -429,6 +466,7 @@ const openEditModal = (model: any) => {
     category: model.category || '',
     collection_id: model.collection_id || null,
     status: model.status || 'available',
+    ar_scale_locked: model.ar_scale_locked || false,
     specifications: model.specifications 
       ? Object.entries(model.specifications).map(([key, value]) => ({ key, value: value as string }))
       : []
@@ -474,6 +512,7 @@ const saveModel = async () => {
         category: editForm.value.category,
         collection_id: editForm.value.collection_id,
         status: editForm.value.status,
+        ar_scale_locked: editForm.value.ar_scale_locked,
         specifications: Object.keys(specsObject).length > 0 ? specsObject : null
       })
     })
@@ -1081,13 +1120,51 @@ onMounted(async () => {
 
         <div v-if="showroomForm.showroom_enabled" class="showroom-sections">
           
-          <!-- URL & Access Section -->
+          <!-- Visibility & Access Section -->
           <div class="dashboard-card showroom-section">
             <div class="section-header">
-              <span class="section-icon">🔗</span>
-              <h3>Lien Public</h3>
+              <span class="section-icon">🔒</span>
+              <h3>Visibilité & Accès</h3>
             </div>
-            <div class="url-config">
+            
+            <!-- Visibility Selector -->
+            <div class="visibility-options">
+              <label class="visibility-option" :class="{ active: showroomForm.showroom_visibility === 'public' }">
+                <input type="radio" v-model="showroomForm.showroom_visibility" value="public" />
+                <div class="option-content">
+                  <span class="option-icon">🌍</span>
+                  <div class="option-text">
+                    <strong>Public</strong>
+                    <p>Tout le monde peut voir votre showroom via l'URL publique</p>
+                  </div>
+                </div>
+              </label>
+              
+              <label class="visibility-option" :class="{ active: showroomForm.showroom_visibility === 'private' }">
+                <input type="radio" v-model="showroomForm.showroom_visibility" value="private" />
+                <div class="option-content">
+                  <span class="option-icon">🔗</span>
+                  <div class="option-text">
+                    <strong>Lien Privé</strong>
+                    <p>Seules les personnes avec le lien peuvent accéder</p>
+                  </div>
+                </div>
+              </label>
+              
+              <label class="visibility-option" :class="{ active: showroomForm.showroom_visibility === 'password' }">
+                <input type="radio" v-model="showroomForm.showroom_visibility" value="password" />
+                <div class="option-content">
+                  <span class="option-icon">🔐</span>
+                  <div class="option-text">
+                    <strong>Protégé par Mot de Passe</strong>
+                    <p>Lien privé + mot de passe requis</p>
+                  </div>
+                </div>
+              </label>
+            </div>
+            
+            <!-- Public URL (for public mode) -->
+            <div v-if="showroomForm.showroom_visibility === 'public'" class="url-config">
               <div class="form-group">
                 <label>Adresse de votre showroom</label>
                 <div class="slug-input-group">
@@ -1102,7 +1179,7 @@ onMounted(async () => {
               </div>
               <div v-if="showroomUrl" class="url-actions">
                 <div class="live-url">
-                  <span class="url-badge">URL Active</span>
+                  <span class="url-badge public">🌍 Public</span>
                   <a :href="showroomUrl" target="_blank" class="url-link">{{ showroomUrl }}</a>
                 </div>
                 <div class="url-buttons">
@@ -1113,8 +1190,42 @@ onMounted(async () => {
                     📱 QR Code
                   </button>
                   <a :href="showroomUrl" target="_blank" class="btn-action primary">
-                    🔗 Ouvrir le Showroom
+                    🔗 Ouvrir
                   </a>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Private Link (for private/password modes) -->
+            <div v-if="showroomForm.showroom_visibility !== 'public'" class="private-link-section">
+              <div class="private-link-box">
+                <div class="link-header">
+                  <span class="url-badge private">🔒 Lien Privé</span>
+                  <span class="link-hint">Ce lien n'est pas indexé par Google</span>
+                </div>
+                <div v-if="privateShowroomUrl" class="link-row">
+                  <input type="text" :value="privateShowroomUrl" readonly class="private-link-input" />
+                  <button type="button" @click="copyPrivateLink" class="btn-copy">
+                    📋 Copier
+                  </button>
+                </div>
+                <p v-else class="link-pending">
+                  💡 Le lien privé sera généré après la sauvegarde
+                </p>
+              </div>
+              
+              <!-- Password Input (for password mode) -->
+              <div v-if="showroomForm.showroom_visibility === 'password'" class="password-section">
+                <div class="form-group">
+                  <label>Mot de passe du showroom</label>
+                  <p class="form-hint">Laissez vide pour garder le mot de passe actuel</p>
+                  <input 
+                    type="password" 
+                    v-model="newShowroomPassword" 
+                    placeholder="Nouveau mot de passe (min. 4 caractères)"
+                    minlength="4"
+                    class="password-input"
+                  />
                 </div>
               </div>
             </div>
@@ -1268,6 +1379,18 @@ onMounted(async () => {
               </div>
               <button type="button" @click="addSpec" class="btn-add-spec">+ Ajouter une caractéristique</button>
             </div>
+          </div>
+          
+          <!-- AR Options -->
+          <div class="form-group ar-options">
+            <label>🔒 Options AR</label>
+            <label class="checkbox-option">
+              <input type="checkbox" v-model="editForm.ar_scale_locked" />
+              <span class="checkbox-label">
+                <strong>Verrouiller l'échelle</strong>
+                <small>Empêche le redimensionnement en réalité augmentée (taille réelle uniquement)</small>
+              </span>
+            </label>
           </div>
         </div>
         
@@ -2560,6 +2683,51 @@ onMounted(async () => {
   text-align: center;
 }
 
+/* AR Options */
+.ar-options {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.checkbox-option:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.checkbox-option input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+  margin-top: 2px;
+}
+
+.checkbox-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.checkbox-label strong {
+  font-size: 15px;
+}
+
+.checkbox-label small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
 @media (max-width: 600px) {
   .form-row-2 {
     grid-template-columns: 1fr;
@@ -3508,6 +3676,155 @@ onMounted(async () => {
 }
 
 /* Save Button */
+/* Visibility Options */
+.visibility-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.visibility-option {
+  display: block;
+  padding: 16px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.visibility-option:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.visibility-option.active {
+  border-color: var(--primary);
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.visibility-option input[type="radio"] {
+  display: none;
+}
+
+.option-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.option-icon {
+  font-size: 28px;
+}
+
+.option-text strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.option-text p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Private Link Section */
+.private-link-section {
+  margin-top: 24px;
+}
+
+.private-link-box {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.link-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.link-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.link-row {
+  display: flex;
+  gap: 12px;
+}
+
+.private-link-input {
+  flex: 1;
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-family: monospace;
+}
+
+.btn-copy {
+  padding: 12px 20px;
+  background: var(--primary);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-copy:hover {
+  background: #4f46e5;
+}
+
+.link-pending {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Password Section */
+.password-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.password-input {
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  color: white;
+  font-size: 15px;
+}
+
+.password-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* URL Badge Variants */
+.url-badge.public {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.url-badge.private {
+  background: rgba(99, 102, 241, 0.15);
+  color: #a5b4fc;
+}
+
 .showroom-save {
   margin-top: 8px;
 }

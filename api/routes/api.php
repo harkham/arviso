@@ -62,6 +62,7 @@ Route::group([
     Route::put('user/profile', [App\Http\Controllers\ProfileController::class, 'update']);
     Route::put('user/password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);
     Route::delete('user/delete', [App\Http\Controllers\ProfileController::class, 'destroy']);
+    Route::post('user/showroom/regenerate-token', [App\Http\Controllers\UserProfileController::class, 'regenerateToken']);
 });
 
 // Public routes (no auth required)
@@ -69,4 +70,6 @@ Route::get('showroom/{slug}', [App\Http\Controllers\ShowroomController::class, '
 Route::post('showroom/{slug}/contact', [App\Http\Controllers\LeadsController::class, 'store']);
 Route::post('track/{modelId}', [App\Http\Controllers\AnalyticsController::class, 'trackView']);
 
-
+// Private showroom access (no auth, but requires token)
+Route::get('showroom/private/{token}', [App\Http\Controllers\ShowroomController::class, 'showPrivate']);
+Route::post('showroom/private/{token}/verify', [App\Http\Controllers\ShowroomController::class, 'verifyPassword']);

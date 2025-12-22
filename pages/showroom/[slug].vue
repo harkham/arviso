@@ -226,6 +226,7 @@ const submitContact = async () => {
                 auto-rotate
                 ar
                 ar-modes="scene-viewer quick-look webxr"
+                :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
                 interaction-prompt="auto"
                 camera-orbit="30deg 75deg 150%"
                 shadow-intensity="0.8"

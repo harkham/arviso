@@ -19,6 +19,7 @@ class Model3D extends Model
         'long_description',
         'file_path',
         'usdz_path',
+        'ar_scale_locked',
         'conversion_status',
         'visibility',
         'price',
@@ -34,6 +35,7 @@ class Model3D extends Model
         'specifications' => 'array',
         'price' => 'decimal:2',
         'view_count' => 'integer',
+        'ar_scale_locked' => 'boolean',
     ];
 
     public function user()

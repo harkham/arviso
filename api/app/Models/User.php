@@ -29,6 +29,9 @@ class User extends Authenticatable implements JWTSubject
         'company_description',
         'showroom_slug',
         'showroom_enabled',
+        'showroom_visibility',
+        'showroom_private_token',
+        'showroom_password',
         'showroom_banner',
         'theme_color',
         'plan',
@@ -44,6 +47,7 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
+        'showroom_password',
     ];
 
     /**
@@ -131,5 +135,42 @@ class User extends Authenticatable implements JWTSubject
             'plan' => $this->plan ?? 'free',
             'plan_name' => $limits['name'],
         ];
+    }
+
+    /**
+     * Generate a new private token for the showroom
+     */
+    public function generateShowroomToken(): string
+    {
+        $token = (string) \Illuminate\Support\Str::uuid();
+        $this->update(['showroom_private_token' => $token]);
+        return $token;
+    }
+
+    /**
+     * Verify showroom password
+     */
+    public function verifyShowroomPassword(string $password): bool
+    {
+        if (!$this->showroom_password) {
+            return true;
+        }
+        return \Illuminate\Support\Facades\Hash::check($password, $this->showroom_password);
+    }
+
+    /**
+     * Check if showroom requires password
+     */
+    public function showroomRequiresPassword(): bool
+    {
+        return $this->showroom_visibility === 'password' && !empty($this->showroom_password);
+    }
+
+    /**
+     * Check if showroom is accessible via public slug
+     */
+    public function showroomIsPublic(): bool
+    {
+        return $this->showroom_visibility === 'public';
     }
 }
