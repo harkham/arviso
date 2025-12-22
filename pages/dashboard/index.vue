@@ -44,6 +44,34 @@ const modelName = ref('')
 const modelDesc = ref('')
 const uploading = ref(false)
 
+// NEW: Upload & Filter State
+const isDragging = ref(false)
+const selectedCollection = ref<number | null>(null)
+const showAddCollection = ref(false)
+
+// Computed: Filtered models by collection
+const filteredModels = computed(() => {
+  if (!selectedCollection.value) return models.value
+  return models.value.filter(m => m.collection_id === selectedCollection.value)
+})
+
+// Handle drag-drop
+const handleDrop = (e: DragEvent) => {
+  isDragging.value = false
+  const files = e.dataTransfer?.files
+  if (files && files[0]) {
+    modelFile.value = files[0]
+    modelName.value = files[0].name.replace(/\.[^/.]+$/, '') // Auto-fill name from filename
+  }
+}
+
+// Clear upload
+const clearUpload = () => {
+  modelFile.value = null
+  modelName.value = ''
+  modelDesc.value = ''
+}
+
 // Logo
 const logoFile = ref<File | null>(null)
 
@@ -700,110 +728,166 @@ onMounted(async () => {
             <!-- Upload Form Inline Toggle? Or just Keep it -->
           </div>
           
-          <!-- Upload Form -->
-          <div class="upload-section">
-            <h3>Ajouter un modèle</h3>
-            <form @submit.prevent="uploadModel" class="upload-form">
-              <input v-model="modelName" placeholder="Nom du modèle" required />
-              <input v-model="modelDesc" placeholder="Description courte" />
-              <div class="file-input-wrapper">
-                <input type="file" @change="handleFileChange" accept=".glb,.gltf,.zip" required />
+          <!-- NEW: Premium Upload Zone -->
+          <div 
+            class="upload-zone" 
+            :class="{ 'drag-over': isDragging }"
+            @dragover.prevent="isDragging = true"
+            @dragleave.prevent="isDragging = false"
+            @drop.prevent="handleDrop"
+          >
+            <div class="upload-zone-content">
+              <div class="upload-icon">
+                <span v-if="!modelFile">📦</span>
+                <span v-else>✅</span>
               </div>
-              <button type="submit" :disabled="uploading" class="btn btn-success">
-                {{ uploading ? 'Upload...' : '⬆️ Upload' }}
-              </button>
+              <div class="upload-text" v-if="!modelFile">
+                <h3>Glissez votre modèle 3D ici</h3>
+                <p>ou cliquez pour parcourir • GLB, GLTF, ZIP</p>
+              </div>
+              <div class="upload-text" v-else>
+                <h3>{{ modelFile.name }}</h3>
+                <p>{{ (modelFile.size / 1024 / 1024).toFixed(2) }} MB</p>
+              </div>
+              <input 
+                type="file" 
+                @change="handleFileChange" 
+                accept=".glb,.gltf,.zip" 
+                class="upload-input-hidden"
+                id="model-file-input"
+              />
+              <label for="model-file-input" class="btn-browse" v-if="!modelFile">
+                Parcourir
+              </label>
+            </div>
+            
+            <!-- Upload Form (appears when file selected) -->
+            <form v-if="modelFile" @submit.prevent="uploadModel" class="upload-details">
+              <div class="upload-fields">
+                <input v-model="modelName" placeholder="Nom du modèle *" required class="input-modern" />
+                <input v-model="modelDesc" placeholder="Description (optionnel)" class="input-modern" />
+              </div>
+              <div class="upload-actions">
+                <button type="button" @click="clearUpload" class="btn-cancel">Annuler</button>
+                <button type="submit" :disabled="uploading" class="btn-upload-primary">
+                  {{ uploading ? '⏳ Upload...' : '🚀 Publier le modèle' }}
+                </button>
+              </div>
             </form>
           </div>
 
-          <!-- List -->
-          <div class="models-grid">
-            <div v-for="model in models" :key="model.id" class="model-card">
-               <div class="model-preview">
-                  <ClientOnly>
-                    <model-viewer 
-                      :src="`/storage/${model.file_path}`"
-                      camera-orbit="45deg 55deg 2.5m"
-                      disable-zoom
-                      disable-pan
-                      disable-tap
-                      interaction-prompt="none"
-                      loading="lazy"
-                    ></model-viewer>
-                  </ClientOnly>
-                </div>
-               <h4>{{ model.name }}</h4>
-               <p>{{ model.description }}</p>
-               
-               <!-- Format Indicators -->
-               <div class="format-badges">
-                 <span v-if="model.file_path" class="format-badge android" title="Compatible Android">🤖 Android</span>
-                 <span v-if="model.usdz_path" class="format-badge ios" title="Compatible iOS">🍎 iOS</span>
-                 <span v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'" class="format-badge converting">
-                   ⏳ Conversion...
-                 </span>
-                 <span v-if="model.conversion_status === 'failed'" class="format-badge failed" title="Conversion échouée">
-                   ❌ Erreur
-                 </span>
-               </div>
-               
-               <!-- Convert Button (if missing one format) -->
-               <button 
-                 v-if="(model.file_path && !model.usdz_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing') ||
-                       (model.usdz_path && !model.file_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing')"
-                 @click="convertModel(model)"
-                 class="btn-convert"
-               >
-                 🔄 Générer {{ model.file_path ? 'iOS (USDZ)' : 'Android (GLB)' }}
-               </button>
-               
-               <div class="model-meta">
-                 <span v-if="model.price" class="price-tag">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
-                 <span v-if="model.category" class="category-tag">{{ model.category }}</span>
-               </div>
-               
-               <div class="visibility-row">
-                 <select 
-                   :value="model.visibility || 'private'" 
-                   @change="updateVisibility(model, ($event.target as HTMLSelectElement).value)"
-                   class="visibility-select"
-                 >
-                   <option value="private">🔒 Privé</option>
-                   <option value="public">🌐 Public</option>
-                   <option value="featured">⭐ Featured</option>
-                 </select>
-               </div>
-               
-               <div class="card-actions">
-                 <button @click="openQR(model)" class="btn-qr" title="QR Code">📱</button>
-                 <button @click="openEditModal(model)" class="btn-edit" title="Éditer">✏️</button>
-                 <NuxtLink :to="`/viewer?modelId=${model.id}`" class="btn-view-ar">AR</NuxtLink>
-                 <button @click="deleteModel(model)" class="btn-delete" title="Supprimer">🗑️</button>
-               </div>
+          <!-- Collection Filter Bar -->
+          <div class="filter-bar" v-if="collections.length > 0 || models.length > 0">
+            <div class="filter-chips">
+              <button 
+                class="filter-chip" 
+                :class="{ active: !selectedCollection }"
+                @click="selectedCollection = null"
+              >
+                Tous ({{ models.length }})
+              </button>
+              <button 
+                v-for="col in collections" 
+                :key="col.id"
+                class="filter-chip"
+                :class="{ active: selectedCollection === col.id }"
+                :style="{ '--chip-color': col.color }"
+                @click="selectedCollection = col.id"
+              >
+                {{ col.name }} ({{ col.models_count || 0 }})
+              </button>
+              <button class="filter-chip add-collection" @click="showAddCollection = !showAddCollection">
+                + Collection
+              </button>
             </div>
-            <div v-if="models.length === 0" class="empty-state">
-              Aucun modèle pour le moment.
+            <!-- Inline Add Collection -->
+            <div v-if="showAddCollection" class="add-collection-inline">
+              <input 
+                v-model="newCollectionName" 
+                placeholder="Nom de la collection" 
+                @keyup.enter="createCollection"
+                class="input-modern small"
+              />
+              <button @click="createCollection" class="btn-create-collection">Créer</button>
             </div>
           </div>
-        </div>
 
-        <!-- Collections -->
-        <div class="dashboard-card">
-          <h2>📁 Collections</h2>
-          <div class="collection-form">
-            <input v-model="newCollectionName" placeholder="Nouvelle collection..." @keyup.enter="createCollection" />
-            <button @click="createCollection" class="btn btn-primary">+ Créer</button>
-          </div>
-          <div v-if="collections.length === 0" class="empty-state">
-            Aucune collection. Créez-en une pour organiser vos modèles.
-          </div>
-          <div v-else class="collections-list">
-            <div v-for="col in collections" :key="col.id" class="collection-item">
-              <div class="collection-info">
-                <span class="collection-color" :style="{ background: col.color }"></span>
-                <strong>{{ col.name }}</strong>
-                <span class="collection-count">{{ col.models_count || 0 }} modèle(s)</span>
+          <!-- Models Grid - Redesigned -->
+          <div class="models-grid-new">
+            <div 
+              v-for="model in filteredModels" 
+              :key="model.id" 
+              class="model-card-new"
+            >
+              <!-- Preview -->
+              <div class="card-preview">
+                <ClientOnly>
+                  <model-viewer 
+                    :src="`/storage/${model.file_path}`"
+                    camera-orbit="45deg 55deg 2.5m"
+                    disable-zoom
+                    disable-pan
+                    disable-tap
+                    interaction-prompt="none"
+                    loading="lazy"
+                  ></model-viewer>
+                </ClientOnly>
+                
+                <!-- Status Dots -->
+                <div class="status-dots">
+                  <span class="dot green" v-if="model.file_path" title="Android (GLB)"></span>
+                  <span class="dot blue" v-if="model.usdz_path" title="iOS (USDZ)"></span>
+                  <span class="dot orange pulse" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'" title="Conversion en cours"></span>
+                  <span class="dot red" v-if="model.conversion_status === 'failed'" title="Erreur conversion"></span>
+                </div>
+                
+                <!-- Hover Actions -->
+                <div class="card-hover-actions">
+                  <button @click="openQR(model)" title="QR Code">📱</button>
+                  <button @click="openEditModal(model)" title="Modifier">✏️</button>
+                  <NuxtLink :to="`/viewer?modelId=${model.id}`" title="Voir en AR">👁️</NuxtLink>
+                  <button @click="deleteModel(model)" title="Supprimer" class="delete">🗑️</button>
+                </div>
               </div>
-              <button @click="deleteCollection(col)" class="btn-delete-small">🗑️</button>
+              
+              <!-- Info -->
+              <div class="card-info">
+                <div class="card-header">
+                  <h4>{{ model.name }}</h4>
+                  <select 
+                    :value="model.visibility || 'private'" 
+                    @change="updateVisibility(model, ($event.target as HTMLSelectElement).value)"
+                    class="visibility-mini"
+                  >
+                    <option value="private">🔒</option>
+                    <option value="public">🌐</option>
+                    <option value="featured">⭐</option>
+                  </select>
+                </div>
+                <p class="card-desc" v-if="model.description">{{ model.description }}</p>
+                
+                <div class="card-footer">
+                  <span v-if="model.price" class="price-mini">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
+                  <span v-if="model.category" class="category-mini">{{ model.category }}</span>
+                  
+                  <!-- Convert Button (subtle) -->
+                  <button 
+                    v-if="(model.file_path && !model.usdz_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing') ||
+                          (model.usdz_path && !model.file_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing')"
+                    @click="convertModel(model)"
+                    class="btn-convert-mini"
+                  >
+                    🔄 {{ model.file_path ? 'iOS' : 'Android' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div v-if="filteredModels.length === 0" class="empty-state-new">
+              <span class="empty-icon">📦</span>
+              <h3>Aucun modèle</h3>
+              <p v-if="selectedCollection">Cette collection est vide</p>
+              <p v-else>Glissez un fichier 3D ci-dessus pour commencer</p>
             </div>
           </div>
         </div>
@@ -1448,74 +1532,429 @@ onMounted(async () => {
 }
 
 /* Upload Section */
-.upload-section {
-  background: rgba(255, 255, 255, 0.03);
-  padding: 20px;
-  border-radius: 16px;
+/* ==== NEW PREMIUM UPLOAD ZONE ==== */
+.upload-zone {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+  border: 2px dashed rgba(99, 102, 241, 0.3);
+  border-radius: 20px;
+  padding: 40px;
   margin-bottom: 30px;
+  transition: all 0.3s ease;
+  text-align: center;
 }
 
-.upload-section h3 {
-  margin-top: 0;
-  font-size: 16px;
-  margin-bottom: 15px;
+.upload-zone.drag-over {
+  border-color: rgba(99, 102, 241, 0.8);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+  transform: scale(1.01);
 }
 
-.upload-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr auto;
-  gap: 15px;
+.upload-zone-content {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 16px;
 }
 
-/* Models Grid */
-.models-grid {
+.upload-icon {
+  font-size: 48px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.upload-text h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+}
+
+.upload-text p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.upload-input-hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn-browse {
+  background: rgba(99, 102, 241, 0.2);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  color: var(--primary);
+  padding: 10px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-browse:hover {
+  background: rgba(99, 102, 241, 0.3);
+  border-color: var(--primary);
+}
+
+.upload-details {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.upload-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 20px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.model-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 15px;
-  transition: transform 0.2s;
-}
-
-.model-card:hover {
-  transform: translateY(-5px);
+.input-modern {
   background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: white;
+  font-size: 14px;
+  transition: all 0.2s;
 }
 
-.model-preview {
-  height: 140px;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 12px;
-  margin-bottom: 12px;
+.input-modern:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.input-modern.small {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-muted);
+  padding: 12px 24px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: white;
+}
+
+.btn-upload-primary {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  color: white;
+  padding: 12px 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.btn-upload-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+}
+
+.btn-upload-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ==== COLLECTION FILTER BAR ==== */
+.filter-bar {
+  margin-bottom: 24px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.filter-chip.active {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+  border-color: rgba(99, 102, 241, 0.5);
+  color: white;
+}
+
+.filter-chip.add-collection {
+  border-style: dashed;
+  color: var(--primary);
+}
+
+.add-collection-inline {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-create-collection {
+  background: var(--primary);
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ==== NEW MODEL CARDS ==== */
+.models-grid-new {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.model-card-new {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
   overflow: hidden;
-  position: relative;
+  transition: all 0.3s ease;
 }
 
-.model-preview model-viewer {
+.model-card-new:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.card-preview {
+  height: 180px;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
+  position: relative;
+  overflow: hidden;
+}
+
+.card-preview model-viewer {
   width: 100%;
   height: 100%;
   --poster-color: transparent;
   pointer-events: none;
 }
 
-.model-card h4 {
-  margin: 0 0 5px 0;
+/* Status Dots */
+.status-dots {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.dot.green { background: #10b981; }
+.dot.blue { background: #6366f1; }
+.dot.orange { background: #f59e0b; }
+.dot.red { background: #ef4444; }
+
+.dot.pulse {
+  animation: dot-pulse 1.5s infinite;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* Hover Actions */
+.card-hover-actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+  padding: 40px 12px 12px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+}
+
+.model-card-new:hover .card-hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card-hover-actions button,
+.card-hover-actions a {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
   font-size: 16px;
 }
 
-.model-card p {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 0 0 10px 0;
+.card-hover-actions button:hover,
+.card-hover-actions a:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(1.1);
+}
+
+.card-hover-actions .delete:hover {
+  background: rgba(239, 68, 68, 0.5);
+}
+
+/* Card Info */
+.card-info {
+  padding: 16px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.card-info h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex: 1;
+}
+
+.visibility-mini {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.price-mini {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-mini {
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.btn-convert-mini {
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #a5b4fc;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  margin-left: auto;
+  transition: all 0.2s;
+}
+
+.btn-convert-mini:hover {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+/* Empty State */
+.empty-state-new {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state-new h3 {
+  margin: 0 0 8px;
+  color: white;
+  font-size: 18px;
+}
+
+.empty-state-new p {
+  margin: 0;
+  font-size: 14px;
 }
 
 .link-view {
