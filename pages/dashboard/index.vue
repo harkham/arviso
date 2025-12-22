@@ -62,6 +62,46 @@ const fetchUsage = async () => {
   }
 }
 
+// Custom Domain (Enterprise only)
+const customDomain = ref<{ request: any; newDomain: string; loading: boolean }>({
+  request: null,
+  newDomain: '',
+  loading: false
+})
+
+const fetchCustomDomain = async () => {
+  if (user.value?.plan !== 'enterprise') return
+  try {
+    const response = await $fetch<any>('/api/custom-domain/status', {
+      headers: { Authorization: `Bearer ${token.value}` }
+    })
+    if (response.allowed && response.request) {
+      customDomain.value.request = response.request
+    }
+  } catch (e) {
+    console.error('Failed to fetch custom domain status', e)
+  }
+}
+
+const submitDomainRequest = async () => {
+  if (!customDomain.value.newDomain) return
+  customDomain.value.loading = true
+  try {
+    const response = await $fetch<any>('/api/custom-domain/request', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token.value}` },
+      body: { domain: customDomain.value.newDomain }
+    })
+    customDomain.value.request = response.request
+    customDomain.value.newDomain = ''
+    toast.success('Demande envoyée ! Notre équipe va configurer votre domaine.')
+  } catch (e: any) {
+    toast.error(e.data?.error || 'Erreur lors de la demande')
+  } finally {
+    customDomain.value.loading = false
+  }
+}
+
 // Computed
 const showroomUrl = computed(() => {
   if (showroomForm.value.showroom_slug) {
@@ -478,7 +518,7 @@ onMounted(async () => {
     await fetchUser()
     if (user.value) syncForms()
   }
-  await Promise.all([fetchModels(), fetchLeads(), fetchAnalytics(), fetchCollections(), fetchUsage()])
+  await Promise.all([fetchModels(), fetchLeads(), fetchAnalytics(), fetchCollections(), fetchUsage(), fetchCustomDomain()])
 })
 </script>
 
@@ -783,6 +823,55 @@ onMounted(async () => {
             </div>
           </form>
         </div>
+
+        <!-- Custom Domain Section (Enterprise Only) -->
+        <div v-if="user?.plan === 'enterprise'" class="dashboard-card enterprise-section">
+          <h2>🌐 Domaine Personnalisé <span class="enterprise-badge">Enterprise</span></h2>
+          <p class="section-desc">Utilisez votre propre nom de domaine pour votre showroom (ex: ar.votreentreprise.com)</p>
+          
+          <!-- Current Status -->
+          <div v-if="customDomain.request" class="domain-status">
+            <div class="domain-status-card" :class="customDomain.request.status">
+              <div class="domain-info">
+                <span class="domain-url">{{ customDomain.request.domain }}</span>
+                <span class="domain-badge" :class="customDomain.request.status">
+                  {{ customDomain.request.status === 'pending' ? '⏳ En attente' : 
+                     customDomain.request.status === 'active' ? '✅ Actif' : '❌ Rejeté' }}
+                </span>
+              </div>
+              <p v-if="customDomain.request.status === 'pending'" class="domain-hint">
+                Notre équipe configure votre domaine. Vous recevrez un email une fois actif.
+              </p>
+              <p v-if="customDomain.request.status === 'active'" class="domain-hint success">
+                Votre showroom est accessible via <a :href="'https://' + customDomain.request.domain" target="_blank">{{ customDomain.request.domain }}</a>
+              </p>
+            </div>
+          </div>
+          
+          <!-- Request Form (if no pending/active request) -->
+          <div v-else class="domain-request-form">
+            <div class="form-group">
+              <label>Votre domaine souhaité</label>
+              <div class="slug-input-group">
+                <span class="slug-prefix">https://</span>
+                <input 
+                  v-model="customDomain.newDomain" 
+                  placeholder="ar.votreentreprise.com" 
+                  class="slug-input"
+                />
+              </div>
+              <p class="form-hint">Vous devrez configurer un CNAME pointant vers notre serveur.</p>
+            </div>
+            <button 
+              type="button" 
+              @click="submitDomainRequest" 
+              class="btn btn-primary"
+              :disabled="!customDomain.newDomain || customDomain.loading"
+            >
+              {{ customDomain.loading ? 'Envoi...' : '📨 Soumettre la demande' }}
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Tab: Showroom -->
@@ -845,6 +934,7 @@ onMounted(async () => {
               </div>
             </div>
           </div>
+
 
           <!-- Theme Section -->
           <div class="dashboard-card showroom-section">
@@ -1415,11 +1505,156 @@ onMounted(async () => {
 }
 
 @media (max-width: 768px) {
+  .dashboard-page {
+    padding: 90px 12px 30px;
+  }
+  
+  .dashboard-container {
+    gap: 20px;
+  }
+  
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+  }
+  
+  .dashboard-header h1 {
+    font-size: 20px;
+  }
+  
+  .dashboard-subtitle {
+    font-size: 13px;
+  }
+  
+  .usage-bar {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  
+  .usage-item {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 120px;
+  }
+  
+  .plan-badge {
+    flex: 0 0 100%;
+    text-align: center;
+  }
+  
+  /* Tabs Mobile */
+  .tabs-nav {
+    padding: 6px;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  
+  .tab-btn {
+    padding: 12px 16px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  
+  /* Cards */
+  .dashboard-card {
+    padding: 20px;
+    border-radius: 16px;
+  }
+  
+  .dashboard-card h2 {
+    font-size: 17px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+  }
+  
+  /* Model Grid */
+  .models-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .model-card {
+    padding: 15px;
+  }
+  
+  .model-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .card-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  
   .upload-form {
     grid-template-columns: 1fr;
   }
+  
   .form-grid {
     grid-template-columns: 1fr;
+  }
+  
+  /* Stats */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  
+  .stat-card {
+    padding: 15px;
+  }
+  
+  .stat-value {
+    font-size: 24px;
+  }
+  
+  /* Bar Chart */
+  .bar-chart {
+    height: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-page {
+    padding: 85px 10px 20px;
+  }
+  
+  .dashboard-header h1 {
+    font-size: 18px;
+  }
+  
+  .tab-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  
+  .usage-item {
+    flex: 1 1 100%;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .model-meta {
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .card-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .card-actions button,
+  .card-actions a {
+    flex: 1 1 auto;
+    text-align: center;
+    justify-content: center;
   }
 }
 
@@ -1877,37 +2112,55 @@ onMounted(async () => {
 .btn-delete-small:hover {
   opacity: 1;
 }
-/* Tabs */
+/* Tabs - Redesigned */
 .tabs-nav {
   display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: 8px;
+  margin-bottom: 30px;
   overflow-x: auto;
-  padding-bottom: 5px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tabs-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 14px 24px;
   border-radius: 12px;
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 15px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
   white-space: nowrap;
+  position: relative;
+}
+
+.tab-btn .tab-icon {
+  font-size: 18px;
 }
 
 .tab-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-color);
 }
 
 .tab-btn.active {
   background: var(--primary);
   color: white;
-  border-color: var(--primary);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+  transform: scale(1.02);
 }
 
 .tab-content {
@@ -2670,5 +2923,101 @@ onMounted(async () => {
 .btn-save-showroom:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+}
+
+/* Custom Domain (Enterprise) */
+.enterprise-section {
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), transparent);
+}
+
+.enterprise-badge {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.domain-status-card {
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--glass-border);
+}
+
+.domain-status-card.pending {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.domain-status-card.active {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.domain-status-card.rejected {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.domain-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.domain-url {
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.domain-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.domain-badge.pending {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+.domain-badge.active {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.domain-badge.rejected {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.domain-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.domain-hint.success {
+  color: #10b981;
+}
+
+.domain-hint.success a {
+  color: #10b981;
+  text-decoration: underline;
+}
+
+.domain-request-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 </style>

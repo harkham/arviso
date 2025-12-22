@@ -49,6 +49,10 @@ Route::group([
     
     // Analytics
     Route::get('analytics', [App\Http\Controllers\AnalyticsController::class, 'getStats']);
+    
+    // Custom Domains (Enterprise only)
+    Route::get('custom-domain/status', [App\Http\Controllers\CustomDomainController::class, 'status']);
+    Route::post('custom-domain/request', [App\Http\Controllers\CustomDomainController::class, 'request']);
 });
 
 // Public routes (no auth required)

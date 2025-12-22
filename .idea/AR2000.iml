@@ -40,6 +40,7 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/guzzlehttp/uri-template" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/hamcrest/hamcrest-php" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/kirschbaum-development/eloquent-power-joins" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/laravel/cashier" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/laravel/framework" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/laravel/pail" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/laravel/pint" />
@@ -60,6 +61,7 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/livewire/livewire" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/masterminds/html5" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/mockery/mockery" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/moneyphp/money" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/monolog/monolog" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/myclabs/deep-copy" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/namshi/jose" />
@@ -113,6 +115,7 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/spatie/invade" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/spatie/laravel-package-tools" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/staabm/side-effects-detector" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/stripe/stripe-php" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/clock" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/console" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/css-selector" />
@@ -128,6 +131,7 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/mime" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/polyfill-ctype" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/polyfill-intl-grapheme" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/polyfill-intl-icu" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/polyfill-intl-idn" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/polyfill-intl-normalizer" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/polyfill-mbstring" />

@@ -164,6 +164,10 @@
       <path value="$PROJECT_DIR$/api/vendor/spatie/laravel-package-tools" />
       <path value="$PROJECT_DIR$/api/vendor/spatie/color" />
       <path value="$PROJECT_DIR$/api/vendor/spatie/invade" />
+      <path value="$PROJECT_DIR$/api/vendor/moneyphp/money" />
+      <path value="$PROJECT_DIR$/api/vendor/laravel/cashier" />
+      <path value="$PROJECT_DIR$/api/vendor/stripe/stripe-php" />
+      <path value="$PROJECT_DIR$/api/vendor/symfony/polyfill-intl-icu" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2" />
