@@ -13,7 +13,7 @@
       <div class="header-right">
         <div class="auth-buttons" v-if="user || token">
           <NuxtLink to="/dashboard" class="btn btn-ghost">Dashboard</NuxtLink>
-          <NuxtLink to="/studio" class="btn btn-studio">✨ Studio</NuxtLink>
+
           <div class="user-menu">
             <button class="user-menu-trigger" @click="showMenu = !showMenu">
               <span class="user-avatar">{{ user?.name?.charAt(0) || '?' }}</span>
@@ -121,17 +121,7 @@ const showMenu = ref(false)
   box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
 }
 
-.btn-studio {
-  background: linear-gradient(135deg, #c084fc 0%, #818cf8 100%);
-  color: white;
-  border: none;
-  box-shadow: 0 4px 14px rgba(192, 132, 252, 0.4);
-}
 
-.btn-studio:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(192, 132, 252, 0.6);
-}
 
 .btn-logout {
   background: transparent;
@@ -189,9 +179,7 @@ const showMenu = ref(false)
     display: none;
   }
   
-  .btn-studio {
-    padding: 8px 14px;
-  }
+
   
   .btn-logout {
     padding: 8px 12px;

@@ -143,6 +143,8 @@ class Model3DController extends Controller
         ]);
     }
 
+
+
     /**
      * Convert a model to another format (GLB <-> USDZ)
      */
