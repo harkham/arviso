@@ -31,6 +31,7 @@ Route::group([
     Route::put('models/{id}', [App\Http\Controllers\Model3DController::class, 'update']);
     Route::delete('models/{id}', [App\Http\Controllers\Model3DController::class, 'destroy']);
     Route::patch('models/{id}/visibility', [App\Http\Controllers\Model3DController::class, 'updateVisibility']);
+    Route::post('models/{id}/convert', [App\Http\Controllers\Model3DController::class, 'convert']);
     
     // Collections
     Route::get('collections', [App\Http\Controllers\CollectionController::class, 'index']);

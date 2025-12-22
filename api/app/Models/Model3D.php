@@ -18,6 +18,8 @@ class Model3D extends Model
         'description',
         'long_description',
         'file_path',
+        'usdz_path',
+        'conversion_status',
         'visibility',
         'price',
         'currency',

@@ -8,6 +8,12 @@ const features = [
     color: '#6366f1'
   },
   {
+    icon: '🔄',
+    title: 'Conversion Auto',
+    description: 'Uploadez un GLB ou USDZ, on génère automatiquement l\'autre format. Compatible Android & iOS.',
+    color: '#14b8a6'
+  },
+  {
     icon: '🎨',
     title: 'Studio 3D',
     description: 'Composez des scènes 3D avec vos modèles et exportez en un clic.',
@@ -59,10 +65,10 @@ onUnmounted(() => {
 })
 
 const stats = [
-  { value: '+94%', label: 'Conversion' },
-  { value: '0', label: 'App à installer' },
+  { value: '🤖+🍎', label: 'Android & iOS' },
+  { value: 'GLB ↔ USDZ', label: 'Conversion auto' },
   { value: '< 1min', label: 'Intégration' },
-  { value: '∞', label: 'Possibilités' }
+  { value: '0', label: 'App requise' }
 ]
 
 // Testimonials
@@ -169,7 +175,7 @@ const toggleFaq = (index: number) => {
               Donnez vie à vos produits grâce à la <span class="gradient-text">Réalité Augmentée</span>
             </h1>
             <p class="hero-subtitle">
-              ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application. Augmentez vos conversions de 94%.
+              ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application. Compatible Android et iOS.
             </p>
             <div class="hero-cta">
               <NuxtLink to="/signup" class="btn btn-primary btn-lg">

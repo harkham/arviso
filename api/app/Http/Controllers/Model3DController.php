@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Jobs\ConvertModelFormat;
 
 class Model3DController extends Controller
 {
@@ -28,22 +29,45 @@ class Model3DController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'file' => 'required|file|mimes:glb,gltf,zip', // AR formats
+            'file' => 'nullable|file|mimes:glb,gltf,zip',
+            'file_usdz' => 'nullable|file|mimes:usdz,zip',
         ]);
 
-        if ($request->hasFile('file')) {
-            $path = $request->file('file')->store('models', 'public');
-
-            $model = $user->models3d()->create([
-                'name' => $request->name,
-                'description' => $request->description,
-                'file_path' => $path,
-            ]);
-
-            return response()->json($model, 201);
+        // At least one file required
+        if (!$request->hasFile('file') && !$request->hasFile('file_usdz')) {
+            return response()->json(['error' => 'Au moins un fichier (GLB ou USDZ) est requis'], 400);
         }
 
-        return response()->json(['error' => 'File not found'], 400);
+        $data = [
+            'name' => $request->name,
+            'description' => $request->description,
+        ];
+
+        // Handle GLB file
+        if ($request->hasFile('file')) {
+            $data['file_path'] = $request->file('file')->store('models', 'public');
+        }
+
+        // Handle USDZ file
+        if ($request->hasFile('file_usdz')) {
+            $data['usdz_path'] = $request->file('file_usdz')->store('models', 'public');
+        }
+
+        $model = $user->models3d()->create($data);
+
+        // Auto-convert if only one format provided
+        $autoConvert = $request->input('auto_convert', true);
+        if ($autoConvert) {
+            if ($model->file_path && !$model->usdz_path) {
+                $model->update(['conversion_status' => 'pending']);
+                ConvertModelFormat::dispatch($model->id, 'usdz');
+            } elseif ($model->usdz_path && !$model->file_path) {
+                $model->update(['conversion_status' => 'pending']);
+                ConvertModelFormat::dispatch($model->id, 'glb');
+            }
+        }
+
+        return response()->json($model, 201);
     }
 
     public function destroy($id)
@@ -54,9 +78,14 @@ class Model3DController extends Controller
             return response()->json(['error' => 'Model not found'], 404);
         }
 
-        // Delete file from storage
+        // Delete GLB file from storage
         if ($model->file_path && Storage::disk('public')->exists($model->file_path)) {
             Storage::disk('public')->delete($model->file_path);
+        }
+
+        // Delete USDZ file from storage
+        if ($model->usdz_path && Storage::disk('public')->exists($model->usdz_path)) {
+            Storage::disk('public')->delete($model->usdz_path);
         }
 
         $model->delete();
@@ -109,6 +138,49 @@ class Model3DController extends Controller
         return response()->json([
             'message' => 'Model updated',
             'model' => $model
+        ]);
+    }
+
+    /**
+     * Convert a model to another format (GLB <-> USDZ)
+     */
+    public function convert(Request $request, $id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        $validated = $request->validate([
+            'target_format' => 'required|in:glb,usdz',
+        ]);
+
+        $targetFormat = $validated['target_format'];
+
+        // Check if source exists
+        if ($targetFormat === 'usdz' && !$model->file_path) {
+            return response()->json(['error' => 'No GLB file to convert'], 400);
+        }
+        if ($targetFormat === 'glb' && !$model->usdz_path) {
+            return response()->json(['error' => 'No USDZ file to convert'], 400);
+        }
+
+        // Check if target already exists
+        if ($targetFormat === 'usdz' && $model->usdz_path) {
+            return response()->json(['error' => 'USDZ already exists'], 400);
+        }
+        if ($targetFormat === 'glb' && $model->file_path) {
+            return response()->json(['error' => 'GLB already exists'], 400);
+        }
+
+        // Dispatch conversion job
+        $model->update(['conversion_status' => 'pending']);
+        ConvertModelFormat::dispatch($model->id, $targetFormat);
+
+        return response()->json([
+            'message' => 'Conversion started',
+            'model' => $model->fresh(),
         ]);
     }
 }

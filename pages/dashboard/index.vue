@@ -292,6 +292,31 @@ const deleteModel = async (model: any) => {
   }
 }
 
+const convertModel = async (model: any) => {
+  const targetFormat = model.file_path ? 'usdz' : 'glb'
+  
+  try {
+    const response = await fetch(`/api/models/${model.id}/convert`, {
+      method: 'POST',
+      headers: { 
+        Authorization: `Bearer ${token.value}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ target_format: targetFormat })
+    })
+    
+    if (!response.ok) {
+      const data = await response.json()
+      throw new Error(data.error || 'Conversion failed')
+    }
+    
+    toast.success(`Conversion vers ${targetFormat.toUpperCase()} en cours...`)
+    await fetchModels()
+  } catch (e: any) {
+    toast.error(e.message || 'Échec de la conversion')
+  }
+}
+
 const copyShowroomUrl = () => {
   navigator.clipboard.writeText(showroomUrl.value)
   toast.success('URL copiée !')
@@ -654,6 +679,28 @@ onMounted(async () => {
                 </div>
                <h4>{{ model.name }}</h4>
                <p>{{ model.description }}</p>
+               
+               <!-- Format Indicators -->
+               <div class="format-badges">
+                 <span v-if="model.file_path" class="format-badge android" title="Compatible Android">🤖 Android</span>
+                 <span v-if="model.usdz_path" class="format-badge ios" title="Compatible iOS">🍎 iOS</span>
+                 <span v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'" class="format-badge converting">
+                   ⏳ Conversion...
+                 </span>
+                 <span v-if="model.conversion_status === 'failed'" class="format-badge failed" title="Conversion échouée">
+                   ❌ Erreur
+                 </span>
+               </div>
+               
+               <!-- Convert Button (if missing one format) -->
+               <button 
+                 v-if="(model.file_path && !model.usdz_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing') ||
+                       (model.usdz_path && !model.file_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing')"
+                 @click="convertModel(model)"
+                 class="btn-convert"
+               >
+                 🔄 Générer {{ model.file_path ? 'iOS (USDZ)' : 'Android (GLB)' }}
+               </button>
                
                <div class="model-meta">
                  <span v-if="model.price" class="price-tag">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
@@ -1818,6 +1865,71 @@ onMounted(async () => {
   gap: 8px;
   flex-wrap: wrap;
   margin: 8px 0;
+}
+
+/* Format Badges */
+.format-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.format-badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.format-badge.android {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.format-badge.ios {
+  background: rgba(99, 102, 241, 0.2);
+  color: #6366f1;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.format-badge.converting {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  animation: pulse 1.5s infinite;
+}
+
+.format-badge.failed {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Convert Button */
+.btn-convert {
+  width: 100%;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  color: #a5b4fc;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+}
+
+.btn-convert:hover {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.3));
+  border-color: rgba(99, 102, 241, 0.6);
+  color: white;
 }
 
 .price-tag {
