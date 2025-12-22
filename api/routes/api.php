@@ -41,6 +41,9 @@ Route::group([
     // Subscriptions
     Route::post('subscription/checkout', [App\Http\Controllers\SubscriptionController::class, 'checkout']);
     Route::post('subscription/verify', [App\Http\Controllers\SubscriptionController::class, 'verify']);
+    Route::get('subscription/status', [App\Http\Controllers\SubscriptionController::class, 'status']);
+    Route::post('subscription/cancel', [App\Http\Controllers\SubscriptionController::class, 'cancel']);
+    Route::post('subscription/resume', [App\Http\Controllers\SubscriptionController::class, 'resume']);
     
     // Leads
     Route::get('leads', [App\Http\Controllers\LeadsController::class, 'index']);
@@ -53,6 +56,11 @@ Route::group([
     // Custom Domains (Enterprise only)
     Route::get('custom-domain/status', [App\Http\Controllers\CustomDomainController::class, 'status']);
     Route::post('custom-domain/request', [App\Http\Controllers\CustomDomainController::class, 'request']);
+    
+    // Profile Management
+    Route::put('user/profile', [App\Http\Controllers\ProfileController::class, 'update']);
+    Route::put('user/password', [App\Http\Controllers\ProfileController::class, 'updatePassword']);
+    Route::delete('user/delete', [App\Http\Controllers\ProfileController::class, 'destroy']);
 });
 
 // Public routes (no auth required)

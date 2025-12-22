@@ -138,4 +138,97 @@ class SubscriptionController extends Controller
             return response()->json(['upgraded' => false, 'error' => $e->getMessage()], 500);
         }
     }
+
+    /**
+     * Get subscription status and invoices
+     */
+    public function status(Request $request)
+    {
+        $user = $request->user();
+        $subscription = $user->subscription('default');
+        $invoices = [];
+
+        try {
+            if ($user->stripe_id) {
+                $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
+                $stripeInvoices = $stripe->invoices->all([
+                    'customer' => $user->stripe_id,
+                    'limit' => 10,
+                ]);
+                
+                foreach ($stripeInvoices->data as $invoice) {
+                    $invoices[] = [
+                        'id' => $invoice->id,
+                        'amount' => $invoice->amount_paid,
+                        'status' => $invoice->status,
+                        'created_at' => date('Y-m-d', $invoice->created),
+                        'invoice_url' => $invoice->hosted_invoice_url,
+                    ];
+                }
+            }
+        } catch (\Exception $e) {
+            // Silent fail for invoices
+        }
+
+        return response()->json([
+            'subscription' => $subscription ? [
+                'stripe_id' => $subscription->stripe_id,
+                'stripe_status' => $subscription->stripe_status,
+                'ends_at' => $subscription->ends_at,
+                'created_at' => $subscription->created_at,
+            ] : null,
+            'invoices' => $invoices,
+            'plan' => $user->plan,
+        ]);
+    }
+
+    /**
+     * Cancel subscription
+     */
+    public function cancel(Request $request)
+    {
+        $user = $request->user();
+        $subscription = $user->subscription('default');
+
+        if (!$subscription || !$subscription->active()) {
+            return response()->json(['error' => 'No active subscription found'], 400);
+        }
+
+        try {
+            $subscription->cancel();
+            
+            // Refresh to get updated ends_at
+            $subscription->refresh();
+            
+            return response()->json([
+                'message' => 'Subscription cancelled. Access until end of billing period.',
+                'ends_at' => $subscription->ends_at,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Resume cancelled subscription
+     */
+    public function resume(Request $request)
+    {
+        $user = $request->user();
+        $subscription = $user->subscription('default');
+
+        if (!$subscription || !$subscription->onGracePeriod()) {
+            return response()->json(['error' => 'No subscription to resume'], 400);
+        }
+
+        try {
+            $subscription->resume();
+            
+            return response()->json([
+                'message' => 'Subscription resumed',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 }

@@ -14,7 +14,16 @@
         <div class="auth-buttons" v-if="user || token">
           <NuxtLink to="/dashboard" class="btn btn-ghost">Dashboard</NuxtLink>
           <NuxtLink to="/studio" class="btn btn-studio">✨ Studio</NuxtLink>
-          <button @click="logout" class="btn btn-logout">Déconnexion</button>
+          <div class="user-menu">
+            <button class="user-menu-trigger" @click="showMenu = !showMenu">
+              <span class="user-avatar">{{ user?.name?.charAt(0) || '?' }}</span>
+            </button>
+            <div v-if="showMenu" class="user-dropdown" @click="showMenu = false">
+              <NuxtLink to="/dashboard/profile" class="dropdown-item">👤 Mon Profil</NuxtLink>
+              <NuxtLink to="/dashboard/subscription" class="dropdown-item">💳 Abonnement</NuxtLink>
+              <button @click="logout" class="dropdown-item logout">🚪 Déconnexion</button>
+            </div>
+          </div>
         </div>
         <div class="auth-buttons" v-else>
           <NuxtLink to="/login" class="btn btn-ghost">Connexion</NuxtLink>
@@ -26,8 +35,10 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 const { user, token, logout } = useAuth()
+const showMenu = ref(false)
 </script>
 
 <style scoped>
@@ -191,5 +202,71 @@ const { user, token, logout } = useAuth()
   .btn-logout {
     display: none;
   }
+}
+
+/* User Menu Dropdown */
+.user-menu {
+  position: relative;
+}
+
+.user-menu-trigger {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: white;
+  text-transform: uppercase;
+}
+
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #1a1a2e;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  min-width: 180px;
+  padding: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-item.logout {
+  color: #ef4444;
+  margin-top: 4px;
+  border-top: 1px solid var(--glass-border);
+  border-radius: 0 0 8px 8px;
+  padding-top: 14px;
 }
 </style>

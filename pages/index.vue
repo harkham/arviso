@@ -64,6 +64,95 @@ const stats = [
   { value: '< 1min', label: 'Intégration' },
   { value: '∞', label: 'Possibilités' }
 ]
+
+// Testimonials
+const testimonials = [
+  {
+    name: 'Sophie Martin',
+    role: 'Directrice E-commerce',
+    company: 'MeubleDesign',
+    avatar: '👩‍💼',
+    text: 'Nos ventes en ligne ont augmenté de 65% depuis que nos clients peuvent visualiser nos meubles chez eux. Un game-changer total !',
+    rating: 5
+  },
+  {
+    name: 'Thomas Bernard',
+    role: 'Fondateur',
+    company: 'TechGadgets',
+    avatar: '👨‍💻',
+    text: 'L\'intégration a pris moins de 10 minutes. Mes clients adorent voir les produits en taille réelle avant d\'acheter.',
+    rating: 5
+  },
+  {
+    name: 'Marie Dupont',
+    role: 'Responsable Marketing',
+    company: 'Décor & Co',
+    avatar: '👩‍🎨',
+    text: 'Le retour de nos clients est unanime : ils comprennent enfin les dimensions. Les retours produits ont chuté de 40%.',
+    rating: 5
+  }
+]
+
+// Use Cases
+const useCases = [
+  {
+    icon: '🛋️',
+    title: 'Mobilier & Décoration',
+    description: 'Vos clients visualisent canapés, tables et décorations directement dans leur salon.',
+    color: '#6366f1'
+  },
+  {
+    icon: '🏠',
+    title: 'Immobilier & Architecture',
+    description: 'Présentez des maquettes 3D et plans d\'aménagement en réalité augmentée.',
+    color: '#10b981'
+  },
+  {
+    icon: '⚙️',
+    title: 'Industrie & B2B',
+    description: 'Montrez vos machines et équipements industriels à l\'échelle réelle.',
+    color: '#f59e0b'
+  },
+  {
+    icon: '👗',
+    title: 'Mode & Accessoires',
+    description: 'Permettez l\'essayage virtuel de bijoux, lunettes et accessoires.',
+    color: '#ec4899'
+  }
+]
+
+// FAQ
+const faqs = ref([
+  {
+    question: 'Ai-je besoin de compétences techniques ?',
+    answer: 'Non ! ARVISO est conçu pour être utilisé sans aucune compétence technique. Uploadez vos modèles 3D et c\'est tout.',
+    open: false
+  },
+  {
+    question: 'Mes clients doivent-ils installer une application ?',
+    answer: 'Non, c\'est l\'avantage principal d\'ARVISO. La réalité augmentée fonctionne directement depuis le navigateur mobile (Safari sur iOS, Chrome sur Android).',
+    open: false
+  },
+  {
+    question: 'Quels formats 3D sont supportés ?',
+    answer: 'Nous supportons les formats GLB et GLTF, qui sont les standards du web 3D. La plupart des outils de modélisation 3D peuvent exporter dans ces formats.',
+    open: false
+  },
+  {
+    question: 'Comment fonctionne la tarification ?',
+    answer: 'Nous proposons un plan gratuit pour démarrer (3 modèles), puis des plans Pro (29€/mois) et Enterprise (99€/mois) pour plus de fonctionnalités.',
+    open: false
+  },
+  {
+    question: 'Puis-je personnaliser l\'apparence de mon showroom ?',
+    answer: 'Oui ! Ajoutez votre logo, choisissez votre couleur de thème, et personnalisez l\'URL de votre showroom. Les clients Enterprise peuvent même utiliser leur propre domaine.',
+    open: false
+  }
+])
+
+const toggleFaq = (index: number) => {
+  faqs.value[index].open = !faqs.value[index].open
+}
 </script>
 
 <template>
@@ -204,6 +293,77 @@ const stats = [
               <div class="step-number">3</div>
               <h3>Partagez avec vos clients</h3>
               <p>Envoyez votre lien showroom et recevez des demandes de devis.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Use Cases Section -->
+      <section class="usecases-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>Parfait pour <span class="gradient-text">votre industrie</span></h2>
+            <p>ARVISO s'adapte à tous les secteurs qui ont besoin de présenter des produits en 3D.</p>
+          </div>
+          
+          <div class="usecases-grid">
+            <div v-for="useCase in useCases" :key="useCase.title" class="usecase-card" :style="{ '--accent': useCase.color }">
+              <div class="usecase-icon">{{ useCase.icon }}</div>
+              <h3>{{ useCase.title }}</h3>
+              <p>{{ useCase.description }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials Section -->
+      <section class="testimonials-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>Ils nous font <span class="gradient-text">confiance</span></h2>
+            <p>Découvrez ce que nos clients disent d'ARVISO.</p>
+          </div>
+          
+          <div class="testimonials-grid">
+            <div v-for="testimonial in testimonials" :key="testimonial.name" class="testimonial-card">
+              <div class="testimonial-stars">
+                <span v-for="n in testimonial.rating" :key="n">⭐</span>
+              </div>
+              <p class="testimonial-text">"{{ testimonial.text }}"</p>
+              <div class="testimonial-author">
+                <div class="author-avatar">{{ testimonial.avatar }}</div>
+                <div class="author-info">
+                  <strong>{{ testimonial.name }}</strong>
+                  <span>{{ testimonial.role }}, {{ testimonial.company }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="faq-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>Questions <span class="gradient-text">fréquentes</span></h2>
+            <p>Tout ce que vous devez savoir pour démarrer.</p>
+          </div>
+          
+          <div class="faq-list">
+            <div 
+              v-for="(faq, index) in faqs" 
+              :key="index" 
+              class="faq-item"
+              :class="{ open: faq.open }"
+            >
+              <button class="faq-question" @click="toggleFaq(index)">
+                <span>{{ faq.question }}</span>
+                <span class="faq-icon">{{ faq.open ? '−' : '+' }}</span>
+              </button>
+              <div class="faq-answer" v-show="faq.open">
+                <p>{{ faq.answer }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -774,6 +934,231 @@ const stats = [
   .phone-mockup {
     width: 240px;
     height: 480px;
+  }
+}
+
+/* ========== USE CASES SECTION ========== */
+.usecases-section {
+  padding: 100px 0;
+  background: linear-gradient(180deg, transparent, rgba(99, 102, 241, 0.03));
+}
+
+.usecases-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.usecase-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 32px 24px;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.usecase-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.usecase-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--accent);
+}
+
+.usecase-card:hover::before {
+  opacity: 1;
+}
+
+.usecase-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.usecase-card h3 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.usecase-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ========== TESTIMONIALS SECTION ========== */
+.testimonials-section {
+  padding: 100px 0;
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.testimonial-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 28px;
+  transition: all 0.3s ease;
+}
+
+.testimonial-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+.testimonial-stars {
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.testimonial-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 20px;
+  font-style: italic;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.author-avatar {
+  width: 48px;
+  height: 48px;
+  background: rgba(99, 102, 241, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.author-info strong {
+  font-size: 14px;
+}
+
+.author-info span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ========== FAQ SECTION ========== */
+.faq-section {
+  padding: 100px 0;
+  background: linear-gradient(180deg, transparent, rgba(99, 102, 241, 0.03));
+}
+
+.faq-list {
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-item {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.faq-item.open {
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+.faq-question {
+  width: 100%;
+  padding: 20px 24px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.faq-question:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.faq-icon {
+  font-size: 24px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.faq-answer {
+  padding: 0 24px 20px;
+}
+
+.faq-answer p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* Responsive for new sections */
+@media (max-width: 900px) {
+  .usecases-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .testimonials-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .usecases-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .usecases-section,
+  .testimonials-section,
+  .faq-section {
+    padding: 60px 0;
+  }
+  
+  .faq-question {
+    font-size: 14px;
+    padding: 16px 20px;
+  }
+  
+  .faq-answer {
+    padding: 0 20px 16px;
   }
 }
 </style>
