@@ -467,6 +467,7 @@ const openEditModal = (model: any) => {
     collection_id: model.collection_id || null,
     status: model.status || 'available',
     ar_scale_locked: model.ar_scale_locked || false,
+    embed_enabled: model.embed_enabled || false,
     specifications: model.specifications 
       ? Object.entries(model.specifications).map(([key, value]) => ({ key, value: value as string }))
       : []
@@ -513,6 +514,7 @@ const saveModel = async () => {
         collection_id: editForm.value.collection_id,
         status: editForm.value.status,
         ar_scale_locked: editForm.value.ar_scale_locked,
+        embed_enabled: editForm.value.embed_enabled,
         specifications: Object.keys(specsObject).length > 0 ? specsObject : null
       })
     })
@@ -537,6 +539,17 @@ const statusLabels: Record<string, string> = {
 const formatPrice = (price: any, currency: string) => {
   if (!price) return ''
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(price)
+}
+
+// Embed Widget helpers
+const getEmbedCode = (modelId: number) => {
+  const origin = window.location.origin
+  return `<script src="${origin}/widget/arviso-widget.js" defer><\/script>\n<div class="arviso-ar-widget" data-model-id="${modelId}"></div>`
+}
+
+const copyEmbedCode = (modelId: number) => {
+  navigator.clipboard.writeText(getEmbedCode(modelId))
+  toast.success('Code embed copié !')
 }
 
 // Leads
@@ -1391,6 +1404,31 @@ onMounted(async () => {
                 <small>Empêche le redimensionnement en réalité augmentée (taille réelle uniquement)</small>
               </span>
             </label>
+          </div>
+          
+          <!-- Embed Widget Section -->
+          <div class="form-group embed-section">
+            <label>🌐 Widget Embed Externe</label>
+            <label class="checkbox-option">
+              <input type="checkbox" v-model="editForm.embed_enabled" />
+              <span class="checkbox-label">
+                <strong>Autoriser l'intégration externe</strong>
+                <small>Permet d'intégrer ce modèle sur d'autres sites web</small>
+              </span>
+            </label>
+            
+            <div v-if="editForm.embed_enabled && editingModel" class="embed-code-section">
+              <label>Code à copier :</label>
+              <div class="embed-code-box">
+                <code>{{ getEmbedCode(editingModel.id) }}</code>
+                <button type="button" @click="copyEmbedCode(editingModel.id)" class="btn-copy-embed">
+                  📋 Copier
+                </button>
+              </div>
+              <p class="embed-hint">
+                Collez ce code sur votre site pour afficher un bouton "Voir en AR"
+              </p>
+            </div>
           </div>
         </div>
         
@@ -2726,6 +2764,61 @@ onMounted(async () => {
 .checkbox-label small {
   color: var(--text-muted);
   font-size: 13px;
+}
+
+/* Embed Section */
+.embed-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.embed-code-section {
+  margin-top: 16px;
+}
+
+.embed-code-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 8px;
+}
+
+.embed-code-box code {
+  flex: 1;
+  font-family: 'Monaco', 'Consolas', monospace;
+  font-size: 12px;
+  color: #a5b4fc;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.btn-copy-embed {
+  padding: 10px 16px;
+  background: var(--primary);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.btn-copy-embed:hover {
+  background: #4f46e5;
+}
+
+.embed-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin: 12px 0 0;
 }
 
 @media (max-width: 600px) {

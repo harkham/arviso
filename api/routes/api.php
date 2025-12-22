@@ -73,3 +73,6 @@ Route::post('track/{modelId}', [App\Http\Controllers\AnalyticsController::class,
 // Private showroom access (no auth, but requires token)
 Route::get('showroom/private/{token}', [App\Http\Controllers\ShowroomController::class, 'showPrivate']);
 Route::post('showroom/private/{token}/verify', [App\Http\Controllers\ShowroomController::class, 'verifyPassword']);
+
+// Widget embed (public, for external sites)
+Route::get('widget/{id}', [App\Http\Controllers\WidgetController::class, 'show']);

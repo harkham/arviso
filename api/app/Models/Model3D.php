@@ -20,6 +20,7 @@ class Model3D extends Model
         'file_path',
         'usdz_path',
         'ar_scale_locked',
+        'embed_enabled',
         'conversion_status',
         'visibility',
         'price',
@@ -36,6 +37,7 @@ class Model3D extends Model
         'price' => 'decimal:2',
         'view_count' => 'integer',
         'ar_scale_locked' => 'boolean',
+        'embed_enabled' => 'boolean',
     ];
 
     public function user()

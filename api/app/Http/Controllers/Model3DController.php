@@ -132,6 +132,7 @@ class Model3DController extends Controller
             'collection_id' => 'nullable|integer|exists:collections,id',
             'status' => 'nullable|in:available,out_of_stock,coming_soon,discontinued',
             'ar_scale_locked' => 'nullable|boolean',
+            'embed_enabled' => 'nullable|boolean',
         ]);
 
         $model->update($validated);
