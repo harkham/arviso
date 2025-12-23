@@ -15,7 +15,14 @@ export const useAuth = () => {
             token.value = result.access_token
 
             // Fetch user data immediately
-            await fetchUser()
+            const userSuccess = await fetchUser()
+
+            if (!userSuccess) {
+                // If fetching user fails, we should consider login failed (or at least partial)
+                // But for now, let's just return false so the UI shows an error
+                token.value = null // Clear token
+                return false
+            }
 
             return true
         } catch (e) {
@@ -25,20 +32,19 @@ export const useAuth = () => {
     }
 
     const fetchUser = async () => {
-        if (!token.value) return
+        if (!token.value) return false
 
         try {
-            const data = await $fetch<any>('/api/auth/me', {
-                headers: {
-                    Authorization: `Bearer ${token.value}`
-                }
-            })
+            // usage of useApi handles the Bearer token and refresh logic automatically
+            const data = await useApi<any>('/api/auth/me')
 
             user.value = data
+            return true
         } catch (e) {
             console.error('Fetch user failed', e)
             user.value = null
             token.value = null
+            return false
         }
     }
 

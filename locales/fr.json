@@ -190,7 +190,14 @@
         "stats": {
             "models": "Modèles 3D",
             "collections": "Collections",
-            "views": "Vues totales"
+            "views": "Vues totales",
+            "title": "Statistiques",
+            "viewsPerDay": "Vues par jour",
+            "viewsPerModel": "Vues par modèle",
+            "table": {
+                "model": "Modèle",
+                "views": "Vues"
+            }
         },
         "customDomain": {
             "success": "Demande de domaine envoyée",
@@ -202,10 +209,25 @@
         },
         "company": {
             "title": "Informations Entreprise",
-            "name": "Nom de l'entreprise",
+            "nameLabel": "Nom de l'entreprise",
+            "namePlaceholder": "Entrez le nom de votre entreprise",
             "description": "Description",
             "logo": "Logo",
+            "logoChange": "Changer le logo",
+            "save": "Enregistrer",
             "saveLogo": "Enregistrer le logo"
+        },
+        "collections": {
+            "add": "Collection",
+            "newPlaceholder": "Nom de la collection",
+            "create": "Créer",
+            "createError": "Échec de la création",
+            "deleteConfirm": "Supprimer la collection \"{name}\" ?",
+            "deleteError": "Échec de la suppression"
+        },
+        "leads": {
+            "deleteConfirm": "Supprimer ce lead ?",
+            "deleteError": "Échec de la suppression"
         },
         "showroom": {
             "title": "Showroom Public",
@@ -213,33 +235,100 @@
             "enable": "Activer le Showroom",
             "slug": "Slug URL",
             "themeColor": "Couleur du thème",
-            "openShowroom": "Ouvrir le Showroom"
+            "appearance": "Apparence",
+            "banner": "Bannière",
+            "bannerDesc": "Ajoutez une image de fond en filigrane",
+            "bannerUpload": "Cliquez pour télécharger",
+            "save": "Enregistrer les modifications",
+            "openShowroom": "Ouvrir le Showroom",
+            "statusActive": "Showroom Actif",
+            "statusInactive": "Showroom Inactif",
+            "activeDesc": "Votre showroom est visible par vos clients",
+            "inactiveDesc": "Vos modèles ne sont pas accessibles publiquement",
+            "urlLabel": "Adresse de votre showroom",
+            "copyLink": "Copier le lien",
+            "open": "Ouvrir",
+            "privateLink": "Lien Privé",
+            "privateLinkHint": "Ce lien n'est pas indexé par Google",
+            "privateLinkCopied": "Lien privé copié !",
+            "copy": "Copier",
+            "pendingLink": "Le lien privé sera généré après la sauvegarde",
+            "passwordLabel": "Mot de passe du showroom",
+            "passwordHint": "Laissez vide pour garder le mot de passe actuel",
+            "newPasswordPlaceholder": "Nouveau mot de passe...",
+            "success": "Paramètres showroom mis à jour",
+            "error": "Erreur mise à jour showroom",
+            "visibility": {
+                "title": "Visibilité & Accès",
+                "public": "Public",
+                "publicDesc": "Tout le monde peut voir votre showroom via l'URL publique",
+                "private": "Lien Privé",
+                "privateDesc": "Seules les personnes avec le lien peuvent accéder",
+                "password": "Protégé par Mot de Passe",
+                "passwordDesc": "Lien privé + mot de passe requis"
+            }
         },
         "models": {
             "title": "Vos Modèles 3D",
             "upload": {
                 "title": "Glissez votre fichier ici",
-                "subtitle": "ou cliquez pour parcourir (GLB, GLTF)"
+                "subtitle": "ou cliquez pour parcourir (GLB, GLTF)",
+                "cancel": "Annuler",
+                "submit": "Publier le modèle",
+                "uploading": "Upload...",
+                "success": "Modèle uploadé !",
+                "error": "Échec de l'upload"
             },
-            "empty": "Aucun modèle uploadé",
+            "empty": {
+                "title": "Aucun modèle trouvé",
+                "collection": "Cette collection est vide",
+                "subtitle": "Commencez par uploader votre premier modèle 3D !"
+            },
             "view": "Voir",
             "viewAR": "Voir en AR",
             "qrCode": "QR Code",
             "delete": "Supprimer",
             "confirmDelete": "Voulez-vous vraiment supprimer {name} ?",
+            "deleteError": "Échec de la suppression",
+            "saveSuccess": "Modèle mis à jour !",
+            "saveError": "Échec de la sauvegarde",
+            "visibilityError": "Échec du changement de visibilité",
             "status": {
                 "available": "Disponible",
                 "outOfStock": "Rupture de stock",
                 "comingSoon": "Bientôt",
                 "discontinued": "Arrêté"
+            },
+            "edit": {
+                "title": "Modifier le modèle",
+                "name": "Nom du modèle",
+                "shortDescription": "Description courte",
+                "longDescription": "Description détaillée",
+                "collection": "Collection",
+                "noCollection": "Aucune collection",
+                "embed": "Widget Intégré",
+                "enableEmbed": "Activer le widget",
+                "embedHelp": "Permet d'afficher ce modèle sur votre propre site web",
+                "copyCode": "Copier le code",
+                "codeCopied": "Code embed copié !",
+                "cancel": "Annuler",
+                "save": "Enregistrer"
+            },
+            "conversion": {
+                "start": "Conversion vers {format} en cours...",
+                "error": "Échec de la conversion",
+                "success": "Conversion {format} terminée !",
+                "failed": "Échec de conversion pour {name}"
             }
         },
         "profile": {
             "title": "Mon Profil",
             "name": "Nom",
             "email": "Email",
+            "emailPlaceholder": "votre{'@'}email.com",
             "currentPassword": "Mot de passe actuel",
             "newPassword": "Nouveau mot de passe",
+            "minPasswordLength": "Minimum 8 caractères",
             "confirmPassword": "Confirmer le mot de passe",
             "updateProfile": "Mettre à jour le profil",
             "changePassword": "Changer le mot de passe",
@@ -318,6 +407,11 @@
         "popular": "Le plus populaire",
         "choosePlan": "Choisir ce plan",
         "perMonth": "/mois",
+        "cta": {
+            "free": "Démarrer gratuitement",
+            "pro": "S'abonner",
+            "enterprise": "S'abonner"
+        },
         "features": {
             "models": "modèles 3D",
             "arViews": "vues AR/mois",

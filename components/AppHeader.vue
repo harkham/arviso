@@ -16,7 +16,7 @@
 
           <div class="user-menu">
             <button class="user-menu-trigger" @click="showMenu = !showMenu">
-              <span class="user-avatar">{{ user?.name?.charAt(0) || '?' }}</span>
+              <span class="user-avatar">{{ userInitials }}</span>
             </button>
             <div v-if="showMenu" class="user-dropdown" @click="showMenu = false">
               <NuxtLink to="/dashboard/profile" class="dropdown-item">👤 {{ $t('header.profile') }}</NuxtLink>
@@ -43,8 +43,20 @@
 import { ref } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 
-const { user, token, logout } = useAuth()
+const { user, token, logout, fetchUser } = useAuth()
 const showMenu = ref(false)
+
+// Initials computed for reactivity
+const userInitials = computed(() => {
+  return user.value?.name?.charAt(0) || '?'
+})
+
+// Ensure user data is present on mount
+onMounted(async () => {
+  if (token.value && !user.value) {
+    await fetchUser()
+  }
+})
 
 // i18n
 const { locale, setLocale } = useI18n()

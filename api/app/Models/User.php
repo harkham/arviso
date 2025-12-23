@@ -37,6 +37,7 @@ class User extends Authenticatable implements JWTSubject
         'plan',
         'custom_domain',
         'domain_verified',
+        'showroom_theme',
     ];
 
     /**

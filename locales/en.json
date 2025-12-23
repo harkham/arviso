@@ -191,7 +191,14 @@
         "stats": {
             "models": "3D Models",
             "collections": "Collections",
-            "views": "Total Views"
+            "views": "Total Views",
+            "title": "Statistics",
+            "viewsPerDay": "Views per day",
+            "viewsPerModel": "Views per model",
+            "table": {
+                "model": "Model",
+                "views": "Views"
+            }
         },
         "customDomain": {
             "success": "Domain request sent",
@@ -203,44 +210,126 @@
         },
         "company": {
             "title": "Company Information",
-            "name": "Company name",
+            "nameLabel": "Company Name",
+            "namePlaceholder": "Enter your company name",
             "description": "Description",
             "logo": "Logo",
-            "saveLogo": "Save logo"
+            "logoChange": "Change Logo",
+            "save": "Save",
+            "saveLogo": "Save Logo"
+        },
+        "collections": {
+            "add": "Collection",
+            "newPlaceholder": "Collection name",
+            "create": "Create",
+            "createError": "Creation failed",
+            "deleteConfirm": "Delete collection \"{name}\"?",
+            "deleteError": "Delete failed"
+        },
+        "leads": {
+            "deleteConfirm": "Delete this lead?",
+            "deleteError": "Delete failed"
         },
         "showroom": {
             "title": "Public Showroom",
-            "subtitle": "Share a link with your customers to view your models in AR",
+            "subtitle": "Share a link with your clients to view your models in AR",
             "enable": "Enable Showroom",
             "slug": "URL Slug",
-            "themeColor": "Theme color",
-            "openShowroom": "Open Showroom"
+            "themeColor": "Theme Color",
+            "appearance": "Appearance",
+            "banner": "Banner",
+            "bannerDesc": "Add a watermark background image",
+            "bannerUpload": "Click to upload",
+            "save": "Save Changes",
+            "openShowroom": "Open Showroom",
+            "statusActive": "Showroom Active",
+            "statusInactive": "Showroom Inactive",
+            "activeDesc": "Your showroom is visible to your clients",
+            "inactiveDesc": "Your models are not publicly accessible",
+            "urlLabel": "Your Showroom URL",
+            "copyLink": "Copy Link",
+            "open": "Open",
+            "privateLink": "Private Link",
+            "privateLinkHint": "This link is not indexed by Google",
+            "privateLinkCopied": "Private link copied!",
+            "copy": "Copy",
+            "pendingLink": "Private link will be generated after saving",
+            "passwordLabel": "Showroom Password",
+            "passwordHint": "Leave empty to keep current password",
+            "newPasswordPlaceholder": "New password...",
+            "success": "Showroom settings updated",
+            "error": "Showroom update error",
+            "visibility": {
+                "title": "Visibility & Access",
+                "public": "Public",
+                "publicDesc": "Anyone can view your showroom via the public URL",
+                "private": "Private Link",
+                "privateDesc": "Only people with the link can access",
+                "password": "Password Protected",
+                "passwordDesc": "Private link + password required"
+            }
         },
         "models": {
             "title": "Your 3D Models",
             "upload": {
                 "title": "Drop your file here",
-                "subtitle": "or click to browse (GLB, GLTF)"
+                "subtitle": "or click to browse (GLB, GLTF)",
+                "cancel": "Cancel",
+                "submit": "Publish Model",
+                "uploading": "Uploading...",
+                "success": "Model uploaded!",
+                "error": "Upload failed"
             },
-            "empty": "No models uploaded",
+            "empty": {
+                "title": "No models found",
+                "collection": "This collection is empty",
+                "subtitle": "Start by uploading your first 3D model!"
+            },
             "view": "View",
             "viewAR": "View in AR",
             "qrCode": "QR Code",
             "delete": "Delete",
             "confirmDelete": "Are you sure you want to delete {name}?",
+            "deleteError": "Delete failed",
+            "saveSuccess": "Model updated!",
+            "saveError": "Save failed",
+            "visibilityError": "Failed to update visibility",
             "status": {
                 "available": "Available",
                 "outOfStock": "Out of Stock",
                 "comingSoon": "Coming Soon",
                 "discontinued": "Discontinued"
+            },
+            "edit": {
+                "title": "Edit Model",
+                "name": "Model Name",
+                "shortDescription": "Short Description",
+                "longDescription": "Extended Description",
+                "collection": "Collection",
+                "noCollection": "No Collection",
+                "embed": "Embed Widget",
+                "enableEmbed": "Enable Widget",
+                "embedHelp": "Allows displaying this model on your own website",
+                "copyCode": "Copy Code",
+                "codeCopied": "Embed code copied!",
+                "cancel": "Cancel",
+                "save": "Save"
+            },
+            "conversion": {
+                "start": "Converting to {format}...",
+                "error": "Conversion failed",
+                "success": "{format} conversion complete!",
+                "failed": "Conversion failed for {name}"
             }
         },
         "profile": {
             "title": "My Profile",
             "name": "Name",
             "email": "Email",
+            "emailPlaceholder": "your{'@'}email.com",
             "currentPassword": "Current password",
             "newPassword": "New password",
+            "minPasswordLength": "Minimum 8 characters",
             "confirmPassword": "Confirm password",
             "updateProfile": "Update profile",
             "changePassword": "Change password",
@@ -320,6 +409,11 @@
         "popular": "Most popular",
         "choosePlan": "Choose this plan",
         "perMonth": "/month",
+        "cta": {
+            "free": "Start for free",
+            "pro": "Subscribe",
+            "enterprise": "Subscribe"
+        },
         "features": {
             "models": "3D models",
             "arViews": "AR views/month",

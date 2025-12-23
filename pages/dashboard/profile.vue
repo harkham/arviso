@@ -129,7 +129,7 @@ const deleteAccount = async () => {
           </div>
           <div class="form-group">
             <label>{{ $t('dashboard.profile.email') }}</label>
-            <input v-model="profileForm.email" type="email" placeholder="votre@email.com" required />
+            <input v-model="profileForm.email" type="email" :placeholder="$t('dashboard.profile.emailPlaceholder')" required />
           </div>
           <button type="submit" class="btn btn-primary" :disabled="profileLoading">
             {{ profileLoading ? $t('common.loading') : '💾 ' + $t('common.save') }}
@@ -147,7 +147,7 @@ const deleteAccount = async () => {
           </div>
           <div class="form-group">
             <label>{{ $t('dashboard.profile.newPassword') }}</label>
-            <input v-model="passwordForm.password" type="password" placeholder="Minimum 8 caractères" required minlength="8" />
+            <input v-model="passwordForm.password" type="password" :placeholder="$t('dashboard.profile.minPasswordLength')" required minlength="8" />
           </div>
           <div class="form-group">
             <label>{{ $t('dashboard.profile.confirmPassword') }}</label>
