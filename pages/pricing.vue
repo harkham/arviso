@@ -106,8 +106,8 @@ const selectPlan = async (plan: string) => {
     <main class="pricing-content">
       <div class="container">
         <div class="pricing-header">
-          <h1>Choisissez votre <span class="gradient-text">plan</span></h1>
-          <p>Des tarifs simples et transparents pour tous les besoins</p>
+          <h1>{{ $t('pricing.title') }} <span class="gradient-text">{{ $t('pricing.titleHighlight') }}</span></h1>
+          <p>{{ $t('pricing.subtitle') }}</p>
         </div>
 
         <div class="plans-grid">
@@ -117,8 +117,8 @@ const selectPlan = async (plan: string) => {
             class="plan-card"
             :class="[plan.value, { popular: plan.popular, current: currentPlan === plan.value }]"
           >
-            <div v-if="plan.popular" class="popular-badge">Le plus populaire</div>
-            <div v-if="currentPlan === plan.value" class="current-badge">Plan actuel</div>
+            <div v-if="plan.popular" class="popular-badge">{{ $t('pricing.popular') }}</div>
+            <div v-if="currentPlan === plan.value" class="current-badge">{{ $t('pricing.currentPlan') }}</div>
             
             <h2>{{ plan.name }}</h2>
             <p class="plan-description">{{ plan.description }}</p>
@@ -140,8 +140,8 @@ const selectPlan = async (plan: string) => {
               :disabled="currentPlan === plan.value"
               @click="selectPlan(plan.value)"
             >
-              <span v-if="currentPlan === plan.value">Plan actuel</span>
-              <span v-else-if="!user">Commencer</span>
+              <span v-if="currentPlan === plan.value">{{ $t('pricing.currentPlan') }}</span>
+              <span v-else-if="!user">{{ $t('common.signup') }}</span>
               <span v-else>{{ plan.cta }}</span>
             </button>
 

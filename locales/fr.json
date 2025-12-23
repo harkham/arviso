@@ -12,11 +12,44 @@
         "edit": "Modifier",
         "loading": "Chargement...",
         "success": "Succès",
-        "error": "Erreur"
+        "error": "Erreur",
+        "back": "Retour",
+        "submit": "Envoyer",
+        "or": "ou",
+        "email": "Email",
+        "password": "Mot de passe",
+        "name": "Nom",
+        "confirmPassword": "Confirmer le mot de passe"
     },
     "header": {
         "profile": "Mon Profil",
         "subscription": "Abonnement"
+    },
+    "auth": {
+        "login": {
+            "title": "Connexion",
+            "subtitle": "Accédez à votre espace ARVISO",
+            "emailLabel": "Adresse email",
+            "passwordLabel": "Mot de passe",
+            "rememberMe": "Se souvenir de moi",
+            "forgotPassword": "Mot de passe oublié ?",
+            "button": "Se connecter",
+            "noAccount": "Pas encore de compte ?",
+            "createAccount": "Créer un compte"
+        },
+        "signup": {
+            "title": "Créer un compte",
+            "subtitle": "Rejoignez ARVISO et commencez gratuitement",
+            "nameLabel": "Nom complet",
+            "emailLabel": "Adresse email",
+            "passwordLabel": "Mot de passe",
+            "confirmPasswordLabel": "Confirmer le mot de passe",
+            "termsAgree": "J'accepte les",
+            "termsLink": "conditions d'utilisation",
+            "button": "Créer mon compte",
+            "hasAccount": "Déjà un compte ?",
+            "loginLink": "Se connecter"
+        }
     },
     "home": {
         "hero": {
@@ -113,25 +146,6 @@
                 }
             ]
         },
-        "testimonials": {
-            "title": "Ils nous font",
-            "titleHighlight": "confiance",
-            "subtitle": "Découvrez ce que nos clients disent d'ARVISO.",
-            "items": [
-                {
-                    "text": "Nos ventes en ligne ont augmenté de 65% depuis que nos clients peuvent visualiser nos meubles chez eux. Un game-changer total !",
-                    "role": "Directrice E-commerce"
-                },
-                {
-                    "text": "L'intégration a pris moins de 10 minutes. Mes clients adorent voir les produits en taille réelle avant d'acheter.",
-                    "role": "Fondateur"
-                },
-                {
-                    "text": "Le retour de nos clients est unanime : ils comprennent enfin les dimensions. Les retours produits ont chuté de 40%.",
-                    "role": "Responsable Marketing"
-                }
-            ]
-        },
         "faq": {
             "title": "Questions",
             "titleHighlight": "fréquentes",
@@ -167,23 +181,48 @@
     },
     "dashboard": {
         "title": "Tableau de bord",
+        "welcome": "Bienvenue",
         "company": {
             "title": "Informations Entreprise",
             "name": "Nom de l'entreprise",
             "description": "Description",
-            "logo": "Logo"
+            "logo": "Logo",
+            "saveLogo": "Enregistrer le logo"
         },
         "showroom": {
             "title": "Showroom Public",
             "subtitle": "Partagez un lien avec vos clients pour visualiser vos modèles en AR",
             "enable": "Activer le Showroom",
             "slug": "Slug URL",
-            "themeColor": "Couleur du thème"
+            "themeColor": "Couleur du thème",
+            "openShowroom": "Ouvrir le Showroom"
         },
         "models": {
             "title": "Vos Modèles 3D",
             "upload": "Uploader un modèle",
-            "empty": "Aucun modèle uploadé"
+            "empty": "Aucun modèle uploadé",
+            "view": "Voir",
+            "viewAR": "Voir en AR",
+            "qrCode": "QR Code",
+            "delete": "Supprimer"
+        },
+        "profile": {
+            "title": "Mon Profil",
+            "name": "Nom",
+            "email": "Email",
+            "currentPassword": "Mot de passe actuel",
+            "newPassword": "Nouveau mot de passe",
+            "confirmPassword": "Confirmer le mot de passe",
+            "updateProfile": "Mettre à jour le profil",
+            "changePassword": "Changer le mot de passe"
+        },
+        "subscription": {
+            "title": "Mon Abonnement",
+            "currentPlan": "Plan actuel",
+            "modelsUsed": "Modèles utilisés",
+            "modelsLimit": "sur",
+            "changePlan": "Changer de plan",
+            "cancelPlan": "Annuler l'abonnement"
         }
     },
     "pricing": {
@@ -194,6 +233,40 @@
         "pro": "Pro",
         "enterprise": "Entreprise",
         "currentPlan": "Plan actuel",
-        "popular": "Le plus populaire"
+        "popular": "Le plus populaire",
+        "choosePlan": "Choisir ce plan",
+        "perMonth": "/mois",
+        "features": {
+            "models": "modèles 3D",
+            "arViews": "vues AR/mois",
+            "showroom": "Showroom public",
+            "analytics": "Analytics basiques",
+            "advancedAnalytics": "Analytics avancés",
+            "customDomain": "Domaine personnalisé",
+            "prioritySupport": "Support prioritaire",
+            "apiAccess": "Accès API",
+            "unlimited": "Illimité"
+        }
+    },
+    "showroom": {
+        "by": "par",
+        "viewInAR": "Voir en AR",
+        "requestQuote": "Demander un devis",
+        "noModels": "Aucun modèle disponible",
+        "contactForm": {
+            "title": "Demande de devis",
+            "name": "Votre nom",
+            "email": "Votre email",
+            "phone": "Téléphone (optionnel)",
+            "message": "Message",
+            "send": "Envoyer la demande",
+            "success": "Demande envoyée avec succès !",
+            "error": "Erreur lors de l'envoi"
+        }
+    },
+    "viewer": {
+        "loading": "Chargement du modèle...",
+        "viewInAR": "Voir en AR",
+        "instructions": "Pointez votre caméra vers une surface plane"
     }
 }

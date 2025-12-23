@@ -27,29 +27,29 @@ const handleLogin = async () => {
     
     <div class="auth-container">
       <div class="auth-card">
-        <h2>Bon retour !</h2>
-        <p class="auth-subtitle">Connectez-vous à votre compte</p>
+        <h2>{{ $t('auth.login.title') }}</h2>
+        <p class="auth-subtitle">{{ $t('auth.login.subtitle') }}</p>
         
         <form @submit.prevent="handleLogin" class="auth-form">
           <div class="form-group">
-            <label for="email">Email</label>
-            <input v-model="email" type="email" id="email" placeholder="vous@entreprise.com" required>
+            <label for="email">{{ $t('auth.login.emailLabel') }}</label>
+            <input v-model="email" type="email" id="email" placeholder="you@company.com" required>
           </div>
           
           <div class="form-group">
-            <label for="password">Mot de passe</label>
-            <input v-model="password" type="password" id="password" placeholder="Votre mot de passe" required>
+            <label for="password">{{ $t('auth.login.passwordLabel') }}</label>
+            <input v-model="password" type="password" id="password" required>
           </div>
 
           <div v-if="error" class="error-message">{{ error }}</div>
           
           <button type="submit" :disabled="loading" class="btn btn-primary btn-block">
-            {{ loading ? 'Connexion...' : 'Se connecter' }}
+            {{ loading ? $t('common.loading') : $t('auth.login.button') }}
           </button>
         </form>
         
         <p class="auth-footer">
-          Pas encore de compte ? <NuxtLink to="/signup">Créer un compte</NuxtLink>
+          {{ $t('auth.login.noAccount') }} <NuxtLink to="/signup">{{ $t('auth.login.createAccount') }}</NuxtLink>
         </p>
       </div>
     </div>

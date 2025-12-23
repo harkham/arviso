@@ -12,11 +12,44 @@
         "edit": "Edit",
         "loading": "Loading...",
         "success": "Success",
-        "error": "Error"
+        "error": "Error",
+        "back": "Back",
+        "submit": "Submit",
+        "or": "or",
+        "email": "Email",
+        "password": "Password",
+        "name": "Name",
+        "confirmPassword": "Confirm password"
     },
     "header": {
         "profile": "My Profile",
         "subscription": "Subscription"
+    },
+    "auth": {
+        "login": {
+            "title": "Log in",
+            "subtitle": "Access your ARVISO dashboard",
+            "emailLabel": "Email address",
+            "passwordLabel": "Password",
+            "rememberMe": "Remember me",
+            "forgotPassword": "Forgot password?",
+            "button": "Log in",
+            "noAccount": "Don't have an account?",
+            "createAccount": "Create an account"
+        },
+        "signup": {
+            "title": "Create an account",
+            "subtitle": "Join ARVISO and start for free",
+            "nameLabel": "Full name",
+            "emailLabel": "Email address",
+            "passwordLabel": "Password",
+            "confirmPasswordLabel": "Confirm password",
+            "termsAgree": "I agree to the",
+            "termsLink": "terms of service",
+            "button": "Create my account",
+            "hasAccount": "Already have an account?",
+            "loginLink": "Log in"
+        }
     },
     "home": {
         "hero": {
@@ -113,25 +146,6 @@
                 }
             ]
         },
-        "testimonials": {
-            "title": "They trust",
-            "titleHighlight": "us",
-            "subtitle": "See what our customers say about ARVISO.",
-            "items": [
-                {
-                    "text": "Our online sales increased by 65% since customers can visualize our furniture at home. A total game-changer!",
-                    "role": "E-commerce Director"
-                },
-                {
-                    "text": "Integration took less than 10 minutes. My customers love seeing products in real size before buying.",
-                    "role": "Founder"
-                },
-                {
-                    "text": "Customer feedback is unanimous: they finally understand dimensions. Product returns dropped by 40%.",
-                    "role": "Marketing Manager"
-                }
-            ]
-        },
         "faq": {
             "title": "Frequently Asked",
             "titleHighlight": "Questions",
@@ -167,23 +181,48 @@
     },
     "dashboard": {
         "title": "Dashboard",
+        "welcome": "Welcome",
         "company": {
             "title": "Company Information",
             "name": "Company name",
             "description": "Description",
-            "logo": "Logo"
+            "logo": "Logo",
+            "saveLogo": "Save logo"
         },
         "showroom": {
             "title": "Public Showroom",
             "subtitle": "Share a link with your customers to view your models in AR",
             "enable": "Enable Showroom",
             "slug": "URL Slug",
-            "themeColor": "Theme color"
+            "themeColor": "Theme color",
+            "openShowroom": "Open Showroom"
         },
         "models": {
             "title": "Your 3D Models",
             "upload": "Upload a model",
-            "empty": "No models uploaded yet"
+            "empty": "No models uploaded yet",
+            "view": "View",
+            "viewAR": "View in AR",
+            "qrCode": "QR Code",
+            "delete": "Delete"
+        },
+        "profile": {
+            "title": "My Profile",
+            "name": "Name",
+            "email": "Email",
+            "currentPassword": "Current password",
+            "newPassword": "New password",
+            "confirmPassword": "Confirm password",
+            "updateProfile": "Update profile",
+            "changePassword": "Change password"
+        },
+        "subscription": {
+            "title": "My Subscription",
+            "currentPlan": "Current plan",
+            "modelsUsed": "Models used",
+            "modelsLimit": "of",
+            "changePlan": "Change plan",
+            "cancelPlan": "Cancel subscription"
         }
     },
     "pricing": {
@@ -194,6 +233,40 @@
         "pro": "Pro",
         "enterprise": "Enterprise",
         "currentPlan": "Current plan",
-        "popular": "Most popular"
+        "popular": "Most popular",
+        "choosePlan": "Choose this plan",
+        "perMonth": "/month",
+        "features": {
+            "models": "3D models",
+            "arViews": "AR views/month",
+            "showroom": "Public showroom",
+            "analytics": "Basic analytics",
+            "advancedAnalytics": "Advanced analytics",
+            "customDomain": "Custom domain",
+            "prioritySupport": "Priority support",
+            "apiAccess": "API access",
+            "unlimited": "Unlimited"
+        }
+    },
+    "showroom": {
+        "by": "by",
+        "viewInAR": "View in AR",
+        "requestQuote": "Request a quote",
+        "noModels": "No models available",
+        "contactForm": {
+            "title": "Quote Request",
+            "name": "Your name",
+            "email": "Your email",
+            "phone": "Phone (optional)",
+            "message": "Message",
+            "send": "Send request",
+            "success": "Request sent successfully!",
+            "error": "Error sending request"
+        }
+    },
+    "viewer": {
+        "loading": "Loading model...",
+        "viewInAR": "View in AR",
+        "instructions": "Point your camera at a flat surface"
     }
 }

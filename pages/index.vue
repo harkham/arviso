@@ -50,22 +50,6 @@ const stats = computed(() => {
   }))
 })
 
-// Testimonials - merge translated text with static data (name, company, avatar, rating)
-const testimonialsData = [
-  { name: 'Sophie Martin', company: 'MeubleDesign', avatar: '👩‍💼', rating: 5 },
-  { name: 'Thomas Bernard', company: 'TechGadgets', avatar: '👨‍💻', rating: 5 },
-  { name: 'Marie Dupont', company: 'Décor & Co', avatar: '👩‍🎨', rating: 5 }
-]
-
-const testimonials = computed(() => {
-  const list = tm('home.testimonials.items') as any[]
-  return list.map((item, index) => ({
-    text: rt(item.text),
-    role: rt(item.role),
-    ...testimonialsData[index]
-  }))
-})
-
 // Use Cases - merge translated text with static data (icons, colors)
 const useCasesData = [
   { icon: '🛋️', color: '#6366f1' },
@@ -259,32 +243,6 @@ const toggleFaq = (index: number) => {
               <div class="usecase-icon">{{ useCase.icon }}</div>
               <h3>{{ useCase.title }}</h3>
               <p>{{ useCase.description }}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Testimonials Section -->
-      <section class="testimonials-section">
-        <div class="container">
-          <div class="section-header">
-            <h2>{{ $t('home.testimonials.title') }} <span class="gradient-text">{{ $t('home.testimonials.titleHighlight') }}</span></h2>
-            <p>{{ $t('home.testimonials.subtitle') }}</p>
-          </div>
-          
-          <div class="testimonials-grid">
-            <div v-for="testimonial in testimonials" :key="testimonial.name" class="testimonial-card">
-              <div class="testimonial-stars">
-                <span v-for="n in testimonial.rating" :key="n">⭐</span>
-              </div>
-              <p class="testimonial-text">"{{ testimonial.text }}"</p>
-              <div class="testimonial-author">
-                <div class="author-avatar">{{ testimonial.avatar }}</div>
-                <div class="author-info">
-                  <strong>{{ testimonial.name }}</strong>
-                  <span>{{ testimonial.role }}, {{ testimonial.company }}</span>
-                </div>
-              </div>
             </div>
           </div>
         </div>
