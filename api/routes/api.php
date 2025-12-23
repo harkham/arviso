@@ -34,6 +34,11 @@ Route::group([
     Route::patch('models/{id}/visibility', [App\Http\Controllers\Model3DController::class, 'updateVisibility']);
     Route::post('models/{id}/convert', [App\Http\Controllers\Model3DController::class, 'convert']);
     
+    // Model Images
+    Route::post('models/{id}/images', [App\Http\Controllers\ModelImageController::class, 'store']);
+    Route::delete('models/images/{id}', [App\Http\Controllers\ModelImageController::class, 'destroy']);
+    Route::post('models/images/{id}/thumbnail', [App\Http\Controllers\ModelImageController::class, 'setThumbnail']);
+    
     // Collections
     Route::get('collections', [App\Http\Controllers\CollectionController::class, 'index']);
     Route::post('collections', [App\Http\Controllers\CollectionController::class, 'store']);

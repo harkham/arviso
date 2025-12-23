@@ -10,7 +10,7 @@ class Model3DController extends Controller
 {
     public function index()
     {
-        return response()->json(auth()->user()->models3d);
+        return response()->json(auth()->user()->models3d()->with('images')->get());
     }
 
     public function store(Request $request)

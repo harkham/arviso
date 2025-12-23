@@ -61,7 +61,19 @@
             <tr v-for="model in filteredModels" :key="model.id" @click="activeModel = model" :class="{ selected: activeModel?.id === model.id }">
               <td class="col-preview">
                 <div class="mini-thumb">
-                  <ClientOnly>
+                  <img 
+                     v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
+                     :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
+                     class="thumb-image"
+                     alt="" 
+                  />
+                  <img 
+                     v-else-if="model.images && model.images.length > 0" 
+                     :src="`/storage/${model.images[0].file_path}`" 
+                     class="thumb-image"
+                     alt="" 
+                  />
+                  <ClientOnly v-else>
                     <model-viewer
                       :src="`/storage/${model.file_path}`"
                       disable-zoom
@@ -107,7 +119,32 @@
         <button class="btn-close-panel" @click="activeModel = null">✕</button>
         
         <div class="panel-viewer">
-          <ClientOnly>
+          <div v-if="hasMedia" class="media-carousel">
+            <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
+            <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
+            
+            <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+              <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
+                <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
+                <ClientOnly v-else-if="item.type === '3d'">
+                   <model-viewer 
+                     :src="`/storage/${activeModel.file_path}`"
+                     ar
+                     ar-modes="webxr scene-viewer quick-look" 
+                     camera-controls 
+                     auto-rotate
+                     class="panel-model-viewer"
+                   ></model-viewer>
+                </ClientOnly>
+              </div>
+            </div>
+            
+            <div class="carousel-dots" v-if="mediaList.length > 1">
+              <span v-for="(item, idx) in mediaList" :key="idx" class="dot" :class="{ active: currentSlide === idx }" @click="currentSlide = idx"></span>
+            </div>
+          </div>
+
+          <ClientOnly v-else>
              <model-viewer 
                :src="`/storage/${activeModel.file_path}`"
                ar
@@ -115,8 +152,7 @@
                camera-controls 
                auto-rotate
                class="panel-model-viewer"
-             >
-             </model-viewer>
+             ></model-viewer>
            </ClientOnly>
         </div>
 
@@ -171,6 +207,36 @@ const searchQuery = ref('')
 const selectedCategory = ref<string | null>(null)
 const activeModel = ref<any>(null)
 const showContactForm = ref(false)
+const currentSlide = ref(0)
+
+const hasMedia = computed(() => {
+  return activeModel.value && (activeModel.value.images?.length > 0)
+})
+
+const mediaList = computed(() => {
+  if (!activeModel.value) return []
+  const list: Array<{type: 'image', url: string} | {type: '3d'}> = []
+  
+  if (activeModel.value.images && activeModel.value.images.length > 0) {
+    activeModel.value.images.forEach((img: any) => {
+      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
+      list.push({ type: 'image', url: url })
+    })
+  }
+
+  list.push({ type: '3d' })
+  return list
+})
+
+const nextSlide = () => {
+  if (currentSlide.value < mediaList.value.length - 1) currentSlide.value++
+  else currentSlide.value = 0
+}
+
+const prevSlide = () => {
+  if (currentSlide.value > 0) currentSlide.value--
+  else currentSlide.value = mediaList.value.length - 1
+}
 
 const allModels = computed(() => props.showroom?.models || [])
 
@@ -293,5 +359,88 @@ const formatPrice = (price: any, currency: string) => {
   .showroom-wrapper { flex-direction: column; height: auto; min-height: 100vh; }
   .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid #e2e8f0; }
   .detail-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; width: 100%; max-width: 400px; }
+}
+
+.thumb-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Carousel Styles */
+.media-carousel {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.slide-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s ease;
+}
+
+.slide-item {
+  min-width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.2);
+  border: none;
+  color: white;
+  font-size: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover { background: black; }
+.nav-btn.prev { left: 10px; }
+.nav-btn.next { right: 10px; }
+
+.carousel-dots {
+  position: absolute;
+  bottom: 15px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  z-index: 10;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dot.active {
+  background: var(--theme-color);
+  transform: scale(1.2);
 }
 </style>

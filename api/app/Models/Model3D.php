@@ -54,6 +54,11 @@ class Model3D extends Model
     {
         return $this->hasMany(ModelView::class, 'model_id');
     }
+
+    public function images()
+    {
+        return $this->hasMany(ModelImage::class, 'model_3d_id');
+    }
 }
 
 

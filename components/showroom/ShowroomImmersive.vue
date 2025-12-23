@@ -49,7 +49,19 @@
             @click="activeModel = model"
           >
             <div class="thumb-viewer">
-               <ClientOnly>
+               <img 
+                 v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
+                 :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
+                 class="thumb-image"
+                 alt="" 
+               />
+               <img 
+                 v-else-if="model.images && model.images.length > 0" 
+                 :src="`/storage/${model.images[0].file_path}`" 
+                 class="thumb-image"
+                 alt="" 
+               />
+               <ClientOnly v-else>
                 <model-viewer
                   :src="`/storage/${model.file_path}`"
                   disable-zoom
@@ -258,6 +270,13 @@ const openAR = (model: any) => {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+.thumb-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .thumb-name {

@@ -44,7 +44,19 @@
 
         <div class="story-visual" data-aos="zoom-in">
           <div class="visual-card">
-            <ClientOnly>
+            <img 
+               v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
+               :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
+               class="story-image"
+               alt="" 
+            />
+            <img 
+               v-else-if="model.images && model.images.length > 0" 
+               :src="`/storage/${model.images[0].file_path}`" 
+               class="story-image"
+               alt="" 
+            />
+            <ClientOnly v-else>
               <model-viewer
                 :src="`/storage/${model.file_path}`"
                 auto-rotate
@@ -70,18 +82,47 @@
       <div class="detail-modal">
         <button class="btn-close" @click="activeModel = null">✕</button>
         <div class="modal-content">
-          <ClientOnly>
-             <model-viewer 
-               :src="`/storage/${activeModel.file_path}`"
-               ar
-               ar-modes="webxr scene-viewer quick-look" 
-               camera-controls 
-               auto-rotate
-               class="modal-viewer"
-             >
-               <button slot="ar-button" class="ar-button">📱 View in AR</button>
-             </model-viewer>
-           </ClientOnly>
+          <div class="modal-media-wrapper">
+            <div v-if="hasMedia" class="media-carousel">
+              <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
+              <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
+              
+              <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+                <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
+                  <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
+                  <ClientOnly v-else-if="item.type === '3d'">
+                     <model-viewer 
+                       :src="`/storage/${activeModel.file_path}`"
+                       ar
+                       ar-modes="webxr scene-viewer quick-look" 
+                       camera-controls 
+                       auto-rotate
+                       class="modal-viewer"
+                     >
+                       <button slot="ar-button" class="ar-button">📱 View in AR</button>
+                     </model-viewer>
+                  </ClientOnly>
+                </div>
+              </div>
+              
+              <div class="carousel-dots" v-if="mediaList.length > 1">
+                <span v-for="(item, idx) in mediaList" :key="idx" class="dot" :class="{ active: currentSlide === idx }" @click="currentSlide = idx"></span>
+              </div>
+            </div>
+
+            <ClientOnly v-else>
+               <model-viewer 
+                 :src="`/storage/${activeModel.file_path}`"
+                 ar
+                 ar-modes="webxr scene-viewer quick-look" 
+                 camera-controls 
+                 auto-rotate
+                 class="modal-viewer"
+               >
+                 <button slot="ar-button" class="ar-button">📱 View in AR</button>
+               </model-viewer>
+             </ClientOnly>
+          </div>
            <div class="modal-text">
              <h2>{{ activeModel.name }}</h2>
              <p>{{ activeModel.description }}</p>
@@ -111,6 +152,36 @@ const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366
 const activeModel = ref<any>(null)
 const showContactForm = ref(false)
 const filteredModels = computed(() => props.showroom?.models || [])
+const currentSlide = ref(0)
+
+const hasMedia = computed(() => {
+  return activeModel.value && (activeModel.value.images?.length > 0)
+})
+
+const mediaList = computed(() => {
+  if (!activeModel.value) return []
+  const list: Array<{type: 'image', url: string} | {type: '3d'}> = []
+  
+  if (activeModel.value.images && activeModel.value.images.length > 0) {
+    activeModel.value.images.forEach((img: any) => {
+      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
+      list.push({ type: 'image', url: url })
+    })
+  }
+
+  list.push({ type: '3d' })
+  return list
+})
+
+const nextSlide = () => {
+  if (currentSlide.value < mediaList.value.length - 1) currentSlide.value++
+  else currentSlide.value = 0
+}
+
+const prevSlide = () => {
+  if (currentSlide.value > 0) currentSlide.value--
+  else currentSlide.value = mediaList.value.length - 1
+}
 
 onMounted(() => {
   AOS.init()
@@ -266,5 +337,93 @@ const formatPrice = (price: any, currency: string) => {
   .modal-content { flex-direction: column; }
   .modal-text { width: 100%; height: auto; padding: 30px; }
   .modal-viewer { height: 50vh; }
+}
+
+.story-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Modal Carousel Styles */
+.modal-media-wrapper {
+  flex: 1;
+  position: relative;
+  background: #fdfbf7;
+}
+
+.media-carousel {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.slide-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s ease;
+}
+
+.slide-item {
+  min-width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.2);
+  border: none;
+  color: white;
+  font-size: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover { background: black; }
+.nav-btn.prev { left: 20px; }
+.nav-btn.next { right: 20px; }
+
+.carousel-dots {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  z-index: 10;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dot.active {
+  background: var(--theme-color);
+  transform: scale(1.2);
 }
 </style>

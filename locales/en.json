@@ -425,7 +425,10 @@
                 "copyCode": "Copy Code",
                 "codeCopied": "Embed code copied!",
                 "cancel": "Cancel",
-                "save": "Save"
+                "save": "Save",
+                "arOptions": "AR Options",
+                "lockScale": "Lock Scale",
+                "lockScaleHelp": "Prevents resizing in augmented reality"
             },
             "conversion": {
                 "start": "Converting to {format}...",

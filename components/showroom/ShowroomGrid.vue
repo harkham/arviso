@@ -76,7 +76,28 @@
           @click="openDetail(model)"
         >
           <div class="model-preview">
-            <ClientOnly>
+            <img 
+               v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
+               :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
+               class="grid-image"
+               alt="" 
+            />
+            <img 
+               v-else-if="model.images && model.images.length > 0" 
+               :src="`/storage/${model.images[0].file_path}`" 
+               class="grid-image"
+               alt="" 
+            />
+            <img 
+               v-else
+               :src="`/storage/${model.file_path.replace('.glb', '.png')}`" 
+               onerror="this.style.display='none'" 
+               class="grid-image"
+               style="object-fit: contain; padding: 20px;"
+               alt="" 
+            />
+
+            <ClientOnly v-if="!model.images || model.images.length === 0">
               <model-viewer 
                 :src="`/storage/${model.file_path}`"
                 camera-orbit="45deg 55deg 2.5m"
@@ -109,7 +130,49 @@
         <button class="btn-close" @click="closeDetail">✕</button>
         
         <div class="detail-viewer">
-          <ClientOnly>
+          <div v-if="hasMedia" class="media-carousel">
+            <!-- Navigation -->
+            <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
+            <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
+            
+            <!-- Slides -->
+            <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+              <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
+                <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
+                <ClientOnly v-else-if="item.type === '3d'">
+                   <model-viewer 
+                    :src="`/storage/${selectedModel.file_path}`"
+                    camera-controls
+                    auto-rotate
+                    ar
+                    ar-modes="scene-viewer quick-look webxr"
+                    :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
+                    interaction-prompt="auto"
+                    camera-orbit="30deg 75deg 150%"
+                    shadow-intensity="0.8"
+                    exposure="1"
+                  >
+                    <button slot="ar-button" class="ar-button">
+                      🧊 {{ $t('showroom.public.viewAR') }}
+                    </button>
+                  </model-viewer>
+                </ClientOnly>
+              </div>
+            </div>
+            
+            <!-- Dots -->
+            <div class="carousel-dots" v-if="mediaList.length > 1">
+              <span 
+                v-for="(item, idx) in mediaList" 
+                :key="idx" 
+                class="dot" 
+                :class="{ active: currentSlide === idx }"
+                @click="currentSlide = idx"
+              ></span>
+            </div>
+          </div>
+
+          <ClientOnly v-else>
             <model-viewer 
               :src="`/storage/${selectedModel.file_path}`"
               camera-controls
@@ -207,10 +270,42 @@ const toast = useToast()
 const { t } = useI18n()
 
 // State
+// State
 const selectedModel = ref<any>(null)
 const selectedCollection = ref<number | null>(null)
 const showContactForm = ref(false)
 const submitting = ref(false)
+const currentSlide = ref(0)
+
+const hasMedia = computed(() => {
+  return selectedModel.value && (selectedModel.value.images?.length > 0)
+})
+
+const mediaList = computed(() => {
+  if (!selectedModel.value) return []
+  const list: Array<{type: 'image', url: string} | {type: '3d'}> = []
+  
+  if (selectedModel.value.images && selectedModel.value.images.length > 0) {
+    selectedModel.value.images.forEach((img: any) => {
+       // Use relative path
+      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
+      list.push({ type: 'image', url: url })
+    })
+  }
+
+  list.push({ type: '3d' })
+  return list
+})
+
+const nextSlide = () => {
+  if (currentSlide.value < mediaList.value.length - 1) currentSlide.value++
+  else currentSlide.value = 0
+}
+
+const prevSlide = () => {
+  if (currentSlide.value > 0) currentSlide.value--
+  else currentSlide.value = mediaList.value.length - 1
+}
 const contactForm = ref({
   name: '',
   email: '',
@@ -242,6 +337,7 @@ const statusLabels: Record<string, string> = {
 const openDetail = async (model: any) => {
   selectedModel.value = model
   showContactForm.value = false
+  currentSlide.value = 0
   
   // Track view
   try {
@@ -453,6 +549,12 @@ const submitContact = async () => {
   height: 100%;
   pointer-events: none;
   --poster-color: transparent;
+}
+
+.grid-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .model-info {
@@ -715,5 +817,87 @@ const submitContact = async () => {
   padding: 80px 20px 40px;
   color: #64748b;
   font-size: 14px;
+}
+
+/* Carousel Styles */
+.media-carousel {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.slide-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s ease;
+}
+
+.slide-item {
+  min-width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  font-size: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s;
+}
+
+.nav-btn:hover {
+  background: white;
+  color: black;
+}
+
+.nav-btn.prev { left: 20px; }
+.nav-btn.next { right: 20px; }
+
+.carousel-dots {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  z-index: 10;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dot.active {
+  background: var(--theme-color);
+  transform: scale(1.2);
 }
 </style>

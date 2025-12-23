@@ -53,9 +53,25 @@
           @click="openDetail(model)"
         >
           <div class="row-image">
-            <img :src="`/storage/${model.file_path.replace('.glb', '.png')}`" onerror="this.src='/placeholder.png'" alt="" />
+            <img 
+               v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
+               :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
+               alt="" 
+            />
+            <img 
+               v-else-if="model.images && model.images.length > 0" 
+               :src="`/storage/${model.images[0].file_path}`" 
+               alt="" 
+            />
+            <img 
+               v-else
+               :src="`/storage/${model.file_path.replace('.glb', '.png')}`" 
+               onerror="this.style.display='none'" 
+               alt="" 
+            />
+            
             <!-- Fallback to model-viewer thumbnail logic if real thumb exists -->
-            <ClientOnly>
+            <ClientOnly v-if="!model.images || model.images.length === 0">
                <model-viewer 
                 :src="`/storage/${model.file_path}`"
                 disable-zoom

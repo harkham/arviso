@@ -74,6 +74,28 @@
             <button type="button" @click="addSpec" class="btn-add-spec">+ {{ $t('dashboard.models.edit.addSpec') || 'Ajouter une caractéristique' }}</button>
           </div>
         </div>
+
+        <!-- Photos Section -->
+        <div class="form-group photos-section">
+          <label>📷 Photos</label>
+          <div class="photos-grid">
+            <div v-for="img in currentImages" :key="img.id" class="photo-card" :class="{ thumbnail: img.is_thumbnail }">
+              <img :src="`/storage/${img.file_path}`" alt="Model photo" />
+              <div class="photo-actions">
+                <button type="button" @click="setThumbnail(img.id)" :class="{ active: img.is_thumbnail }" title="Définir comme miniature">
+                   {{ img.is_thumbnail ? '★' : '☆' }}
+                </button>
+                <button type="button" @click="deleteImage(img.id)" class="btn-delete-photo" title="Supprimer">✕</button>
+              </div>
+            </div>
+            
+            <label class="add-photo-btn" :class="{ disabled: uploadingImage }">
+              <input type="file" accept="image/*" @change="handleImageUpload" :disabled="uploadingImage" hidden />
+              <span v-if="uploadingImage">⏳</span>
+              <span v-else>+</span>
+            </label>
+          </div>
+        </div>
         
         <!-- AR Options -->
         <div class="form-group ar-options">
@@ -124,6 +146,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useToast } from '~/composables/useToast'
+import { useApi } from '~/composables/useApi'
 
 const props = defineProps<{
   show: boolean
@@ -176,6 +199,66 @@ const addSpec = () => {
 
 const removeSpec = (index: number) => {
   form.value.specifications.splice(index, 1)
+}
+
+const currentImages = ref<any[]>([])
+const uploadingImage = ref(false)
+
+watch(() => props.model, (newModel) => {
+  if (newModel && newModel.images) {
+    currentImages.value = [...newModel.images]
+  } else {
+    currentImages.value = []
+  }
+}, { immediate: true, deep: true })
+
+const handleImageUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  if (!input.files || input.files.length === 0) return
+  
+  const file = input.files[0]
+  const formData = new FormData()
+  formData.append('file', file)
+  
+  uploadingImage.value = true
+  try {
+    const res = await useApi<any>(`/api/models/${props.model.id}/images`, {
+      method: 'POST',
+      body: formData
+    })
+    currentImages.value.push(res)
+    toast.success('Photo ajoutée')
+  } catch (e) {
+    console.error(e)
+    toast.error('Erreur lors de l\'upload de l\'image')
+  } finally {
+    uploadingImage.value = false
+    input.value = ''
+  }
+}
+
+const deleteImage = async (id: number) => {
+  if (!confirm('Êtes-vous sûr de vouloir supprimer cette photo ?')) return
+  try {
+    await useApi(`/api/models/images/${id}`, { method: 'DELETE' })
+    currentImages.value = currentImages.value.filter(img => img.id !== id)
+    toast.success('Photo supprimée')
+  } catch (e) {
+    toast.error('Erreur lors de la suppression')
+  }
+}
+
+const setThumbnail = async (id: number) => {
+  try {
+    const res = await useApi<any>(`/api/models/images/${id}/thumbnail`, { method: 'POST' })
+    currentImages.value = currentImages.value.map(img => ({
+      ...img,
+      is_thumbnail: img.id === id
+    }))
+    toast.success('Miniature mise à jour')
+  } catch (e) {
+    toast.error('Erreur')
+  }
 }
 
 const getEmbedCode = (id: number) => {
@@ -434,5 +517,81 @@ const save = () => {
   background: transparent;
   border: 1px solid var(--glass-border);
   color: white;
+}
+
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.photo-card {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+}
+
+.photo-card.thumbnail {
+  border: 2px solid var(--primary);
+}
+
+.photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+}
+
+.photo-actions button {
+  background: transparent;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.photo-actions button:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+.photo-actions button.active {
+  color: #fbbf24; /* Amber from Tailwind default for stars */
+}
+
+.add-photo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed var(--glass-border);
+  border-radius: 8px;
+  cursor: pointer;
+  aspect-ratio: 1;
+  font-size: 24px;
+  color: var(--text-muted);
+}
+
+.add-photo-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.add-photo-btn.disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 </style>

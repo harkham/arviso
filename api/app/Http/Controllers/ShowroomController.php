@@ -89,9 +89,9 @@ class ShowroomController extends Controller
      */
     private function getShowroomData(User $user, bool $verified = false)
     {
-        // Get only public/featured models with collection
+        // Get only public/featured models with collection and images
         $models = $user->models3d()
-            ->with('collection:id,name,color')
+            ->with(['collection:id,name,color', 'images'])
             ->whereIn('visibility', ['public', 'featured'])
             ->orderByRaw("FIELD(visibility, 'featured', 'public')")
             ->get();

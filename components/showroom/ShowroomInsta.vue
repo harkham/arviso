@@ -93,7 +93,43 @@
         </div>
         
         <div class="post-content">
-          <ClientOnly>
+          <div v-if="hasMedia" class="media-carousel">
+            <!-- Navigation -->
+            <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
+            <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
+            
+            <!-- Slides -->
+            <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+              <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
+                <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
+                <ClientOnly v-else-if="item.type === '3d'">
+                  <model-viewer 
+                    :src="`/storage/${selectedModel.file_path}`"
+                    ar
+                    ar-modes="webxr scene-viewer quick-look" 
+                    camera-controls 
+                    auto-rotate
+                    class="post-viewer"
+                  >
+                    <button slot="ar-button" class="ar-button">🧊 AR View</button>
+                  </model-viewer>
+                </ClientOnly>
+              </div>
+            </div>
+            
+            <!-- Dots -->
+            <div class="carousel-dots" v-if="mediaList.length > 1">
+              <span 
+                v-for="(item, idx) in mediaList" 
+                :key="idx" 
+                class="dot" 
+                :class="{ active: currentSlide === idx }"
+                @click="currentSlide = idx"
+              ></span>
+            </div>
+          </div>
+          
+          <ClientOnly v-else>
             <model-viewer 
               :src="`/storage/${selectedModel.file_path}`"
               ar
@@ -142,6 +178,51 @@ const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366
 const selectedCategory = ref<string | null>(null)
 const selectedModel = ref<any>(null)
 const showContactForm = ref(false)
+const currentSlide = ref(0) // New state for carousel
+
+const hasMedia = computed(() => {
+  return selectedModel.value && (selectedModel.value.images?.length > 0)
+})
+
+const mediaList = computed(() => {
+  if (!selectedModel.value) return []
+  const list: Array<{type: 'image', url: string} | {type: '3d'}> = []
+  
+  // Images first
+  if (selectedModel.value.images && selectedModel.value.images.length > 0) {
+    // Sort thumbnail first if needed, or keeping stored order
+    selectedModel.value.images.forEach((img: any) => {
+      // Use relative path for consistency
+      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
+      list.push({ type: 'image', url: url })
+    })
+  } else {
+     // If no images, maybe we want to show thumbnail logic? 
+     // But model-viewer handles the 3D.
+  }
+
+  // 3D Model last (or first if preferred, but user asked for photos)
+  list.push({ type: '3d' })
+  
+  return list
+})
+
+const nextSlide = () => {
+  if (currentSlide.value < mediaList.value.length - 1) {
+    currentSlide.value++
+  } else {
+    currentSlide.value = 0
+  }
+}
+
+const prevSlide = () => {
+  if (currentSlide.value > 0) {
+    currentSlide.value--
+  } else {
+    currentSlide.value = mediaList.value.length - 1
+  }
+}
+
 
 const allModels = computed(() => props.showroom?.models || [])
 
@@ -160,7 +241,10 @@ const formatPrice = (price: any, currency: string) => {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency || 'EUR' }).format(price)
 }
 
-const openDetail = (model: any) => { selectedModel.value = model }
+const openDetail = (model: any) => { 
+  selectedModel.value = model
+  currentSlide.value = 0
+}
 </script>
 
 <style scoped>
@@ -248,6 +332,79 @@ const openDetail = (model: any) => { selectedModel.value = model }
 .ar-button {
   position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
   padding: 8px 16px; background: rgba(0,0,0,0.6); color: white; border: 1px solid white; border-radius: 20px; font-weight: 600; cursor: pointer;
+}
+
+/* Carousel Styles */
+.media-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.slide-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s ease;
+}
+
+.slide-item {
+  min-width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.slide-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.nav-btn.prev { left: 10px; }
+.nav-btn.next { right: 10px; }
+
+.carousel-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  z-index: 10;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  cursor: pointer;
+}
+
+.dot.active {
+  background: white;
 }
 
 /* Contact Modal */
