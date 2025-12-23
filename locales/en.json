@@ -2,7 +2,7 @@
     "common": {
         "appName": "ARVISO",
         "login": "Log in",
-        "signup": "Sign up",
+        "signup": "Get Started",
         "logout": "Log out",
         "dashboard": "Dashboard",
         "pricing": "Pricing",
@@ -14,6 +14,10 @@
         "success": "Success",
         "error": "Error"
     },
+    "header": {
+        "profile": "My Profile",
+        "subscription": "Subscription"
+    },
     "home": {
         "hero": {
             "badge": "🚀 Next generation e-commerce",
@@ -24,17 +28,141 @@
         },
         "features": {
             "title": "Everything you need to",
-            "titleHighlight": "succeed"
+            "titleHighlight": "succeed",
+            "subtitle": "A complete platform to transform your catalog into an immersive experience."
         },
+        "featureList": [
+            {
+                "title": "App-free AR",
+                "description": "Your customers view products directly in their space, no download required."
+            },
+            {
+                "title": "Auto Conversion",
+                "description": "Upload a GLB or USDZ, we automatically generate the other format. Android & iOS compatible."
+            },
+            {
+                "title": "3D Studio",
+                "description": "Compose 3D scenes with your models and export in one click."
+            },
+            {
+                "title": "Public Showroom",
+                "description": "Share a unique link with your customers to discover your products."
+            },
+            {
+                "title": "Analytics",
+                "description": "Track views and engagement on your models in real time."
+            },
+            {
+                "title": "Integrated Leads",
+                "description": "Receive quote requests directly in your dashboard."
+            },
+            {
+                "title": "Collections",
+                "description": "Organize your products by categories and collections."
+            }
+        ],
+        "stats": [
+            {
+                "value": "🤖+🍎",
+                "label": "Android & iOS"
+            },
+            {
+                "value": "GLB ↔ USDZ",
+                "label": "Auto conversion"
+            },
+            {
+                "value": "< 1min",
+                "label": "Integration"
+            },
+            {
+                "value": "0",
+                "label": "App required"
+            }
+        ],
         "howItWorks": {
             "title": "How it",
             "titleHighlight": "works",
+            "subtitle": "Three simple steps to transform your business.",
             "step1Title": "Upload your 3D models",
             "step1Desc": "Import your GLB/GLTF files from your dashboard in a few clicks.",
             "step2Title": "Customize your showroom",
             "step2Desc": "Add prices, descriptions, photos and organize by collections.",
             "step3Title": "Share with your customers",
             "step3Desc": "Send your showroom link and receive quote requests."
+        },
+        "useCases": {
+            "title": "Perfect for",
+            "titleHighlight": "your industry",
+            "subtitle": "ARVISO adapts to all sectors that need to showcase products in 3D.",
+            "items": [
+                {
+                    "title": "Furniture & Decor",
+                    "description": "Your customers visualize sofas, tables and decorations directly in their living room."
+                },
+                {
+                    "title": "Real Estate & Architecture",
+                    "description": "Present 3D models and layout plans in augmented reality."
+                },
+                {
+                    "title": "Industry & B2B",
+                    "description": "Showcase your machines and industrial equipment at full scale."
+                },
+                {
+                    "title": "Fashion & Accessories",
+                    "description": "Enable virtual try-on for jewelry, glasses and accessories."
+                }
+            ]
+        },
+        "testimonials": {
+            "title": "They trust",
+            "titleHighlight": "us",
+            "subtitle": "See what our customers say about ARVISO.",
+            "items": [
+                {
+                    "text": "Our online sales increased by 65% since customers can visualize our furniture at home. A total game-changer!",
+                    "role": "E-commerce Director"
+                },
+                {
+                    "text": "Integration took less than 10 minutes. My customers love seeing products in real size before buying.",
+                    "role": "Founder"
+                },
+                {
+                    "text": "Customer feedback is unanimous: they finally understand dimensions. Product returns dropped by 40%.",
+                    "role": "Marketing Manager"
+                }
+            ]
+        },
+        "faq": {
+            "title": "Frequently Asked",
+            "titleHighlight": "Questions",
+            "subtitle": "Everything you need to know to get started.",
+            "items": [
+                {
+                    "question": "Do I need technical skills?",
+                    "answer": "No! ARVISO is designed to be used without any technical skills. Upload your 3D models and that's it."
+                },
+                {
+                    "question": "Do my customers need to install an app?",
+                    "answer": "No, that's the main advantage of ARVISO. Augmented reality works directly from the mobile browser (Safari on iOS, Chrome on Android)."
+                },
+                {
+                    "question": "Which 3D formats are supported?",
+                    "answer": "We support GLB and GLTF formats, which are the 3D web standards. Most 3D modeling tools can export to these formats."
+                },
+                {
+                    "question": "How does pricing work?",
+                    "answer": "We offer a free plan to start (3 models), then Pro (€29/mo) and Enterprise (€99/mo) plans for more features."
+                },
+                {
+                    "question": "Can I customize my showroom appearance?",
+                    "answer": "Yes! Add your logo, choose your theme color, and customize your showroom URL. Enterprise customers can even use their own domain."
+                }
+            ]
+        },
+        "cta": {
+            "title": "Ready to revolutionize your catalog?",
+            "subtitle": "Create your AR showroom in minutes. No credit card required.",
+            "button": "Start now"
         }
     },
     "dashboard": {

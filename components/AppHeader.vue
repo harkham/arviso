@@ -7,28 +7,33 @@
       </NuxtLink>
 
       <nav class="nav-links">
-        <NuxtLink to="/pricing" class="nav-link">Tarifs</NuxtLink>
+        <NuxtLink to="/pricing" class="nav-link">{{ $t('common.pricing') }}</NuxtLink>
       </nav>
 
       <div class="header-right">
         <div class="auth-buttons" v-if="user || token">
-          <NuxtLink to="/dashboard" class="btn btn-ghost">Dashboard</NuxtLink>
+          <NuxtLink to="/dashboard" class="btn btn-ghost">{{ $t('common.dashboard') }}</NuxtLink>
 
           <div class="user-menu">
             <button class="user-menu-trigger" @click="showMenu = !showMenu">
               <span class="user-avatar">{{ user?.name?.charAt(0) || '?' }}</span>
             </button>
             <div v-if="showMenu" class="user-dropdown" @click="showMenu = false">
-              <NuxtLink to="/dashboard/profile" class="dropdown-item">👤 Mon Profil</NuxtLink>
-              <NuxtLink to="/dashboard/subscription" class="dropdown-item">💳 Abonnement</NuxtLink>
-              <button @click="logout" class="dropdown-item logout">🚪 Déconnexion</button>
+              <NuxtLink to="/dashboard/profile" class="dropdown-item">👤 {{ $t('header.profile') }}</NuxtLink>
+              <NuxtLink to="/dashboard/subscription" class="dropdown-item">💳 {{ $t('header.subscription') }}</NuxtLink>
+              <button @click="logout" class="dropdown-item logout">🚪 {{ $t('common.logout') }}</button>
             </div>
           </div>
         </div>
         <div class="auth-buttons" v-else>
-          <NuxtLink to="/login" class="btn btn-ghost">Connexion</NuxtLink>
-          <NuxtLink to="/signup" class="btn btn-primary">Commencer</NuxtLink>
+          <NuxtLink to="/login" class="btn btn-ghost">{{ $t('common.login') }}</NuxtLink>
+          <NuxtLink to="/signup" class="btn btn-primary">{{ $t('common.signup') }}</NuxtLink>
         </div>
+        
+        <!-- Language Switcher -->
+        <button class="lang-btn" @click="switchLocale">
+          {{ locale === 'fr' ? '🇫🇷' : '🇬🇧' }}
+        </button>
       </div>
     </div>
   </header>
@@ -37,8 +42,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useAuth } from '~/composables/useAuth'
+
 const { user, token, logout } = useAuth()
 const showMenu = ref(false)
+
+// i18n
+const { locale, setLocale } = useI18n()
+
+const switchLocale = () => {
+  setLocale(locale.value === 'fr' ? 'en' : 'fr')
+}
 </script>
 
 <style scoped>
@@ -121,6 +134,20 @@ const showMenu = ref(false)
   box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
 }
 
+.lang-btn {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.lang-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.05);
+}
 
 
 .btn-logout {

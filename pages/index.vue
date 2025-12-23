@@ -1,59 +1,36 @@
 <script setup lang="ts">
-// Feature carousel
-const features = [
-  {
-    icon: '📱',
-    title: 'AR sans App',
-    description: 'Vos clients visualisent les produits directement dans leur espace, sans téléchargement.',
-    color: '#6366f1'
-  },
-  {
-    icon: '🔄',
-    title: 'Conversion Auto',
-    description: 'Uploadez un GLB ou USDZ, on génère automatiquement l\'autre format. Compatible Android & iOS.',
-    color: '#14b8a6'
-  },
-  {
-    icon: '🎨',
-    title: 'Studio 3D',
-    description: 'Composez des scènes 3D avec vos modèles et exportez en un clic.',
-    color: '#8b5cf6'
-  },
-  {
-    icon: '🌐',
-    title: 'Showroom Public',
-    description: 'Partagez un lien unique avec vos clients pour découvrir vos produits.',
-    color: '#06b6d4'
-  },
-  {
-    icon: '📊',
-    title: 'Analytics',
-    description: 'Suivez les vues et l\'engagement sur vos modèles en temps réel.',
-    color: '#10b981'
-  },
-  {
-    icon: '📧',
-    title: 'Leads Intégrés',
-    description: 'Récupérez les demandes de devis directement dans votre dashboard.',
-    color: '#f59e0b'
-  },
-  {
-    icon: '📁',
-    title: 'Collections',
-    description: 'Organisez vos produits par catégories et collections.',
-    color: '#ec4899'
-  }
+// i18n - using rt() to render messages from tm()
+const { t, tm, rt } = useI18n()
+
+// Feature carousel - merge translated text with static data (icons, colors)
+const featuresData = [
+  { icon: '📱', color: '#6366f1' },
+  { icon: '🔄', color: '#14b8a6' },
+  { icon: '🎨', color: '#8b5cf6' },
+  { icon: '🌐', color: '#06b6d4' },
+  { icon: '📊', color: '#10b981' },
+  { icon: '📧', color: '#f59e0b' },
+  { icon: '📁', color: '#ec4899' }
 ]
+
+const features = computed(() => {
+  const list = tm('home.featureList') as any[]
+  return list.map((item, index) => ({
+    title: rt(item.title),
+    description: rt(item.description),
+    ...featuresData[index]
+  }))
+})
 
 const currentSlide = ref(0)
 const autoSlide = ref<number | null>(null)
 
 const nextSlide = () => {
-  currentSlide.value = (currentSlide.value + 1) % features.length
+  currentSlide.value = (currentSlide.value + 1) % features.value.length
 }
 
 const prevSlide = () => {
-  currentSlide.value = (currentSlide.value - 1 + features.length) % features.length
+  currentSlide.value = (currentSlide.value - 1 + features.value.length) % features.value.length
 }
 
 onMounted(() => {
@@ -64,100 +41,65 @@ onUnmounted(() => {
   if (autoSlide.value) clearInterval(autoSlide.value)
 })
 
-const stats = [
-  { value: '🤖+🍎', label: 'Android & iOS' },
-  { value: 'GLB ↔ USDZ', label: 'Conversion auto' },
-  { value: '< 1min', label: 'Intégration' },
-  { value: '0', label: 'App requise' }
+// Stats - from translations with rt()
+const stats = computed(() => {
+  const list = tm('home.stats') as any[]
+  return list.map(item => ({
+    value: rt(item.value),
+    label: rt(item.label)
+  }))
+})
+
+// Testimonials - merge translated text with static data (name, company, avatar, rating)
+const testimonialsData = [
+  { name: 'Sophie Martin', company: 'MeubleDesign', avatar: '👩‍💼', rating: 5 },
+  { name: 'Thomas Bernard', company: 'TechGadgets', avatar: '👨‍💻', rating: 5 },
+  { name: 'Marie Dupont', company: 'Décor & Co', avatar: '👩‍🎨', rating: 5 }
 ]
 
-// Testimonials
-const testimonials = [
-  {
-    name: 'Sophie Martin',
-    role: 'Directrice E-commerce',
-    company: 'MeubleDesign',
-    avatar: '👩‍💼',
-    text: 'Nos ventes en ligne ont augmenté de 65% depuis que nos clients peuvent visualiser nos meubles chez eux. Un game-changer total !',
-    rating: 5
-  },
-  {
-    name: 'Thomas Bernard',
-    role: 'Fondateur',
-    company: 'TechGadgets',
-    avatar: '👨‍💻',
-    text: 'L\'intégration a pris moins de 10 minutes. Mes clients adorent voir les produits en taille réelle avant d\'acheter.',
-    rating: 5
-  },
-  {
-    name: 'Marie Dupont',
-    role: 'Responsable Marketing',
-    company: 'Décor & Co',
-    avatar: '👩‍🎨',
-    text: 'Le retour de nos clients est unanime : ils comprennent enfin les dimensions. Les retours produits ont chuté de 40%.',
-    rating: 5
-  }
+const testimonials = computed(() => {
+  const list = tm('home.testimonials.items') as any[]
+  return list.map((item, index) => ({
+    text: rt(item.text),
+    role: rt(item.role),
+    ...testimonialsData[index]
+  }))
+})
+
+// Use Cases - merge translated text with static data (icons, colors)
+const useCasesData = [
+  { icon: '🛋️', color: '#6366f1' },
+  { icon: '🏠', color: '#10b981' },
+  { icon: '⚙️', color: '#f59e0b' },
+  { icon: '👗', color: '#ec4899' }
 ]
 
-// Use Cases
-const useCases = [
-  {
-    icon: '🛋️',
-    title: 'Mobilier & Décoration',
-    description: 'Vos clients visualisent canapés, tables et décorations directement dans leur salon.',
-    color: '#6366f1'
-  },
-  {
-    icon: '🏠',
-    title: 'Immobilier & Architecture',
-    description: 'Présentez des maquettes 3D et plans d\'aménagement en réalité augmentée.',
-    color: '#10b981'
-  },
-  {
-    icon: '⚙️',
-    title: 'Industrie & B2B',
-    description: 'Montrez vos machines et équipements industriels à l\'échelle réelle.',
-    color: '#f59e0b'
-  },
-  {
-    icon: '👗',
-    title: 'Mode & Accessoires',
-    description: 'Permettez l\'essayage virtuel de bijoux, lunettes et accessoires.',
-    color: '#ec4899'
-  }
-]
+const useCases = computed(() => {
+  const list = tm('home.useCases.items') as any[]
+  return list.map((item, index) => ({
+    title: rt(item.title),
+    description: rt(item.description),
+    ...useCasesData[index]
+  }))
+})
 
-// FAQ
-const faqs = ref([
-  {
-    question: 'Ai-je besoin de compétences techniques ?',
-    answer: 'Non ! ARVISO est conçu pour être utilisé sans aucune compétence technique. Uploadez vos modèles 3D et c\'est tout.',
-    open: false
-  },
-  {
-    question: 'Mes clients doivent-ils installer une application ?',
-    answer: 'Non, c\'est l\'avantage principal d\'ARVISO. La réalité augmentée fonctionne directement depuis le navigateur mobile (Safari sur iOS, Chrome sur Android).',
-    open: false
-  },
-  {
-    question: 'Quels formats 3D sont supportés ?',
-    answer: 'Nous supportons les formats GLB et GLTF, qui sont les standards du web 3D. La plupart des outils de modélisation 3D peuvent exporter dans ces formats.',
-    open: false
-  },
-  {
-    question: 'Comment fonctionne la tarification ?',
-    answer: 'Nous proposons un plan gratuit pour démarrer (3 modèles), puis des plans Pro (29€/mois) et Enterprise (99€/mois) pour plus de fonctionnalités.',
-    open: false
-  },
-  {
-    question: 'Puis-je personnaliser l\'apparence de mon showroom ?',
-    answer: 'Oui ! Ajoutez votre logo, choisissez votre couleur de thème, et personnalisez l\'URL de votre showroom. Les clients Enterprise peuvent même utiliser leur propre domaine.',
-    open: false
-  }
-])
+// FAQ - from translations with open state
+const faqsData = computed(() => {
+  const list = tm('home.faq.items') as any[]
+  return list.map(item => ({
+    question: rt(item.question),
+    answer: rt(item.answer)
+  }))
+})
+const openFaqs = ref<number[]>([])
 
 const toggleFaq = (index: number) => {
-  faqs.value[index].open = !faqs.value[index].open
+  const i = openFaqs.value.indexOf(index)
+  if (i > -1) {
+    openFaqs.value.splice(i, 1)
+  } else {
+    openFaqs.value.push(index)
+  }
 }
 </script>
 
@@ -170,19 +112,19 @@ const toggleFaq = (index: number) => {
       <section class="hero">
         <div class="container hero-content">
           <div class="hero-text">
-            <span class="badge">🚀 Nouvelle génération e-commerce</span>
+            <span class="badge">{{ $t('home.hero.badge') }}</span>
             <h1 class="hero-title">
-              Donnez vie à vos produits grâce à la <span class="gradient-text">Réalité Augmentée</span>
+              {{ $t('home.hero.title') }} <span class="gradient-text">{{ $t('home.hero.titleHighlight') }}</span>
             </h1>
             <p class="hero-subtitle">
-              ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application. Compatible Android et iOS.
+              {{ $t('home.hero.subtitle') }}
             </p>
             <div class="hero-cta">
               <NuxtLink to="/signup" class="btn btn-primary btn-lg">
-                <span>Commencer Gratuitement</span>
+                <span>{{ $t('home.hero.cta') }}</span>
                 <span class="arrow">→</span>
               </NuxtLink>
-              <NuxtLink to="/login" class="btn btn-outline btn-lg">Se Connecter</NuxtLink>
+              <NuxtLink to="/login" class="btn btn-outline btn-lg">{{ $t('common.login') }}</NuxtLink>
             </div>
           </div>
           
@@ -220,8 +162,8 @@ const toggleFaq = (index: number) => {
       <section class="features-section">
         <div class="container">
           <div class="section-header">
-            <h2>Tout ce qu'il vous faut pour <span class="gradient-text">réussir</span></h2>
-            <p>Une plateforme complète pour transformer votre catalogue en expérience immersive.</p>
+            <h2>{{ $t('home.features.title') }} <span class="gradient-text">{{ $t('home.features.titleHighlight') }}</span></h2>
+            <p>{{ $t('home.features.subtitle') }}</p>
           </div>
           
           <div class="carousel-container">
@@ -278,27 +220,27 @@ const toggleFaq = (index: number) => {
       <section class="how-section">
         <div class="container">
           <div class="section-header">
-            <h2>Comment ça <span class="gradient-text">fonctionne</span> ?</h2>
-            <p>Trois étapes simples pour transformer votre business.</p>
+            <h2>{{ $t('home.howItWorks.title') }} <span class="gradient-text">{{ $t('home.howItWorks.titleHighlight') }}</span> ?</h2>
+            <p>{{ $t('home.howItWorks.subtitle') }}</p>
           </div>
           
           <div class="steps">
             <div class="step">
               <div class="step-number">1</div>
-              <h3>Uploadez vos modèles 3D</h3>
-              <p>Importez vos fichiers GLB/GLTF depuis votre dashboard en quelques clics.</p>
+              <h3>{{ $t('home.howItWorks.step1Title') }}</h3>
+              <p>{{ $t('home.howItWorks.step1Desc') }}</p>
             </div>
             <div class="step-arrow">→</div>
             <div class="step">
               <div class="step-number">2</div>
-              <h3>Personnalisez votre showroom</h3>
-              <p>Ajoutez prix, descriptions, photos et organisez par collections.</p>
+              <h3>{{ $t('home.howItWorks.step2Title') }}</h3>
+              <p>{{ $t('home.howItWorks.step2Desc') }}</p>
             </div>
             <div class="step-arrow">→</div>
             <div class="step">
               <div class="step-number">3</div>
-              <h3>Partagez avec vos clients</h3>
-              <p>Envoyez votre lien showroom et recevez des demandes de devis.</p>
+              <h3>{{ $t('home.howItWorks.step3Title') }}</h3>
+              <p>{{ $t('home.howItWorks.step3Desc') }}</p>
             </div>
           </div>
         </div>
@@ -308,8 +250,8 @@ const toggleFaq = (index: number) => {
       <section class="usecases-section">
         <div class="container">
           <div class="section-header">
-            <h2>Parfait pour <span class="gradient-text">votre industrie</span></h2>
-            <p>ARVISO s'adapte à tous les secteurs qui ont besoin de présenter des produits en 3D.</p>
+            <h2>{{ $t('home.useCases.title') }} <span class="gradient-text">{{ $t('home.useCases.titleHighlight') }}</span></h2>
+            <p>{{ $t('home.useCases.subtitle') }}</p>
           </div>
           
           <div class="usecases-grid">
@@ -326,8 +268,8 @@ const toggleFaq = (index: number) => {
       <section class="testimonials-section">
         <div class="container">
           <div class="section-header">
-            <h2>Ils nous font <span class="gradient-text">confiance</span></h2>
-            <p>Découvrez ce que nos clients disent d'ARVISO.</p>
+            <h2>{{ $t('home.testimonials.title') }} <span class="gradient-text">{{ $t('home.testimonials.titleHighlight') }}</span></h2>
+            <p>{{ $t('home.testimonials.subtitle') }}</p>
           </div>
           
           <div class="testimonials-grid">
@@ -352,22 +294,22 @@ const toggleFaq = (index: number) => {
       <section class="faq-section">
         <div class="container">
           <div class="section-header">
-            <h2>Questions <span class="gradient-text">fréquentes</span></h2>
-            <p>Tout ce que vous devez savoir pour démarrer.</p>
+            <h2>{{ $t('home.faq.title') }} <span class="gradient-text">{{ $t('home.faq.titleHighlight') }}</span></h2>
+            <p>{{ $t('home.faq.subtitle') }}</p>
           </div>
           
           <div class="faq-list">
             <div 
-              v-for="(faq, index) in faqs" 
+              v-for="(faq, index) in faqsData" 
               :key="index" 
               class="faq-item"
-              :class="{ open: faq.open }"
+              :class="{ open: openFaqs.includes(index) }"
             >
               <button class="faq-question" @click="toggleFaq(index)">
                 <span>{{ faq.question }}</span>
-                <span class="faq-icon">{{ faq.open ? '−' : '+' }}</span>
+                <span class="faq-icon">{{ openFaqs.includes(index) ? '−' : '+' }}</span>
               </button>
-              <div class="faq-answer" v-show="faq.open">
+              <div class="faq-answer" v-show="openFaqs.includes(index)">
                 <p>{{ faq.answer }}</p>
               </div>
             </div>
@@ -379,10 +321,10 @@ const toggleFaq = (index: number) => {
       <section class="cta-section">
         <div class="container">
           <div class="cta-card">
-            <h2>Prêt à révolutionner votre catalogue ?</h2>
-            <p>Créez votre showroom AR en quelques minutes. Aucune carte bancaire requise.</p>
+            <h2>{{ $t('home.cta.title') }}</h2>
+            <p>{{ $t('home.cta.subtitle') }}</p>
             <NuxtLink to="/signup" class="btn btn-primary btn-lg">
-              Démarrer maintenant
+              {{ $t('home.cta.button') }}
             </NuxtLink>
           </div>
         </div>

@@ -5,8 +5,23 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2024-04-03',
   modules: [
-    // i18n temporarily disabled due to unhead compatibility
+    '@nuxtjs/i18n'
   ],
+  i18n: {
+    locales: [
+      { code: 'en', language: 'en-US', file: 'en.json', name: 'English' },
+      { code: 'fr', language: 'fr-FR', file: 'fr.json', name: 'Français' }
+    ],
+    lazy: true,
+    langDir: '../locales',
+    defaultLocale: 'fr',
+    strategy: 'no_prefix',
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_redirected',
+      redirectOn: 'root'
+    }
+  },
   vue: {
     compilerOptions: {
       isCustomElement: (tag) => tag === 'model-viewer'
