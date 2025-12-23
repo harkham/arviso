@@ -5,6 +5,11 @@ import { useI18n } from 'vue-i18n'
 import ShowroomGrid from '~/components/showroom/ShowroomGrid.vue'
 import ShowroomHero from '~/components/showroom/ShowroomHero.vue'
 import ShowroomList from '~/components/showroom/ShowroomList.vue'
+import ShowroomCarousel from '~/components/showroom/ShowroomCarousel.vue'
+import ShowroomImmersive from '~/components/showroom/ShowroomImmersive.vue'
+import ShowroomTechnical from '~/components/showroom/ShowroomTechnical.vue'
+import ShowroomStory from '~/components/showroom/ShowroomStory.vue'
+import ShowroomInsta from '~/components/showroom/ShowroomInsta.vue'
 
 const route = useRoute()
 const slug = route.params.slug as string
@@ -31,6 +36,11 @@ const themeComponent = computed(() => {
   switch (showroom.value.company.showroom_theme) {
     case 'hero': return ShowroomHero
     case 'list': return ShowroomList
+    case 'carousel': return ShowroomCarousel
+    case 'immersive': return ShowroomImmersive
+    case 'technical': return ShowroomTechnical
+    case 'storytelling': return ShowroomStory
+    case 'instagram': return ShowroomInsta
     case 'grid':
     default: return ShowroomGrid
   }

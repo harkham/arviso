@@ -52,7 +52,7 @@ class UserProfileController extends Controller
             'showroom_banner' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'showroom_visibility' => 'nullable|in:public,private,password',
             'showroom_password' => 'nullable|string|min:4',
-            'showroom_theme' => 'nullable|in:grid,hero,list',
+            'showroom_theme' => 'nullable|in:grid,hero,list,carousel,immersive,technical,storytelling,instagram',
         ]);
 
         // Convert string "1"/"0" to boolean

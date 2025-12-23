@@ -208,6 +208,52 @@
                   <span class="theme-name">Liste</span>
                   <span class="theme-desc">B2B</span>
                 </div>
+                <!-- New Premium Themes -->
+                <div 
+                  class="theme-option"
+                  :class="{ active: localShowroomForm.showroom_theme === 'carousel' }"
+                  @click="localShowroomForm.showroom_theme = 'carousel'"
+                >
+                  <span class="theme-icon">🎠</span>
+                  <span class="theme-name">Carousel</span>
+                  <span class="theme-desc">Slide</span>
+                </div>
+                <div 
+                  class="theme-option"
+                  :class="{ active: localShowroomForm.showroom_theme === 'immersive' }"
+                  @click="localShowroomForm.showroom_theme = 'immersive'"
+                >
+                  <span class="theme-icon">🏛️</span>
+                  <span class="theme-name">Immersif</span>
+                  <span class="theme-desc">3D Scene</span>
+                </div>
+                 <div 
+                  class="theme-option"
+                  :class="{ active: localShowroomForm.showroom_theme === 'technical' }"
+                  @click="localShowroomForm.showroom_theme = 'technical'"
+                >
+                  <span class="theme-icon">🔬</span>
+                  <span class="theme-name">Tech</span>
+                  <span class="theme-desc">Pro</span>
+                </div>
+                 <div 
+                  class="theme-option"
+                  :class="{ active: localShowroomForm.showroom_theme === 'storytelling' }"
+                  @click="localShowroomForm.showroom_theme = 'storytelling'"
+                >
+                  <span class="theme-icon">📚</span>
+                  <span class="theme-name">Story</span>
+                  <span class="theme-desc">Editorial</span>
+                </div>
+                 <div 
+                  class="theme-option"
+                  :class="{ active: localShowroomForm.showroom_theme === 'instagram' }"
+                  @click="localShowroomForm.showroom_theme = 'instagram'"
+                >
+                  <span class="theme-icon">📱</span>
+                  <span class="theme-name">Insta</span>
+                  <span class="theme-desc">Visual</span>
+                </div>
               </div>
             </div>
 
@@ -775,6 +821,7 @@ const submitDomainRequest = async () => {
 .theme-selector {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap; 
 }
 
 .theme-option {
