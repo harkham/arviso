@@ -184,7 +184,7 @@
         "tabs": {
             "products": "Produits",
             "stats": "Statistiques",
-            "settings": "Paramètres",
+            "settings": "Configuration",
             "showroom": "Showroom"
         },
         "stats": {
@@ -197,7 +197,8 @@
             "table": {
                 "model": "Modèle",
                 "views": "Vues"
-            }
+            },
+            "statsUpgrade": "Passez en PRO pour accéder aux statistiques détaillées 📊"
         },
         "customDomain": {
             "title": "Domaine Personnalisé",
@@ -213,10 +214,11 @@
             "pending": "En attente de validation",
             "active": "Actif",
             "rejected": "Rejeté",
-            "change": "Changer de domaine"
+            "change": "Changer de domaine",
+            "upgradePrompt": "Passez en ENTERPRISE pour avoir votre propre nom de domaine 🌐"
         },
         "settings": {
-            "title": "Paramètres",
+            "title": "Configuration",
             "subtitle": "Configurez votre profil entreprise et personnalisez votre showroom",
             "profile": {
                 "title": "Profil Entreprise",

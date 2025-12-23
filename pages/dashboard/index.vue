@@ -54,12 +54,12 @@
           📦 {{ $t('dashboard.tabs.products') }}
         </button>
         <button 
-          v-if="user?.plan !== 'free'"
           @click="activeTab = 'stats'" 
           class="tab-btn" 
           :class="{ active: activeTab === 'stats' }"
         >
           📊 {{ $t('dashboard.tabs.stats') }}
+          <span v-if="user?.plan === 'free'" class="tab-badge pro">PRO</span>
         </button>
         <button 
           @click="activeTab = 'settings'" 
@@ -83,14 +83,20 @@
         />
 
         <!-- Stats Tab -->
-        <DashboardStats 
-          v-if="activeTab === 'stats' && user?.plan !== 'free'"
-          :analytics="analytics"
-          :analyticsPeriod="analyticsPeriod"
-          :modelsCount="models.length"
-          :collectionsCount="collections.length"
-          @change-period="changeAnalyticsPeriod"
-        />
+        <!-- Stats Tab -->
+        <div v-if="activeTab === 'stats'" class="stats-container" :class="{ locked: user?.plan === 'free' }">
+          <div v-if="user?.plan === 'free'" class="locked-overlay">
+             <p>{{ $t('dashboard.stats.statsUpgrade') }}</p>
+          </div>
+          
+          <DashboardStats 
+            :analytics="displayAnalytics"
+            :analyticsPeriod="analyticsPeriod"
+            :modelsCount="models.length"
+            :collectionsCount="collections.length"
+            @change-period="changeAnalyticsPeriod"
+          />
+        </div>
 
         <!-- Settings Tab -->
         <DashboardSettings 
@@ -142,6 +148,25 @@ const collections = ref<any[]>([])
 const usage = ref<any>(null)
 const analytics = ref<any>(null)
 const analyticsPeriod = ref(7)
+
+const displayAnalytics = computed(() => {
+  if (user.value?.plan === 'free') {
+    // Fake data for teaser
+    return {
+      total_views: 1254,
+      chart_data: Array.from({length: 7}, (_, i) => ({ 
+        label: `J-${6-i}`, 
+        views: Math.floor(Math.random() * 80) + 20 
+      })),
+      model_breakdown: [
+        { model3d: { name: 'Exemple Canapé' }, views: 450 },
+        { model3d: { name: 'Exemple Chaise' }, views: 320 },
+        { model3d: { name: 'Exemple Lampe' }, views: 180 }
+      ]
+    }
+  }
+  return analytics.value
+})
 
 // QR Modal State
 const qrModal = ref({ show: false, url: '', title: '', filename: '' })
@@ -398,5 +423,54 @@ onMounted(async () => {
   .usage-item {
     flex: 1;
   }
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab-badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 800;
+  color: white;
+}
+.tab-badge.pro { background: #6366f1; }
+
+.stats-container.locked {
+  position: relative;
+  min-height: 400px;
+}
+
+.stats-container.locked .dashboard-card {
+  filter: blur(8px);
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+}
+
+.locked-overlay {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 90%;
+  text-align: center;
+}
+
+.locked-overlay p {
+  background: rgba(15, 23, 42, 0.9);
+  padding: 16px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  display: inline-block;
+  backdrop-filter: blur(8px);
 }
 </style>

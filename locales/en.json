@@ -198,7 +198,8 @@
             "table": {
                 "model": "Model",
                 "views": "Views"
-            }
+            },
+            "statsUpgrade": "Upgrade to PRO to access detailed statistics 📊"
         },
         "customDomain": {
             "title": "Custom Domain",

@@ -129,7 +129,7 @@ const getBarHeight = (value: number) => {
 }
 
 .premium-badge {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
   color: white;
   padding: 4px 8px;
   border-radius: 6px;
@@ -137,7 +137,7 @@ const getBarHeight = (value: number) => {
   font-weight: 800;
   vertical-align: middle;
   margin-left: 8px;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
 }
 
 .stats-grid {
