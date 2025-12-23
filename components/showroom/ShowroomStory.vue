@@ -47,9 +47,9 @@
             <ClientOnly>
               <model-viewer
                 :src="`/storage/${model.file_path}`"
-                camera-controls
                 auto-rotate
                 disable-zoom
+                interaction-prompt="none"
                 shadow-intensity="1"
                 class="story-viewer"
               ></model-viewer>
@@ -79,7 +79,7 @@
                auto-rotate
                class="modal-viewer"
              >
-               <button slot="ar-button" class="ar-button">🧊 AR View</button>
+               <button slot="ar-button" class="ar-button">📱 View in AR</button>
              </model-viewer>
            </ClientOnly>
            <div class="modal-text">
@@ -101,7 +101,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import AOS from 'aos'
+import 'aos/dist/aos.css'
 
 const props = defineProps<{ showroom: any, slug: string }>()
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
@@ -109,6 +111,10 @@ const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366
 const activeModel = ref<any>(null)
 const showContactForm = ref(false)
 const filteredModels = computed(() => props.showroom?.models || [])
+
+onMounted(() => {
+  AOS.init()
+})
 
 const formatPrice = (price: any, currency: string) => {
   if (!price) return ''
@@ -200,15 +206,65 @@ const formatPrice = (price: any, currency: string) => {
 .modal-viewer { flex: 1; background: #fdfbf7; }
 .modal-text { width: 400px; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
 
+/* AR Button Customization */
+.ar-button {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 28px;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.ar-button:hover {
+  transform: translateX(-50%) scale(1.05);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+
+
 @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
 
 @media (max-width: 1000px) {
-  .story-section, .story-section.reverse { flex-direction: column; margin-bottom: 100px; gap: 40px; }
-  .story-visual { height: 400px; width: 100%; }
+  .story-hero { height: auto; min-height: 80vh; padding: 100px 0; }
+  .story-section, .story-section.reverse { flex-direction: column-reverse; margin-bottom: 100px; gap: 40px; }
+  /* Put visual on top (column-reverse because DOM is Text then Visual, so Visual becomes first? No, Text is first in DOM. 
+     If I want Visual first, I want column-reverse? 
+     DOM: [Text, Visual]
+     column: Text top, Visual bottom.
+     column-reverse: Visual top, Text bottom. -> YES.
+  */
+  
+  .story-visual { 
+    height: 50vh; 
+    width: 100%; 
+    flex: none; /* Prevent collapsing */
+  }
+  
+  .visual-card {
+    border-radius: 40px; /* Simpler shape on mobile */
+  }
+  
   .story-text { padding: 0; text-align: center; }
   .story-specs { justify-content: center; }
   .story-actions { justify-content: center; }
+  
   .modal-content { flex-direction: column; }
-  .modal-text { width: 100%; height: 40%; }
+  .modal-text { width: 100%; height: auto; padding: 30px; }
+  .modal-viewer { height: 50vh; }
 }
 </style>
