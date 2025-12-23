@@ -213,7 +213,8 @@
             "error": "Request failed",
             "pending": "Pending validation",
             "active": "Active",
-            "rejected": "Rejected"
+            "rejected": "Rejected",
+            "change": "Change Domain"
         },
         "settings": {
             "title": "Settings",
@@ -308,8 +309,9 @@
                 },
                 "instagram": {
                     "name": "Social",
-                    "desc": "Visual"
-                }
+                    "desc": "Instagram Style"
+                },
+                "locked": "Upgrade to PRO to unlock this theme! ✨"
             }
         },
         "banner": {

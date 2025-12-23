@@ -262,9 +262,13 @@
                   v-for="theme in themes"
                   :key="theme.id"
                   class="theme-card"
-                  :class="{ active: localShowroomForm.showroom_theme === theme.id }"
-                  @click="localShowroomForm.showroom_theme = theme.id"
+                  :class="{ 
+                    active: localShowroomForm.showroom_theme === theme.id,
+                    locked: isThemeLocked(theme.id)
+                  }"
+                  @click="selectTheme(theme.id)"
                 >
+                  <div v-if="isThemeLocked(theme.id)" class="pro-badge">PRO</div>
                   <span class="theme-emoji">{{ theme.icon }}</span>
                   <span class="theme-title">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
                   <span class="theme-subtitle">{{ $t(`dashboard.settings.themes.${theme.id}.desc`) }}</span>
@@ -346,6 +350,12 @@
               <p v-if="customDomain.request.message" class="domain-note">
                 💬 {{ customDomain.request.message }}
               </p>
+              
+              <div class="domain-actions-footer">
+                <button @click="resetDomainRequest" class="btn-change-domain">
+                  🔄 {{ $t('dashboard.customDomain.change') }}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -629,7 +639,7 @@ const submitDomainRequest = async () => {
       body: { domain: customDomain.value.newDomain }
     })
     
-    customDomain.value.request = res.domain
+    customDomain.value.request = res.request
     customDomain.value.newDomain = ''
     toast.success(t('dashboard.customDomain.success'))
     emit('refresh')
@@ -638,6 +648,19 @@ const submitDomainRequest = async () => {
   } finally {
     customDomain.value.loading = false
   }
+}
+
+const isThemeLocked = (themeId: string) => {
+  if (themeId === 'grid') return false
+  return props.user?.plan === 'free'
+}
+
+const selectTheme = (themeId: string) => {
+  if (isThemeLocked(themeId)) {
+    toast.error(t('dashboard.settings.themes.locked'))
+    return
+  }
+  localShowroomForm.value.showroom_theme = themeId
 }
 
 const checkSlugAvailability = () => {
@@ -661,6 +684,11 @@ const checkSlugAvailability = () => {
       slugStatus.value = 'idle'
     }
   }, 500)
+}
+
+const resetDomainRequest = () => {
+  customDomain.value.request = null
+  customDomain.value.newDomain = ''
 }
 </script>
 
@@ -1466,6 +1494,33 @@ const checkSlugAvailability = () => {
   box-shadow: 0 0 24px rgba(99, 102, 241, 0.2);
 }
 
+.theme-card.locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+  border-color: rgba(255,255,255,0.05);
+}
+
+.theme-card.locked:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.pro-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  z-index: 2;
+}
+
 .theme-emoji {
   font-size: 32px;
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
@@ -1575,6 +1630,33 @@ const checkSlugAvailability = () => {
 .domain-status-card.rejected {
   border-color: rgba(239, 68, 68, 0.3);
   background: rgba(239, 68, 68, 0.05);
+}
+
+.domain-actions-footer {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-change-domain {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-change-domain:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.3);
 }
 
 .domain-main {

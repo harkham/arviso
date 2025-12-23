@@ -56,10 +56,8 @@ class CustomDomainController extends Controller
             ->first();
 
         if ($existingRequest) {
-            return response()->json([
-                'error' => 'You already have a domain request in progress',
-                'existing' => $existingRequest
-            ], 400);
+            // Delete the existing request instead of updating status (enum constraint)
+            $existingRequest->delete();
         }
 
         $domainRequest = CustomDomainRequest::create([
