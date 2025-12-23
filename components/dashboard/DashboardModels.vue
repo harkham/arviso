@@ -62,16 +62,25 @@
         >
           {{ $t('common.all') }} ({{ models.length }})
         </button>
-        <button 
+        <div 
           v-for="col in collections" 
           :key="col.id"
-          class="filter-chip"
-          :class="{ active: selectedCollection === col.id }"
-          :style="{ '--chip-color': col.color }"
-          @click="selectedCollection = col.id"
+          class="filter-chip-wrapper"
         >
-          {{ col.name }} ({{ col.models_count || 0 }})
-        </button>
+          <button 
+            class="filter-chip"
+            :class="{ active: selectedCollection === col.id }"
+            :style="{ '--chip-color': col.color }"
+            @click="selectedCollection = col.id"
+          >
+            {{ col.name }} ({{ col.models_count || 0 }})
+          </button>
+          <button 
+            class="chip-delete" 
+            @click.stop="deleteCollection(col)"
+            :title="$t('common.delete')"
+          >×</button>
+        </div>
         <button class="filter-chip add-collection" @click="showAddCollection = !showAddCollection">
           + {{ $t('dashboard.collections.add') }}
         </button>
@@ -284,6 +293,21 @@ const createCollection = async () => {
   }
 }
 
+const deleteCollection = async (collection: any) => {
+  if (!confirm(t('dashboard.collections.deleteConfirm', { name: collection.name }))) return
+  try {
+    await useApi(`/api/collections/${collection.id}`, {
+      method: 'DELETE'
+    })
+    if (selectedCollection.value === collection.id) {
+      selectedCollection.value = null
+    }
+    emit('refresh')
+  } catch (e) {
+    toast.error(t('dashboard.collections.deleteError'))
+  }
+}
+
 // Model Actions
 const updateVisibility = async (model: any, visibility: string) => {
   try {
@@ -481,6 +505,39 @@ const saveModel = async (payload: any) => {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-chip-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.filter-chip-wrapper:hover .chip-delete {
+  opacity: 1;
+}
+
+.chip-delete {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(239, 68, 68, 0.8);
+  color: white;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  margin-left: -8px;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chip-delete:hover {
+  background: #ef4444;
 }
 
 .filter-chip {

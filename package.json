@@ -12,7 +12,6 @@
     "dependencies": {
         "@nuxtjs/i18n": "^10.2.1",
         "@types/three": "^0.182.0",
-        "@vite-pwa/nuxt": "^1.1.0",
         "aos": "^2.3.4",
         "nuxt": "^4.2.2",
         "qrcode": "^1.5.4",

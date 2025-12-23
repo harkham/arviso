@@ -3,8 +3,8 @@
     <!-- Page Header -->
     <div class="settings-header">
       <div class="header-content">
-        <h1>⚙️ Paramètres</h1>
-        <p class="header-subtitle">Configurez votre profil entreprise et personnalisez votre showroom</p>
+        <h1>⚙️ {{ $t('dashboard.settings.title') }}</h1>
+        <p class="header-subtitle">{{ $t('dashboard.settings.subtitle') }}</p>
       </div>
     </div>
 
@@ -16,8 +16,8 @@
         <div class="card-header">
           <div class="card-icon gradient-blue">🏢</div>
           <div>
-            <h2>Profil Entreprise</h2>
-            <p>Personnalisez l'identité de votre marque</p>
+            <h2>{{ $t('dashboard.settings.profile.title') }}</h2>
+            <p>{{ $t('dashboard.settings.profile.subtitle') }}</p>
           </div>
         </div>
         
@@ -29,42 +29,42 @@
                 <img 
                   v-if="localCompanyForm.company_logo" 
                   :src="`/storage/${localCompanyForm.company_logo}`" 
-                  alt="Logo entreprise"
+                  alt="Logo"
                   class="logo-image"
                 />
                 <div v-else class="logo-empty">
                   <span class="empty-icon">📷</span>
-                  <span class="empty-text">Votre logo</span>
+                  <span class="empty-text">{{ $t('dashboard.settings.profile.yourLogo') }}</span>
                 </div>
                 <label class="logo-overlay">
                   <input type="file" @change="handleLogoChange" accept="image/*" hidden />
                   <span class="overlay-content">
                     <span class="overlay-icon">📷</span>
-                    <span>{{ logoFile ? logoFile.name : 'Changer' }}</span>
+                    <span>{{ logoFile ? logoFile.name : $t('dashboard.settings.profile.logoChange') }}</span>
                   </span>
                 </label>
               </div>
-              <p class="upload-hint">PNG, JPG (max 1MB)</p>
+              <p class="upload-hint">{{ $t('dashboard.settings.profile.logoHint') }}</p>
             </div>
 
             <!-- Form Fields -->
             <div class="profile-fields">
               <div class="input-group">
-                <label>Nom de l'entreprise</label>
+                <label>{{ $t('dashboard.settings.profile.companyName') }}</label>
                 <input 
                   v-model="localCompanyForm.company_name" 
                   type="text"
-                  placeholder="Entrez le nom de votre entreprise"
+                  :placeholder="$t('dashboard.settings.profile.companyNamePlaceholder')"
                   class="input-modern"
                 />
               </div>
               
               <div class="input-group">
-                <label>Description <span class="optional">(optionnel)</span></label>
+                <label>{{ $t('dashboard.settings.profile.description') }} <span class="optional">({{ $t('dashboard.settings.profile.optional') }})</span></label>
                 <textarea 
                   v-model="localCompanyForm.company_description" 
                   rows="4"
-                  placeholder="Décrivez votre activité..."
+                  :placeholder="$t('dashboard.settings.profile.descriptionPlaceholder')"
                   class="input-modern textarea"
                 ></textarea>
               </div>
@@ -74,7 +74,7 @@
           <div class="card-actions">
             <button type="submit" class="btn-save">
               <span class="btn-icon">💾</span>
-              Enregistrer le profil
+              {{ $t('dashboard.settings.profile.saveProfile') }}
             </button>
           </div>
         </form>
@@ -85,11 +85,11 @@
         <div class="card-header">
           <div class="card-icon gradient-purple">🎨</div>
           <div>
-            <h2>Configuration Showroom</h2>
-            <p>Paramétrez votre vitrine de modèles 3D</p>
+            <h2>{{ $t('dashboard.settings.showroom.title') }}</h2>
+            <p>{{ $t('dashboard.settings.showroom.subtitle') }}</p>
           </div>
           <div class="toggle-wrapper">
-            <span class="toggle-label">{{ localShowroomForm.showroom_enabled ? 'Actif' : 'Inactif' }}</span>
+            <span class="toggle-label">{{ localShowroomForm.showroom_enabled ? $t('dashboard.settings.showroom.active') : $t('dashboard.settings.showroom.inactive') }}</span>
             <label class="modern-toggle">
               <input type="checkbox" v-model="localShowroomForm.showroom_enabled" />
               <span class="toggle-track"></span>
@@ -103,18 +103,18 @@
             <span class="status-icon">{{ localShowroomForm.showroom_enabled ? '✅' : '🌙' }}</span>
             <span class="status-text">
               {{ localShowroomForm.showroom_enabled 
-                ? 'Votre showroom est visible par vos clients' 
-                : 'Activez le showroom pour le rendre accessible' }}
+                ? $t('dashboard.settings.showroom.statusActive') 
+                : $t('dashboard.settings.showroom.statusInactive') }}
             </span>
           </div>
 
           <!-- URL & Visibility Section -->
           <div class="config-section">
-            <h3 class="section-title">🔗 Accès & Visibilité</h3>
+            <h3 class="section-title">🔗 {{ $t('dashboard.settings.showroom.accessSection') }}</h3>
             
             <div class="config-row">
               <div class="input-group">
-                <label>Visibilité</label>
+                <label>{{ $t('dashboard.settings.showroom.visibility') }}</label>
                 <div class="visibility-selector">
                   <button 
                     type="button"
@@ -123,7 +123,7 @@
                     @click="localShowroomForm.showroom_visibility = 'public'"
                   >
                     <span class="vis-icon">🌍</span>
-                    <span class="vis-label">Public</span>
+                    <span class="vis-label">{{ $t('dashboard.settings.showroom.public') }}</span>
                   </button>
                   <button 
                     type="button"
@@ -132,7 +132,7 @@
                     @click="localShowroomForm.showroom_visibility = 'private'"
                   >
                     <span class="vis-icon">🔒</span>
-                    <span class="vis-label">Privé</span>
+                    <span class="vis-label">{{ $t('dashboard.settings.showroom.private') }}</span>
                   </button>
                   <button 
                     type="button"
@@ -141,7 +141,7 @@
                     @click="localShowroomForm.showroom_visibility = 'password'"
                   >
                     <span class="vis-icon">🔑</span>
-                    <span class="vis-label">Mot de passe</span>
+                    <span class="vis-label">{{ $t('dashboard.settings.showroom.password') }}</span>
                   </button>
                 </div>
               </div>
@@ -150,32 +150,41 @@
             <!-- Public URL Input -->
             <div v-if="localShowroomForm.showroom_visibility === 'public'" class="url-section">
               <div class="input-group">
-                <label>URL de votre Showroom</label>
+                <label>{{ $t('dashboard.settings.showroom.urlLabel') }}</label>
                 <div class="url-input-wrapper">
                   <span class="url-prefix">{{ origin }}/showroom/</span>
                   <input 
                     v-model="localShowroomForm.showroom_slug" 
                     type="text"
-                    placeholder="mon-entreprise"
+                    :placeholder="$t('dashboard.settings.showroom.urlPlaceholder')"
                     class="slug-field"
+                    @input="checkSlugAvailability"
                   />
+                  <div class="slug-status" v-if="slugStatus !== 'idle'">
+                    <span v-if="slugStatus === 'checking'" class="status-checking">Checking...</span>
+                    <span v-else-if="slugStatus === 'available'" class="status-ok">✅ Available</span>
+                    <span v-else-if="slugStatus === 'taken'" class="status-error">❌ Taken</span>
+                  </div>
                 </div>
+                <p v-if="slugStatus === 'taken'" class="input-error-msg">
+                  Ce lien est déjà utilisé. Essayez-en un autre.
+                </p>
               </div>
               
               <div v-if="showroomUrl" class="url-preview-card">
                 <div class="preview-header">
-                  <span class="preview-badge">🌍 URL Publique</span>
+                  <span class="preview-badge">🌍 {{ $t('dashboard.settings.showroom.publicUrl') }}</span>
                   <a :href="showroomUrl" target="_blank" class="preview-link">{{ showroomUrl }}</a>
                 </div>
                 <div class="preview-actions">
                   <button type="button" @click="copyShowroomUrl" class="action-btn">
-                    📋 Copier
+                    📋 {{ $t('dashboard.settings.showroom.copy') }}
                   </button>
                   <button type="button" @click="openShowroomQR" class="action-btn">
-                    📱 QR Code
+                    📱 {{ $t('dashboard.settings.showroom.qrCode') }}
                   </button>
                   <a :href="showroomUrl" target="_blank" class="action-btn primary">
-                    🔗 Ouvrir
+                    🔗 {{ $t('dashboard.settings.showroom.open') }}
                   </a>
                 </div>
               </div>
@@ -185,42 +194,42 @@
             <div v-if="localShowroomForm.showroom_visibility !== 'public'" class="private-section">
               <div class="private-link-card">
                 <div class="private-header">
-                  <span class="private-badge">🔒 Lien Privé</span>
-                  <span class="private-hint">Partagez ce lien uniquement avec vos clients</span>
+                  <span class="private-badge">🔒 {{ $t('dashboard.settings.showroom.privateLink') }}</span>
+                  <span class="private-hint">{{ $t('dashboard.settings.showroom.privateLinkHint') }}</span>
                 </div>
                 <div v-if="privateShowroomUrl" class="private-url-row">
                   <input type="text" :value="privateShowroomUrl" readonly class="private-url-input" />
                   <button type="button" @click="copyPrivateLink" class="copy-btn">
-                    📋 Copier
+                    📋 {{ $t('dashboard.settings.showroom.copy') }}
                   </button>
                 </div>
                 <p v-else class="pending-notice">
-                  💡 Sauvegardez pour générer votre lien privé
+                  💡 {{ $t('dashboard.settings.showroom.savePending') }}
                 </p>
               </div>
 
               <!-- Password Field -->
               <div v-if="localShowroomForm.showroom_visibility === 'password'" class="input-group password-group">
-                <label>Mot de passe d'accès</label>
+                <label>{{ $t('dashboard.settings.showroom.passwordLabel') }}</label>
                 <input 
                   type="password"
                   v-model="newShowroomPassword" 
-                  placeholder="Définir un nouveau mot de passe"
+                  :placeholder="$t('dashboard.settings.showroom.passwordPlaceholder')"
                   class="input-modern"
                 />
-                <p class="input-hint">Laissez vide pour conserver le mot de passe actuel</p>
+                <p class="input-hint">{{ $t('dashboard.settings.showroom.passwordHint') }}</p>
               </div>
             </div>
           </div>
 
           <!-- Appearance Section -->
           <div class="config-section">
-            <h3 class="section-title">🎨 Apparence</h3>
+            <h3 class="section-title">🎨 {{ $t('dashboard.settings.showroom.appearanceSection') }}</h3>
             
             <div class="appearance-grid">
               <!-- Theme Color -->
               <div class="input-group color-group">
-                <label>Couleur principale</label>
+                <label>{{ $t('dashboard.settings.showroom.themeColor') }}</label>
                 <div class="color-selector">
                   <input type="color" v-model="localShowroomForm.theme_color" class="color-picker" />
                   <span class="color-hex">{{ localShowroomForm.theme_color }}</span>
@@ -229,17 +238,17 @@
 
               <!-- Banner Upload -->
               <div class="input-group banner-group">
-                <label>Bannière <span class="optional">(optionnel)</span></label>
+                <label>{{ $t('dashboard.settings.showroom.bannerLabel') }} <span class="optional">({{ $t('dashboard.settings.profile.optional') }})</span></label>
                 <div class="banner-upload-zone">
                   <div v-if="localShowroomForm.showroom_banner" class="banner-preview">
-                    <img :src="`/storage/${localShowroomForm.showroom_banner}`" alt="Bannière" />
+                    <img :src="`/storage/${localShowroomForm.showroom_banner}`" alt="Banner" />
                     <button type="button" @click="removeBanner" class="banner-remove">✕</button>
                   </div>
                   <label v-else class="banner-dropzone">
                     <input type="file" @change="handleBannerChange" accept="image/*" hidden />
                     <span class="dropzone-icon">🖼️</span>
-                    <span class="dropzone-text">{{ bannerFile ? bannerFile.name : 'Ajouter une bannière' }}</span>
-                    <span class="dropzone-hint">1200×400px recommandé</span>
+                    <span class="dropzone-text">{{ bannerFile ? bannerFile.name : $t('dashboard.settings.showroom.addBanner') }}</span>
+                    <span class="dropzone-hint">{{ $t('dashboard.settings.showroom.bannerRecommended') }}</span>
                   </label>
                 </div>
               </div>
@@ -247,7 +256,7 @@
 
             <!-- Theme Selector -->
             <div class="input-group theme-group">
-              <label>Thème de présentation</label>
+              <label>{{ $t('dashboard.settings.showroom.themeLabel') }}</label>
               <div class="themes-grid">
                 <div 
                   v-for="theme in themes"
@@ -257,10 +266,39 @@
                   @click="localShowroomForm.showroom_theme = theme.id"
                 >
                   <span class="theme-emoji">{{ theme.icon }}</span>
-                  <span class="theme-title">{{ theme.name }}</span>
-                  <span class="theme-subtitle">{{ theme.desc }}</span>
+                  <span class="theme-title">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
+                  <span class="theme-subtitle">{{ $t(`dashboard.settings.themes.${theme.id}.desc`) }}</span>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Embed Section (Pro & Enterprise) -->
+          <div v-if="['pro', 'enterprise'].includes(user?.plan)" class="config-section">
+            <h3 class="section-title">🔌 {{ $t('dashboard.settings.showroom.embedSection') }}</h3>
+            
+            <div class="embed-card">
+              <div class="embed-header">
+                <strong>{{ $t('dashboard.settings.showroom.embedTitle') }}</strong>
+                <p>{{ $t('dashboard.settings.showroom.embedDesc') }}</p>
+              </div>
+              
+              <div class="embed-code-area">
+                <code class="embed-code">
+                  &lt;iframe 
+                    src="{{ showroomUrl }}?embed=true" 
+                    width="100%" 
+                    height="600px" 
+                    frameborder="0" 
+                    allow="camera; microphone; fullscreen; accelerometer; gyroscope; magnetometer" 
+                    allowfullscreen
+                  &gt;&lt;/iframe&gt;
+                </code>
+                <button type="button" @click="copyEmbedCode" class="copy-embed-btn">
+                  📋 {{ $t('dashboard.settings.showroom.embedCopy') }}
+                </button>
+              </div>
+              <p class="embed-help">💡 {{ $t('dashboard.settings.showroom.embedHelp') }}</p>
             </div>
           </div>
         </div>
@@ -268,7 +306,7 @@
         <div class="card-actions">
           <button @click="updateShowroom" class="btn-save" :disabled="showroomLoading">
             <span class="btn-icon">{{ showroomLoading ? '⏳' : '💾' }}</span>
-            {{ showroomLoading ? 'Sauvegarde...' : 'Enregistrer le Showroom' }}
+            {{ showroomLoading ? $t('dashboard.settings.showroom.saving') : $t('dashboard.settings.showroom.saveShowroom') }}
           </button>
         </div>
       </section>
@@ -278,8 +316,8 @@
         <div class="card-header">
           <div class="card-icon gradient-gold">🌐</div>
           <div>
-            <h2>Domaine Personnalisé</h2>
-            <p>Utilisez votre propre domaine pour votre showroom</p>
+            <h2>{{ $t('dashboard.customDomain.title') }}</h2>
+            <p>{{ $t('dashboard.customDomain.description') }}</p>
           </div>
           <span class="enterprise-badge">Enterprise</span>
         </div>
@@ -289,9 +327,9 @@
           <div class="dns-info-card">
             <div class="dns-icon">📋</div>
             <div class="dns-content">
-              <strong>Configuration DNS requise</strong>
+              <strong>{{ $t('dashboard.customDomain.dnsTitle') }}</strong>
               <code>CNAME → arviso.com</code>
-              <p>Ajoutez cet enregistrement dans les paramètres DNS de votre domaine</p>
+              <p>{{ $t('dashboard.customDomain.dnsHint') }}</p>
             </div>
           </div>
 
@@ -301,8 +339,8 @@
               <div class="domain-main">
                 <span class="domain-name">{{ customDomain.request.domain }}</span>
                 <span class="domain-badge" :class="customDomain.request.status">
-                  {{ customDomain.request.status === 'pending' ? '⏳ En attente de validation' : 
-                     customDomain.request.status === 'active' ? '✅ Actif' : '❌ Rejeté' }}
+                  {{ customDomain.request.status === 'pending' ? '⏳ ' + $t('dashboard.customDomain.pending') : 
+                     customDomain.request.status === 'active' ? '✅ ' + $t('dashboard.customDomain.active') : '❌ ' + $t('dashboard.customDomain.rejected') }}
                 </span>
               </div>
               <p v-if="customDomain.request.message" class="domain-note">
@@ -314,14 +352,14 @@
           <!-- Request Form -->
           <div v-else class="domain-request-form">
             <div class="input-group">
-              <label>Votre domaine</label>
+              <label>{{ $t('dashboard.customDomain.label') }}</label>
               <div class="domain-input-row">
                 <div class="domain-input-wrapper">
                   <span class="domain-prefix">https://</span>
                   <input 
                     v-model="customDomain.newDomain" 
                     type="text"
-                    placeholder="showroom.mon-entreprise.com"
+                    :placeholder="$t('dashboard.customDomain.placeholder')"
                     class="domain-input"
                     :disabled="customDomain.loading"
                   />
@@ -332,7 +370,7 @@
                   :disabled="customDomain.loading || !customDomain.newDomain"
                 >
                   {{ customDomain.loading ? '⏳' : '🚀' }}
-                  {{ customDomain.loading ? 'Envoi...' : 'Demander' }}
+                  {{ customDomain.loading ? $t('dashboard.customDomain.sending') : $t('dashboard.customDomain.submit') }}
                 </button>
               </div>
             </div>
@@ -361,16 +399,16 @@ const { t } = useI18n()
 const toast = useToast()
 const { fetchUser } = useAuth()
 
-// Theme options
+// Theme options (icons only, names come from translations)
 const themes = [
-  { id: 'grid', icon: '📦', name: 'Grille', desc: 'Classique' },
-  { id: 'hero', icon: '✨', name: 'Vitrine', desc: 'Mise en avant' },
-  { id: 'list', icon: '📝', name: 'Liste', desc: 'Professionnel' },
-  { id: 'carousel', icon: '🎠', name: 'Carousel', desc: 'Défilement' },
-  { id: 'immersive', icon: '🏛️', name: 'Immersif', desc: 'Expérience 3D' },
-  { id: 'technical', icon: '🔬', name: 'Technique', desc: 'Détaillé' },
-  { id: 'storytelling', icon: '📚', name: 'Story', desc: 'Éditorial' },
-  { id: 'instagram', icon: '📱', name: 'Social', desc: 'Visuel' }
+  { id: 'grid', icon: '📦' },
+  { id: 'hero', icon: '✨' },
+  { id: 'list', icon: '📝' },
+  { id: 'carousel', icon: '🎠' },
+  { id: 'immersive', icon: '🏛️' },
+  { id: 'technical', icon: '🔬' },
+  { id: 'storytelling', icon: '📚' },
+  { id: 'instagram', icon: '📱' }
 ]
 
 // State
@@ -401,6 +439,9 @@ const customDomain = ref<{ request: any; newDomain: string; loading: boolean }>(
   newDomain: '',
   loading: false
 })
+
+const slugStatus = ref<'idle' | 'checking' | 'available' | 'taken'>('idle')
+let slugCheckTimeout: any = null
 
 const origin = ref('')
 
@@ -471,12 +512,12 @@ const updateProfile = async () => {
       body: formData
     })
     
-    toast.success('Profil mis à jour avec succès !')
+    toast.success(t('dashboard.settings.profile.success'))
     logoFile.value = null
     await fetchUser()
     emit('refresh')
   } catch (e: any) {
-    toast.error('Erreur lors de la mise à jour du profil')
+    toast.error(t('dashboard.settings.profile.error'))
   }
 }
 
@@ -493,9 +534,9 @@ const removeBanner = async () => {
     })
     localShowroomForm.value.showroom_banner = ''
     await fetchUser()
-    toast.success('Bannière supprimée')
+    toast.success(t('dashboard.banner.deleted'))
   } catch (e) {
-    toast.error('Erreur lors de la suppression')
+    toast.error(t('dashboard.banner.deleteError'))
   }
 }
 
@@ -526,13 +567,13 @@ const updateShowroom = async () => {
       localShowroomForm.value.showroom_private_token = result.private_link.split('/').pop() || ''
     }
 
-    toast.success('Showroom mis à jour avec succès !')
+    toast.success(t('dashboard.settings.showroom.success'))
     bannerFile.value = null
     newShowroomPassword.value = ''
     await fetchUser()
     emit('refresh')
   } catch (e) {
-    toast.error('Erreur lors de la mise à jour du showroom')
+    toast.error(t('dashboard.settings.showroom.error'))
   } finally {
     showroomLoading.value = false
   }
@@ -541,15 +582,21 @@ const updateShowroom = async () => {
 const copyShowroomUrl = () => {
   if (showroomUrl.value) {
     navigator.clipboard.writeText(showroomUrl.value)
-    toast.success('Lien copié !')
+    toast.success(t('dashboard.settings.showroom.linkCopied'))
   }
 }
 
 const copyPrivateLink = () => {
   if (privateShowroomUrl.value) {
     navigator.clipboard.writeText(privateShowroomUrl.value)
-    toast.success('Lien privé copié !')
+    toast.success(t('dashboard.settings.showroom.privateLinkCopied'))
   }
+}
+
+const copyEmbedCode = () => {
+  const code = `<iframe src="${showroomUrl.value}?embed=true" width="100%" height="600px" frameborder="0" allow="camera; microphone; fullscreen; accelerometer; gyroscope; magnetometer" allowfullscreen></iframe>`
+  navigator.clipboard.writeText(code)
+  toast.success(t('dashboard.settings.showroom.embedCopied'))
 }
 
 const openShowroomQR = () => {
@@ -574,20 +621,46 @@ const fetchCustomDomain = async () => {
 
 const submitDomainRequest = async () => {
   if (!customDomain.value.newDomain) return
+  
   customDomain.value.loading = true
   try {
-    const response = await useApi<any>('/api/custom-domain/request', {
+    const res = await useApi<any>('/api/custom-domain/request', {
       method: 'POST',
       body: { domain: customDomain.value.newDomain }
     })
-    customDomain.value.request = response.request
+    
+    customDomain.value.request = res.domain
     customDomain.value.newDomain = ''
-    toast.success('Demande de domaine envoyée !')
+    toast.success(t('dashboard.customDomain.success'))
+    emit('refresh')
   } catch (e: any) {
-    toast.error(e.data?.error || 'Erreur lors de la demande')
+    toast.error(e.data?.message || t('dashboard.customDomain.error'))
   } finally {
     customDomain.value.loading = false
   }
+}
+
+const checkSlugAvailability = () => {
+  if (slugCheckTimeout) clearTimeout(slugCheckTimeout)
+  slugStatus.value = 'checking'
+  
+  slugCheckTimeout = setTimeout(async () => {
+    if (!localShowroomForm.value.showroom_slug) {
+      slugStatus.value = 'idle'
+      return
+    }
+    
+    try {
+      const res = await useApi<{available: boolean}>('/api/user/check-slug', {
+        method: 'POST',
+        body: { slug: localShowroomForm.value.showroom_slug }
+      })
+      slugStatus.value = res.available ? 'available' : 'taken'
+    } catch (e) {
+      console.error(e)
+      slugStatus.value = 'idle'
+    }
+  }, 500)
 }
 </script>
 
@@ -1150,6 +1223,35 @@ const submitDomainRequest = async () => {
   margin-bottom: 20px;
 }
 
+/* Slug Validation */
+.slug-status {
+  position: absolute;
+  right: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+.status-checking { color: #f59e0b; }
+.status-ok { color: #10b981; }
+.status-error { color: #ef4444; }
+
+.input-error-msg {
+  color: #ef4444;
+  font-size: 13px;
+  margin-top: 6px;
+  margin-left: 4px;
+}
+
+/* User Card */
+.user-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
 .private-header {
   display: flex;
   align-items: center;
@@ -1569,6 +1671,78 @@ const submitDomainRequest = async () => {
 .btn-request:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Embed Card */
+.embed-card {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.embed-header {
+  margin-bottom: 16px;
+}
+
+.embed-header strong {
+  display: block;
+  font-size: 15px;
+  color: white;
+  margin-bottom: 4px;
+}
+
+.embed-header p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.embed-code-area {
+  position: relative;
+  background: rgba(0,0,0,0.4);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.embed-code {
+  display: block;
+  font-family: monospace;
+  font-size: 12px;
+  color: #a5b4fc;
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.copy-embed-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: auto;
+}
+
+.copy-embed-btn:hover {
+  background: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.embed-help {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
 }
 
 /* ============================================

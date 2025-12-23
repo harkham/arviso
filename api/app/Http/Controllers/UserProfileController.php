@@ -41,6 +41,19 @@ class UserProfileController extends Controller
         ]);
     }
 
+    public function checkSlug(Request $request)
+    {
+        $request->validate([
+            'slug' => 'required|string|max:50|regex:/^[a-z0-9-]+$/',
+        ]);
+
+        $exists = \App\Models\User::where('showroom_slug', $request->slug)
+            ->where('id', '!=', auth()->id())
+            ->exists();
+
+        return response()->json(['available' => !$exists]);
+    }
+
     public function updateShowroom(Request $request)
     {
         $user = auth()->user();

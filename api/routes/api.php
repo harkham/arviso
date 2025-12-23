@@ -21,6 +21,7 @@ Route::group([
 ], function ($router) {
     Route::post('user/profile', [App\Http\Controllers\UserProfileController::class, 'update']);
     Route::post('user/showroom', [App\Http\Controllers\UserProfileController::class, 'updateShowroom']);
+    Route::post('user/check-slug', [App\Http\Controllers\UserProfileController::class, 'checkSlug']);
     Route::get('user/usage', function () {
         return response()->json(auth()->user()->getUsage());
     });

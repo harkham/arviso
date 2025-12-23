@@ -55,7 +55,6 @@ export default defineNuxtConfig({
       ]
     }
   },
-  // pwa config temporarily removed
   experimental: {
     payloadExtraction: false
   },

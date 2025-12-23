@@ -78,8 +78,8 @@
                 "description": "Compose 3D scenes with your models and export in one click."
             },
             {
-                "title": "Public Showroom",
-                "description": "Share a unique link with your customers to discover your products."
+                "title": "Pro Showroom",
+                "description": "8 customizable themes for your showcase: Grid, Hero, Carousel, Immersive... Share a unique link with your clients."
             },
             {
                 "title": "Analytics",
@@ -201,8 +201,116 @@
             }
         },
         "customDomain": {
-            "success": "Domain request sent",
-            "error": "Failed to request domain"
+            "title": "Custom Domain",
+            "description": "Use your own domain for your showroom",
+            "dnsTitle": "DNS Configuration Required",
+            "dnsHint": "Add this record in your domain's DNS settings",
+            "label": "Your domain",
+            "placeholder": "showroom.my-company.com",
+            "submit": "Request",
+            "sending": "Sending...",
+            "success": "Domain request sent!",
+            "error": "Request failed",
+            "pending": "Pending validation",
+            "active": "Active",
+            "rejected": "Rejected"
+        },
+        "settings": {
+            "title": "Settings",
+            "subtitle": "Configure your company profile and customize your showroom",
+            "profile": {
+                "title": "Company Profile",
+                "subtitle": "Customize your brand identity",
+                "companyName": "Company Name",
+                "companyNamePlaceholder": "Enter your company name",
+                "description": "Description",
+                "descriptionPlaceholder": "Describe your business...",
+                "optional": "optional",
+                "logoHint": "PNG, JPG (max 1MB)",
+                "logoChange": "Change",
+                "yourLogo": "Your logo",
+                "saveProfile": "Save Profile",
+                "success": "Profile updated successfully!",
+                "error": "Error updating profile"
+            },
+            "showroom": {
+                "title": "Showroom Configuration",
+                "subtitle": "Configure your 3D model showcase",
+                "active": "Active",
+                "inactive": "Inactive",
+                "statusActive": "Your showroom is visible to your clients",
+                "statusInactive": "Enable the showroom to make it accessible",
+                "accessSection": "Access & Visibility",
+                "visibility": "Visibility",
+                "public": "Public",
+                "private": "Private",
+                "password": "Password",
+                "urlLabel": "Your Showroom URL",
+                "urlPlaceholder": "my-company",
+                "publicUrl": "Public URL",
+                "copy": "Copy",
+                "qrCode": "QR Code",
+                "open": "Open",
+                "privateLink": "Private Link",
+                "privateLinkHint": "Share this link only with your clients",
+                "savePending": "Save to generate your private link",
+                "passwordLabel": "Access Password",
+                "passwordPlaceholder": "Set a new password",
+                "passwordHint": "Leave empty to keep current password",
+                "appearanceSection": "Appearance",
+                "themeColor": "Main Color",
+                "bannerLabel": "Banner",
+                "bannerRecommended": "1200×400px recommended",
+                "addBanner": "Add a banner",
+                "changeBanner": "Change banner",
+                "themeLabel": "Presentation Theme",
+                "saveShowroom": "Save Showroom",
+                "saving": "Saving...",
+                "success": "Showroom updated successfully!",
+                "error": "Error updating showroom",
+                "linkCopied": "Link copied!",
+                "privateLinkCopied": "Private link copied!",
+                "embedSection": "Website Integration",
+                "embedTitle": "Embed Showroom",
+                "embedDesc": "Copy this code to embed your showroom directly on your website",
+                "embedHelp": "Compatible with WordPress, Shopify, Wix, Squarespace...",
+                "embedCopy": "Copy Code",
+                "embedCopied": "Code copied!"
+            },
+            "themes": {
+                "grid": {
+                    "name": "Grid",
+                    "desc": "Classic"
+                },
+                "hero": {
+                    "name": "Hero",
+                    "desc": "Featured"
+                },
+                "list": {
+                    "name": "List",
+                    "desc": "Professional"
+                },
+                "carousel": {
+                    "name": "Carousel",
+                    "desc": "Sliding"
+                },
+                "immersive": {
+                    "name": "Immersive",
+                    "desc": "3D Experience"
+                },
+                "technical": {
+                    "name": "Technical",
+                    "desc": "Detailed"
+                },
+                "storytelling": {
+                    "name": "Story",
+                    "desc": "Editorial"
+                },
+                "instagram": {
+                    "name": "Social",
+                    "desc": "Visual"
+                }
+            }
         },
         "banner": {
             "deleted": "Banner deleted",
