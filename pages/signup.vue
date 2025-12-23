@@ -4,14 +4,14 @@
     
     <div class="signup-container">
       <div class="signup-card">
-        <h1>Créer un compte</h1>
-        <p class="signup-subtitle">Commencez gratuitement, évoluez selon vos besoins</p>
+        <h1>{{ $t('auth.signup.title') }}</h1>
+        <p class="signup-subtitle">{{ $t('auth.signup.subtitle') }}</p>
         
         <form @submit.prevent="handleSignup" class="signup-form">
           <!-- Form Fields (Only if not logged in) -->
           <div v-if="!token" class="form-section">
             <div class="form-group">
-              <label for="name">Nom complet</label>
+              <label for="name">{{ $t('auth.signup.nameLabel') }}</label>
               <input 
                 type="text" 
                 id="name" 
@@ -22,7 +22,7 @@
             </div>
             
             <div class="form-group">
-              <label for="email">Email professionnel</label>
+              <label for="email">{{ $t('auth.signup.emailLabel') }}</label>
               <input 
                 type="email" 
                 id="email" 
@@ -33,7 +33,7 @@
             </div>
             
             <div class="form-group">
-              <label for="password">Mot de passe</label>
+              <label for="password">{{ $t('auth.signup.passwordLabel') }}</label>
               <input 
                 type="password" 
                 id="password" 
@@ -46,9 +46,10 @@
           </div>
 
           <!-- Already Logged In Message -->
+          <!-- Already Logged In Message -->
           <div v-else class="logged-in-message">
-            <p>👋 Vous êtes déjà connecté !</p>
-            <p class="email-display">Nous allons utiliser votre compte actuel pour l'abonnement.</p>
+            <p>👋 {{ $t('dashboard.welcome') }} !</p>
+            <p class="email-display">{{ $t('auth.signup.hasAccount') }}</p>
           </div>
 
           <!-- Plan Selection -->
@@ -62,14 +63,14 @@
                 @click="form.plan = 'free'"
               >
                 <div class="plan-header">
-                  <span class="plan-name">Gratuit</span>
+                  <span class="plan-name">{{ $t('pricing.free') }}</span>
                   <span class="plan-price">0€</span>
                 </div>
                 <ul class="plan-features">
-                  <li>3 modèles 3D</li>
-                  <li>1 collection</li>
-                  <li>500 vues/mois</li>
-                  <li>Showroom basique</li>
+                  <li>3 {{ $t('pricing.features.models') }}</li>
+                  <li>1 {{ $t('pricing.features.collections') }}</li>
+                  <li>500 {{ $t('pricing.features.arViews') }}</li>
+                  <li>{{ $t('pricing.features.basicShowroom') }}</li>
                 </ul>
                 <div class="plan-check" v-if="form.plan === 'free'">✓</div>
               </div>
@@ -80,17 +81,17 @@
                 :class="{ selected: form.plan === 'pro' }"
                 @click="form.plan = 'pro'"
               >
-                <div class="plan-badge">Populaire</div>
+                <div class="plan-badge">{{ $t('pricing.popular') }}</div>
                 <div class="plan-header">
-                  <span class="plan-name">Pro</span>
-                  <span class="plan-price">29€<small>/mois</small></span>
+                  <span class="plan-name">{{ $t('pricing.pro') }}</span>
+                  <span class="plan-price">29€<small>{{ $t('pricing.perMonth') }}</small></span>
                 </div>
                 <ul class="plan-features">
-                  <li>25 modèles 3D</li>
-                  <li>10 collections</li>
-                  <li>10K vues/mois</li>
-                  <li>Analytics complets</li>
-                  <li>Bannière personnalisée</li>
+                  <li>25 {{ $t('pricing.features.models') }}</li>
+                  <li>10 {{ $t('pricing.features.collections') }}</li>
+                  <li>10K {{ $t('pricing.features.arViews') }}</li>
+                  <li>{{ $t('pricing.features.fullAnalytics') }}</li>
+                  <li>{{ $t('pricing.features.customBanner') }}</li>
                 </ul>
                 <div class="plan-check" v-if="form.plan === 'pro'">✓</div>
               </div>
@@ -102,15 +103,15 @@
                 @click="form.plan = 'enterprise'"
               >
                 <div class="plan-header">
-                  <span class="plan-name">Enterprise</span>
-                  <span class="plan-price">99€<small>/mois</small></span>
+                  <span class="plan-name">{{ $t('pricing.enterprise') }}</span>
+                  <span class="plan-price">99€<small>{{ $t('pricing.perMonth') }}</small></span>
                 </div>
                 <ul class="plan-features">
-                  <li>Modèles illimités</li>
-                  <li>Collections illimitées</li>
-                  <li>Vues illimitées</li>
-                  <li>Export CSV</li>
-                  <li>Support prioritaire</li>
+                  <li>{{ $t('pricing.features.models') }} {{ $t('pricing.features.unlimited') }}</li>
+                  <li>{{ $t('pricing.features.collections') }} {{ $t('pricing.features.unlimited') }}</li>
+                  <li>{{ $t('pricing.features.arViews') }} {{ $t('pricing.features.unlimited') }}</li>
+                  <li>{{ $t('pricing.features.exportCSV') }}</li>
+                  <li>{{ $t('pricing.features.prioritySupport') }}</li>
                 </ul>
                 <div class="plan-check" v-if="form.plan === 'enterprise'">✓</div>
               </div>
@@ -124,15 +125,15 @@
 
           <!-- Submit Button -->
           <button type="submit" class="btn-signup" :disabled="loading">
-            <span v-if="loading">Chargement...</span>
+            <span v-if="loading">{{ $t('common.loading') }}</span>
             <span v-else-if="token && form.plan !== 'free'">Procéder au paiement</span>
-            <span v-else-if="token">Aller au Dashboard</span>
-            <span v-else>Créer mon compte {{ form.plan !== 'free' ? '→ Paiement' : '' }}</span>
+            <span v-else-if="token">{{ $t('common.dashboard') }}</span>
+            <span v-else>{{ $t('auth.signup.button') }} {{ form.plan !== 'free' ? '→ Paiement' : '' }}</span>
           </button>
         </form>
         
         <p class="signup-footer" v-if="!token">
-          Déjà un compte ? <NuxtLink to="/login">Se connecter</NuxtLink>
+          {{ $t('auth.signup.hasAccount') }} <NuxtLink to="/login">{{ $t('auth.signup.loginLink') }}</NuxtLink>
         </p>
       </div>
     </div>

@@ -181,7 +181,25 @@
     },
     "dashboard": {
         "title": "Tableau de bord",
-        "welcome": "Bienvenue",
+        "tabs": {
+            "products": "Produits",
+            "stats": "Statistiques",
+            "settings": "Paramètres",
+            "showroom": "Showroom"
+        },
+        "stats": {
+            "models": "Modèles 3D",
+            "collections": "Collections",
+            "views": "Vues totales"
+        },
+        "customDomain": {
+            "success": "Demande de domaine envoyée",
+            "error": "Erreur lors de la demande de domaine"
+        },
+        "banner": {
+            "deleted": "Bannière supprimée",
+            "deleteError": "Erreur lors de la suppression"
+        },
         "company": {
             "title": "Informations Entreprise",
             "name": "Nom de l'entreprise",
@@ -199,12 +217,22 @@
         },
         "models": {
             "title": "Vos Modèles 3D",
-            "upload": "Uploader un modèle",
+            "upload": {
+                "title": "Glissez votre fichier ici",
+                "subtitle": "ou cliquez pour parcourir (GLB, GLTF)"
+            },
             "empty": "Aucun modèle uploadé",
             "view": "Voir",
             "viewAR": "Voir en AR",
             "qrCode": "QR Code",
-            "delete": "Supprimer"
+            "delete": "Supprimer",
+            "confirmDelete": "Voulez-vous vraiment supprimer {name} ?",
+            "status": {
+                "available": "Disponible",
+                "outOfStock": "Rupture de stock",
+                "comingSoon": "Bientôt",
+                "discontinued": "Arrêté"
+            }
         },
         "profile": {
             "title": "Mon Profil",
@@ -214,15 +242,69 @@
             "newPassword": "Nouveau mot de passe",
             "confirmPassword": "Confirmer le mot de passe",
             "updateProfile": "Mettre à jour le profil",
-            "changePassword": "Changer le mot de passe"
+            "changePassword": "Changer le mot de passe",
+            "success": "Profil mis à jour !",
+            "error": "Échec de la mise à jour",
+            "passwordMismatch": "Les mots de passe ne correspondent pas",
+            "passwordSuccess": "Mot de passe mis à jour !",
+            "dangerZone": {
+                "title": "Zone de danger",
+                "text": "La suppression de votre compte est irréversible. Toutes vos données seront effacées.",
+                "button": "Supprimer mon compte"
+            },
+            "deleteModal": {
+                "title": "Supprimer votre compte ?",
+                "text": "Cette action est irréversible. Toutes vos données seront perdues.",
+                "label": "Tapez SUPPRIMER pour confirmer",
+                "confirmKeyword": "SUPPRIMER",
+                "cancel": "Annuler",
+                "confirm": "Confirmer la suppression",
+                "keywordError": "Veuillez taper SUPPRIMER pour confirmer",
+                "success": "Compte supprimé"
+            }
         },
         "subscription": {
             "title": "Mon Abonnement",
-            "currentPlan": "Plan actuel",
-            "modelsUsed": "Modèles utilisés",
-            "modelsLimit": "sur",
-            "changePlan": "Changer de plan",
-            "cancelPlan": "Annuler l'abonnement"
+            "loading": "Chargement...",
+            "currentPlan": {
+                "title": "Plan actuel",
+                "period": "/mois",
+                "upgrade": "Passer au niveau supérieur"
+            },
+            "status": {
+                "label": "Statut",
+                "active": "✅ Actif",
+                "cancelled": "🔴 Résilié",
+                "endsAt": "Accès jusqu'au"
+            },
+            "cancelledBanner": {
+                "title": "Abonnement résilié",
+                "text": "Vous conservez l'accès jusqu'au"
+            },
+            "actions": {
+                "resume": "Reprendre l'abonnement",
+                "cancel": "Annuler l'abonnement",
+                "upgrade": "Passer à"
+            },
+            "invoices": {
+                "title": "Historique de facturation",
+                "download": "Télécharger"
+            },
+            "freeState": "Vous êtes sur le plan gratuit. Passez à un plan payant pour plus de fonctionnalités !",
+            "cancelModal": {
+                "title": "Annuler votre abonnement ?",
+                "text1": "Vous garderez l'accès jusqu'à la fin de la période.",
+                "text2": "Vos données seront conservées mais l'ajout sera limité.",
+                "keep": "Garder mon abonnement",
+                "confirm": "Confirmer l'annulation"
+            },
+            "toast": {
+                "cancelled": "Abonnement annulé",
+                "resumed": "Abonnement réactivé !",
+                "upgradeError": "Erreur lors de la mise à niveau",
+                "cancelError": "Erreur lors de l'annulation",
+                "resumeError": "Erreur lors de la réactivation"
+            }
         }
     },
     "pricing": {
@@ -240,33 +322,75 @@
             "models": "modèles 3D",
             "arViews": "vues AR/mois",
             "showroom": "Showroom public",
+            "basicShowroom": "Showroom basique",
             "analytics": "Analytics basiques",
             "advancedAnalytics": "Analytics avancés",
+            "fullAnalytics": "Analytics complets",
             "customDomain": "Domaine personnalisé",
             "prioritySupport": "Support prioritaire",
+            "emailSupport": "Support email prioritaire",
+            "communitySupport": "Support communauté",
             "apiAccess": "Accès API",
-            "unlimited": "Illimité"
+            "unlimited": "Illimité",
+            "collections": "collection(s)",
+            "noCustomDomain": "Pas de domaine personnalisé",
+            "arvisoBranding": "Branding ARVISO",
+            "noBranding": "Sans branding ARVISO",
+            "unlimitedQR": "QR Codes illimités",
+            "exportCSV": "Export CSV",
+            "customBanner": "Bannière personnalisée",
+            "sla": "SLA garanti",
+            "multiUser": "Multi-utilisateurs"
+        },
+        "faq": {
+            "title": "Questions fréquentes",
+            "q1": "Puis-je changer de plan ?",
+            "a1": "Oui, vous pouvez upgrader ou downgrader à tout moment. Les changements prennent effet immédiatement.",
+            "q2": "Y a-t-il un engagement ?",
+            "a2": "Non, tous nos plans sont sans engagement. Annulez à tout moment.",
+            "q3": "Comment fonctionne le domaine personnalisé ?",
+            "a3": "Ajoutez un enregistrement DNS et votre showroom sera accessible via votre propre domaine.",
+            "q4": "Les vues sont-elles réinitialisées ?",
+            "a4": "Le compteur de vues est réinitialisé chaque mois à la date d'anniversaire de votre inscription."
         }
     },
     "showroom": {
-        "by": "par",
-        "viewInAR": "Voir en AR",
-        "requestQuote": "Demander un devis",
-        "noModels": "Aucun modèle disponible",
-        "contactForm": {
-            "title": "Demande de devis",
-            "name": "Votre nom",
-            "email": "Votre email",
-            "phone": "Téléphone (optionnel)",
-            "message": "Message",
-            "send": "Envoyer la demande",
-            "success": "Demande envoyée avec succès !",
-            "error": "Erreur lors de l'envoi"
+        "public": {
+            "loading": "Chargement du showroom...",
+            "notFound": "Showroom introuvable",
+            "goHome": "Retour à l'accueil",
+            "defaultTitle": "Showroom Arviso",
+            "defaultSubtitle": "Créez votre propre showroom AR sur arviso.com",
+            "models": {
+                "empty": "Aucun modèle disponible pour le moment.",
+                "featured": "En vedette"
+            },
+            "viewAR": "Voir en Réalité Augmentée",
+            "askQuestion": "❓ Poser une question",
+            "contact": {
+                "title": "Votre question",
+                "name": "Votre nom *",
+                "email": "Email *",
+                "message": "Votre question sur ce produit...",
+                "submit": "Envoyer",
+                "sending": "Envoi...",
+                "cancel": "Annuler",
+                "success": "Votre demande a été envoyée !",
+                "error": "Erreur lors de l'envoi",
+                "warning": "Veuillez remplir votre nom et email"
+            },
+            "footer": {
+                "poweredBy": "Propulsé par"
+            }
         }
     },
     "viewer": {
         "loading": "Chargement du modèle...",
         "viewInAR": "Voir en AR",
-        "instructions": "Pointez votre caméra vers une surface plane"
+        "instructions": "Pointez votre caméra vers une surface plane",
+        "back": "Retour",
+        "hideModels": "Masquer modèles",
+        "changeModel": "Changer modèle",
+        "freePlan": "Plan Gratuit"
     }
 }

@@ -4,6 +4,7 @@ definePageMeta({
 })
 
 const { user, fetchUser, token } = useAuth()
+const { t } = useI18n()
 const toast = useToast()
 
 // Tabs
@@ -126,9 +127,9 @@ const submitDomainRequest = async () => {
     })
     customDomain.value.request = response.request
     customDomain.value.newDomain = ''
-    toast.success('Demande envoyée ! Notre équipe va configurer votre domaine.')
+    toast.success(t('dashboard.customDomain.success'))
   } catch (e: any) {
-    toast.error(e.data?.error || 'Erreur lors de la demande')
+    toast.error(e.data?.error || t('dashboard.customDomain.error'))
   } finally {
     customDomain.value.loading = false
   }
@@ -176,9 +177,9 @@ const removeBanner = async () => {
     })
     showroomForm.value.showroom_banner = ''
     await fetchUser()
-    toast.success('Bannière supprimée')
+    toast.success(t('dashboard.banner.deleted'))
   } catch (e) {
-    toast.error('Erreur lors de la suppression')
+    toast.error(t('dashboard.banner.deleteError'))
   }
 }
 
@@ -200,12 +201,12 @@ const updateProfile = async () => {
     
     if (!response.ok) throw new Error('Update failed')
     
-    toast.success('Profil mis à jour !')
+    toast.success(t('dashboard.profile.success'))
     logoFile.value = null
     await fetchUser()
     if (user.value) syncForms()
   } catch (e: any) {
-    toast.error('Échec de la mise à jour')
+    toast.error(t('dashboard.profile.error'))
   }
 }
 
@@ -248,11 +249,11 @@ const updateShowroom = async () => {
     
     bannerFile.value = null
     newShowroomPassword.value = '' // Clear password field
-    toast.success('Showroom mis à jour !')
+    toast.success(t('dashboard.showroom.success'))
     await fetchUser()
     if (user.value) syncForms()
   } catch (e: any) {
-    toast.error('Échec: ' + (e.message || 'Unknown error'))
+    toast.error(t('dashboard.showroom.error') + ': ' + (e.message || 'Unknown error'))
   }
 }
 
@@ -268,7 +269,7 @@ const privateShowroomUrl = computed(() => {
 const copyPrivateLink = () => {
   if (privateShowroomUrl.value) {
     navigator.clipboard.writeText(privateShowroomUrl.value)
-    toast.success('Lien privé copié !')
+    toast.success(t('dashboard.showroom.privateLinkCopied'))
   }
 }
 
@@ -341,7 +342,7 @@ const uploadModel = async () => {
 }
 
 const deleteModel = async (model: any) => {
-  if (!confirm(`Supprimer "${model.name}" ? Cette action est irréversible.`)) return
+  if (!confirm(t('dashboard.models.confirmDelete', { name: model.name }))) return
   
   try {
     const response = await fetch(`/api/models/${model.id}`, {
@@ -530,10 +531,10 @@ const saveModel = async () => {
 }
 
 const statusLabels: Record<string, string> = {
-  available: '✅ Disponible',
-  out_of_stock: '❌ Rupture',
-  coming_soon: '🔜 Bientôt',
-  discontinued: '⛔ Arrêté'
+  available: '✅ ' + t('dashboard.models.status.available'),
+  out_of_stock: '❌ ' + t('dashboard.models.status.outOfStock'),
+  coming_soon: '🔜 ' + t('dashboard.models.status.comingSoon'),
+  discontinued: '⛔ ' + t('dashboard.models.status.discontinued')
 }
 
 const formatPrice = (price: any, currency: string) => {
@@ -689,15 +690,15 @@ onMounted(async () => {
       <!-- Header -->
       <div class="dashboard-header">
         <div>
-          <h1>📊 Tableau de bord</h1>
-          <p class="dashboard-subtitle">Bienvenue, {{ user?.name }} 👋</p>
+          <h1>📊 {{ $t('dashboard.title') }}</h1>
+          <p class="dashboard-subtitle">{{ $t('dashboard.welcome') }}, {{ user?.name }} 👋</p>
         </div>
         
         <!-- Usage Bar -->
         <div v-if="usage" class="usage-bar">
           <div class="usage-item">
             <div class="usage-label">
-              <span>📦 Modèles</span>
+              <span>📦 {{ $t('dashboard.stats.models') }}</span>
               <strong>{{ usage.models.used }} / {{ usage.models.limit === -1 ? '∞' : usage.models.limit }}</strong>
             </div>
             <div class="usage-progress">
@@ -710,7 +711,7 @@ onMounted(async () => {
           </div>
           <div class="usage-item">
             <div class="usage-label">
-              <span>📁 Collections</span>
+              <span>📁 {{ $t('dashboard.stats.collections') }}</span>
               <strong>{{ usage.collections.used }} / {{ usage.collections.limit === -1 ? '∞' : usage.collections.limit }}</strong>
             </div>
             <div class="usage-progress">
@@ -734,28 +735,28 @@ onMounted(async () => {
           class="tab-btn" 
           :class="{ active: activeTab === 'products' }"
         >
-          📦 Produits
+          📦 {{ $t('dashboard.tabs.products') }}
         </button>
         <button 
           @click="activeTab = 'stats'" 
           class="tab-btn" 
           :class="{ active: activeTab === 'stats' }"
         >
-          📊 Statistiques
+          📊 {{ $t('dashboard.tabs.stats') }}
         </button>
         <button 
           @click="activeTab = 'showroom'" 
           class="tab-btn" 
           :class="{ active: activeTab === 'showroom' }"
         >
-          🌐 Showroom
+          🌐 {{ $t('dashboard.tabs.showroom') }}
         </button>
         <button 
           @click="activeTab = 'settings'" 
           class="tab-btn" 
           :class="{ active: activeTab === 'settings' }"
         >
-          ⚙️ Paramètres
+          ⚙️ {{ $t('dashboard.tabs.settings') }}
         </button>
       </div>
 
@@ -764,11 +765,11 @@ onMounted(async () => {
         <!-- Stats Summary Mini -->
         <div class="stats-mini">
           <div class="stat-badge">
-            <span class="badfe-label">Modèles</span>
+            <span class="badfe-label">{{ $t('dashboard.stats.models') }}</span>
             <span class="badge-value">{{ models.length }}</span>
           </div>
           <div class="stat-badge">
-             <span class="badfe-label">Collections</span>
+             <span class="badfe-label">{{ $t('dashboard.stats.collections') }}</span>
              <span class="badge-value">{{ collections.length }}</span>
           </div>
         </div>
@@ -776,7 +777,7 @@ onMounted(async () => {
         <!-- 3D Models -->
         <div class="dashboard-card">
           <div class="card-header-flex">
-            <h2>3D Models</h2>
+            <h2>{{ $t('dashboard.models.title') }}</h2>
             <!-- Upload Form Inline Toggle? Or just Keep it -->
           </div>
           
@@ -794,8 +795,8 @@ onMounted(async () => {
                 <span v-else>✅</span>
               </div>
               <div class="upload-text" v-if="!modelFile">
-                <h3>Glissez votre modèle 3D ici</h3>
-                <p>ou cliquez pour parcourir • GLB, GLTF, ZIP</p>
+                <h3>{{ $t('dashboard.models.upload.title') }}</h3>
+                <p>{{ $t('dashboard.models.upload.subtitle') }}</p>
               </div>
               <div class="upload-text" v-else>
                 <h3>{{ modelFile.name }}</h3>
@@ -809,7 +810,7 @@ onMounted(async () => {
                 id="model-file-input"
               />
               <label for="model-file-input" class="btn-browse" v-if="!modelFile">
-                Parcourir
+                {{ $t('common.browse') }}
               </label>
             </div>
             
@@ -836,7 +837,7 @@ onMounted(async () => {
                 :class="{ active: !selectedCollection }"
                 @click="selectedCollection = null"
               >
-                Tous ({{ models.length }})
+                {{ $t('common.all') }} ({{ models.length }})
               </button>
               <button 
                 v-for="col in collections" 
@@ -937,9 +938,9 @@ onMounted(async () => {
             
             <div v-if="filteredModels.length === 0" class="empty-state-new">
               <span class="empty-icon">📦</span>
-              <h3>Aucun modèle</h3>
-              <p v-if="selectedCollection">Cette collection est vide</p>
-              <p v-else>Glissez un fichier 3D ci-dessus pour commencer</p>
+              <h3>{{ $t('dashboard.models.empty.title') }}</h3>
+              <p v-if="selectedCollection">{{ $t('dashboard.models.empty.collection') }}</p>
+              <p v-else>{{ $t('dashboard.models.empty.subtitle') }}</p>
             </div>
           </div>
         </div>
@@ -951,7 +952,7 @@ onMounted(async () => {
         <div v-if="analytics" class="dashboard-card">
           <div class="card-header-flex">
             <h2>
-              📊 Statistiques
+              📊 {{ $t('dashboard.stats.title') }}
               <span class="premium-badge">PRO</span>
             </h2>
             <div class="period-toggle">
@@ -984,7 +985,7 @@ onMounted(async () => {
           
           <!-- Chart -->
           <div v-if="analytics.chart_data" class="chart-container">
-            <h3>Vues par jour</h3>
+            <h3>{{ $t('dashboard.stats.viewsPerDay') }}</h3>
             <div class="bar-chart">
               <div 
                 v-for="(day, index) in analytics.chart_data" 
@@ -1005,7 +1006,7 @@ onMounted(async () => {
           
           <!-- Model Breakdown -->
           <div v-if="analytics.model_breakdown && analytics.model_breakdown.length > 0" class="model-breakdown">
-            <h3>Vues par modèle</h3>
+            <h3>{{ $t('dashboard.stats.viewsPerModel') }}</h3>
             <table class="breakdown-table">
               <thead>
                 <tr>
@@ -1028,7 +1029,7 @@ onMounted(async () => {
       <div v-if="activeTab === 'settings'" class="tab-content">
         <!-- Company Info -->
         <div class="dashboard-card">
-          <h2>🏢 Informations Entreprise</h2>
+          <h2>🏢 {{ $t('dashboard.company.title') }}</h2>
           <form @submit.prevent="updateProfile" class="company-form">
             <div class="company-layout">
               <!-- Logo Section -->
@@ -1048,8 +1049,8 @@ onMounted(async () => {
               <!-- Form Fields -->
               <div class="fields-section">
                 <div class="form-group">
-                  <label>Nom de l'entreprise</label>
-                  <input v-model="companyForm.company_name" placeholder="Votre entreprise" />
+                  <label>{{ $t('dashboard.company.nameLabel') }}</label>
+                  <input v-model="companyForm.company_name" :placeholder="$t('dashboard.company.namePlaceholder')" />
                 </div>
                 <div class="form-group">
                   <label>Description</label>
@@ -1063,8 +1064,8 @@ onMounted(async () => {
 
         <!-- Custom Domain Section (Enterprise Only) -->
         <div v-if="user?.plan === 'enterprise'" class="dashboard-card enterprise-section">
-          <h2>🌐 Domaine Personnalisé <span class="enterprise-badge">Enterprise</span></h2>
-          <p class="section-desc">Utilisez votre propre nom de domaine pour votre showroom (ex: ar.votreentreprise.com)</p>
+          <h2>🌐 {{ $t('dashboard.customDomain.title') }} <span class="enterprise-badge">Enterprise</span></h2>
+          <p class="section-desc">{{ $t('dashboard.customDomain.description') }}</p>
           
           <!-- Current Status -->
           <div v-if="customDomain.request" class="domain-status">
@@ -1119,8 +1120,8 @@ onMounted(async () => {
           <div class="status-content">
             <div class="status-icon">{{ showroomForm.showroom_enabled ? '🟢' : '🔴' }}</div>
             <div class="status-text">
-              <h3>{{ showroomForm.showroom_enabled ? 'Showroom Actif' : 'Showroom Désactivé' }}</h3>
-              <p>{{ showroomForm.showroom_enabled ? 'Votre showroom est visible publiquement' : 'Activez votre showroom pour le rendre accessible' }}</p>
+              <h3>{{ showroomForm.showroom_enabled ? $t('dashboard.showroom.statusActive') : $t('dashboard.showroom.statusInactive') }}</h3>
+              <p>{{ showroomForm.showroom_enabled ? $t('dashboard.showroom.activeDesc') : $t('dashboard.showroom.inactiveDesc') }}</p>
             </div>
           </div>
           <label class="big-toggle">
@@ -1249,11 +1250,11 @@ onMounted(async () => {
           <div class="dashboard-card showroom-section">
             <div class="section-header">
               <span class="section-icon">🎨</span>
-              <h3>Apparence</h3>
+              <h3>{{ $t('dashboard.showroom.appearance') }}</h3>
             </div>
             <div class="theme-config">
               <div class="form-group">
-                <label>Couleur principale</label>
+                <label>{{ $t('dashboard.showroom.themeColor') }}</label>
                 <p class="form-hint">Cette couleur sera utilisée pour les boutons et accents</p>
                 <div class="color-picker-row">
                   <input type="color" v-model="showroomForm.theme_color" class="color-picker-large" />
@@ -1279,7 +1280,7 @@ onMounted(async () => {
           <div class="dashboard-card showroom-section premium-section">
             <div class="section-header">
               <span class="section-icon">🖼️</span>
-              <h3>Bannière Header</h3>
+              <h3>{{ $t('dashboard.showroom.banner') }}</h3>
               <span class="premium-badge">PRO</span>
             </div>
             <p class="section-desc">Ajoutez une image de fond en filigrane pour personnaliser l'en-tête de votre showroom</p>
@@ -1307,7 +1308,7 @@ onMounted(async () => {
           <!-- Save Button -->
           <div class="showroom-save">
             <button type="button" @click="updateShowroom" class="btn-save-showroom">
-              💾 Sauvegarder les modifications
+              💾 {{ $t('dashboard.showroom.save') }}
             </button>
           </div>
 
@@ -1321,24 +1322,24 @@ onMounted(async () => {
     <div v-if="editingModel" class="modal-overlay" @click.self="closeEditModal">
       <div class="edit-modal">
         <div class="modal-header">
-          <h2>Éditer le produit</h2>
+          <h2>{{ $t('dashboard.models.edit.title') }}</h2>
           <button @click="closeEditModal" class="btn-close">✕</button>
         </div>
         
         <div class="modal-body">
           <div class="form-group">
-            <label>Nom</label>
-            <input v-model="editForm.name" placeholder="Nom du produit" />
+            <label>{{ $t('dashboard.models.edit.name') }}</label>
+            <input v-model="editForm.name" :placeholder="$t('dashboard.models.edit.name')" />
           </div>
           
           <div class="form-group">
-            <label>Description courte</label>
-            <input v-model="editForm.description" placeholder="Description courte (max 500 car.)" />
+            <label>{{ $t('dashboard.models.edit.shortDescription') }}</label>
+            <input v-model="editForm.description" :placeholder="$t('dashboard.models.edit.shortDescription') + ' (max 500 car.)'" />
           </div>
           
           <div class="form-group">
-            <label>Description détaillée</label>
-            <textarea v-model="editForm.long_description" rows="4" placeholder="Description détaillée du produit..."></textarea>
+            <label>{{ $t('dashboard.models.edit.longDescription') }}</label>
+            <textarea v-model="editForm.long_description" rows="4" :placeholder="$t('dashboard.models.edit.longDescription') + '...'"></textarea>
           </div>
           
           <div class="form-row-2">
@@ -1357,9 +1358,9 @@ onMounted(async () => {
           </div>
           
           <div class="form-group">
-            <label>📁 Collection</label>
+            <label>📁 {{ $t('dashboard.models.edit.collection') }}</label>
             <select v-model="editForm.collection_id">
-              <option :value="null">-- Aucune collection --</option>
+              <option :value="null">{{ $t('dashboard.models.edit.noCollection') }}</option>
               <option v-for="col in collections" :key="col.id" :value="col.id">
                 {{ col.name }}
               </option>
@@ -1408,12 +1409,12 @@ onMounted(async () => {
           
           <!-- Embed Widget Section -->
           <div class="form-group embed-section">
-            <label>🌐 Widget Embed Externe</label>
+            <label>🌐 {{ $t('dashboard.models.edit.embed') }}</label>
             <label class="checkbox-option">
               <input type="checkbox" v-model="editForm.embed_enabled" />
               <span class="checkbox-label">
-                <strong>Autoriser l'intégration externe</strong>
-                <small>Permet d'intégrer ce modèle sur d'autres sites web</small>
+                <strong>{{ $t('dashboard.models.edit.enableEmbed') }}</strong>
+                <small>{{ $t('dashboard.models.edit.embedHelp') }}</small>
               </span>
             </label>
             
@@ -1433,8 +1434,8 @@ onMounted(async () => {
         </div>
         
         <div class="modal-footer">
-          <button @click="closeEditModal" class="btn btn-secondary">Annuler</button>
-          <button @click="saveModel" class="btn btn-primary">Enregistrer</button>
+          <button @click="closeEditModal" class="btn btn-secondary">{{ $t('dashboard.models.edit.cancel') }}</button>
+          <button @click="saveModel" class="btn btn-primary">{{ $t('dashboard.models.edit.save') }}</button>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 const route = useRoute()
 const slug = route.params.slug as string
 const toast = useToast()
+const { t } = useI18n()
 
 const showroom = ref<any>(null)
 const loading = ref(true)
@@ -23,7 +24,7 @@ onMounted(async () => {
     const data = await $fetch(`/api/showroom/${slug}`)
     showroom.value = data
   } catch (e: any) {
-    error.value = e.statusCode === 404 ? 'Showroom not found' : 'An error occurred'
+    error.value = e.statusCode === 404 ? t('showroom.public.notFound') : 'An error occurred'
   } finally {
     loading.value = false
   }
@@ -43,10 +44,10 @@ const formatPrice = (price: any, currency: string) => {
 }
 
 const statusLabels: Record<string, string> = {
-  available: '✅ Disponible',
-  out_of_stock: '❌ Rupture de stock',
-  coming_soon: '🔜 Bientôt disponible',
-  discontinued: '⛔ Arrêté'
+  available: '✅ ' + t('dashboard.models.status.available'),
+  out_of_stock: '❌ ' + t('dashboard.models.status.outOfStock'),
+  coming_soon: '🔜 ' + t('dashboard.models.status.comingSoon'),
+  discontinued: '⛔ ' + t('dashboard.models.status.discontinued')
 }
 
 const openDetail = async (model: any) => {
@@ -68,7 +69,7 @@ const closeDetail = () => {
 
 const submitContact = async () => {
   if (!contactForm.value.name || !contactForm.value.email) {
-    toast.warning('Veuillez remplir votre nom et email')
+    toast.warning(t('showroom.public.contact.warning'))
     return
   }
   
@@ -82,11 +83,11 @@ const submitContact = async () => {
       }
     })
     
-    toast.success('Votre demande a été envoyée !')
+    toast.success(t('showroom.public.contact.success'))
     showContactForm.value = false
     contactForm.value = { name: '', email: '', phone: '', company: '', message: '' }
   } catch (e) {
-    toast.error('Erreur lors de l\'envoi')
+    toast.error(t('showroom.public.contact.error'))
   } finally {
     submitting.value = false
   }
@@ -105,7 +106,7 @@ const submitContact = async () => {
     <div v-else-if="error" class="error-state">
       <h1>😕</h1>
       <p>{{ error }}</p>
-      <NuxtLink to="/" class="btn-home">Go Home</NuxtLink>
+      <NuxtLink to="/" class="btn-home">{{ $t('showroom.public.goHome') }}</NuxtLink>
     </div>
 
     <!-- Showroom Content -->
@@ -144,8 +145,8 @@ const submitContact = async () => {
             A
           </div>
           <div class="company-text">
-            <h1>Showroom Arviso</h1>
-            <p>Créez votre propre showroom AR sur arviso.com</p>
+            <h1>{{ $t('showroom.public.defaultTitle') }}</h1>
+            <p>{{ $t('showroom.public.defaultSubtitle') }}</p>
           </div>
         </div>
       </header>
@@ -159,7 +160,7 @@ const submitContact = async () => {
             :class="{ active: selectedCollection === null }" 
             @click="selectedCollection = null"
           >
-            Tous
+            {{ $t('common.all') }}
           </button>
           <button 
             v-for="col in showroom.collections" 
@@ -174,7 +175,7 @@ const submitContact = async () => {
         </div>
 
         <div v-if="filteredModels.length === 0" class="empty-state">
-          <p>No models available yet.</p>
+          <p>{{ $t('showroom.public.models.empty') }}</p>
         </div>
 
         <div v-else class="models-grid">
@@ -201,7 +202,7 @@ const submitContact = async () => {
               </ClientOnly>
             </div>
             <div class="model-info">
-              <span v-if="model.visibility === 'featured'" class="featured-badge">⭐ Featured</span>
+              <span v-if="model.visibility === 'featured'" class="featured-badge">⭐ {{ $t('showroom.public.models.featured') }}</span>
               <h3>{{ model.name }}</h3>
               <p v-if="model.description">{{ model.description }}</p>
               <div class="model-meta">
@@ -233,7 +234,7 @@ const submitContact = async () => {
                 exposure="1"
               >
                 <button slot="ar-button" class="ar-button">
-                  🧊 Voir en Réalité Augmentée
+                  🧊 {{ $t('showroom.public.viewAR') }}
                 </button>
               </model-viewer>
             </ClientOnly>
@@ -242,7 +243,7 @@ const submitContact = async () => {
           <div class="detail-content">
             <div class="detail-header">
               <div>
-                <span v-if="selectedModel.visibility === 'featured'" class="featured-badge">⭐ Featured</span>
+                <span v-if="selectedModel.visibility === 'featured'" class="featured-badge">⭐ {{ $t('showroom.public.models.featured') }}</span>
                 <h2>{{ selectedModel.name }}</h2>
               </div>
               <div v-if="selectedModel.price" class="price-big">
@@ -263,7 +264,7 @@ const submitContact = async () => {
             
             <!-- Specifications Table -->
             <div v-if="selectedModel.specifications && Object.keys(selectedModel.specifications).length > 0" class="specs-section">
-              <h3>Caractéristiques</h3>
+              <h3>{{ $t('dashboard.models.edit.specifications') }}</h3>
               <table class="specs-table">
                 <tr v-for="(value, key) in selectedModel.specifications" :key="key">
                   <td class="spec-key">{{ key }}</td>
@@ -274,21 +275,21 @@ const submitContact = async () => {
             
             <!-- Question Form Toggle -->
             <button v-if="!showContactForm" @click="showContactForm = true" class="btn-contact">
-              ❓ Poser une question
+              {{ $t('showroom.public.askQuestion') }}
             </button>
             
             <!-- Question Form -->
             <div v-else class="contact-form">
-              <h3>Votre question</h3>
+              <h3>{{ $t('showroom.public.contact.title') }}</h3>
               <div class="form-row">
-                <input v-model="contactForm.name" placeholder="Votre nom *" required />
-                <input v-model="contactForm.email" type="email" placeholder="Email *" required />
+                <input v-model="contactForm.name" :placeholder="$t('showroom.public.contact.name')" required />
+                <input v-model="contactForm.email" type="email" :placeholder="$t('showroom.public.contact.email')" required />
               </div>
-              <textarea v-model="contactForm.message" rows="4" placeholder="Votre question sur ce produit..." required></textarea>
+              <textarea v-model="contactForm.message" rows="4" :placeholder="$t('showroom.public.contact.message')" required></textarea>
               <div class="form-actions">
-                <button type="button" @click="showContactForm = false" class="btn-cancel">Annuler</button>
+                <button type="button" @click="showContactForm = false" class="btn-cancel">{{ $t('showroom.public.contact.cancel') }}</button>
                 <button @click="submitContact" :disabled="submitting" class="btn-submit">
-                  {{ submitting ? 'Envoi...' : 'Envoyer' }}
+                  {{ submitting ? $t('showroom.public.contact.sending') : $t('showroom.public.contact.submit') }}
                 </button>
               </div>
             </div>
@@ -298,7 +299,7 @@ const submitContact = async () => {
 
       <!-- Footer -->
       <footer class="showroom-footer">
-        <p>Propulsé par <strong>ARVISO</strong></p>
+        <p>{{ $t('showroom.public.footer.poweredBy') }} <strong>ARVISO</strong></p>
       </footer>
     </div>
   </div>

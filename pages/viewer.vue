@@ -82,7 +82,7 @@ watch(currentModelSrc, () => {
                 
                 <div class="top-bar">
                     <NuxtLink to="/dashboard" class="btn-back">
-                        ← Back
+                        ← {{ $t('viewer.back') }}
                     </NuxtLink>
                     
                     <button 
@@ -90,7 +90,7 @@ watch(currentModelSrc, () => {
                     class="btn-toggle-list"
                     @click="showList = !showList"
                     >
-                    {{ showList ? 'Hide Models' : 'Change Model' }}
+                    {{ showList ? $t('viewer.hideModels') : $t('viewer.changeModel') }}
                     </button>
                     <!-- Spacer for layout balance -->
                     <div style="width: 60px;"></div> 
@@ -113,7 +113,7 @@ watch(currentModelSrc, () => {
                 
                 <!-- Branding Watermark (Free Plan Only) -->
                 <div v-if="userPlan === 'free'" class="arviso-watermark">
-                    <span class="free-plan-label">Plan Gratuit</span>
+                    <span class="free-plan-label">{{ $t('viewer.freePlan') }}</span>
                     <strong class="brand-text">ARVISO</strong>
                 </div>
             </div>

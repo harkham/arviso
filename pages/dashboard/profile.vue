@@ -5,6 +5,7 @@ definePageMeta({
 
 const { user, fetchUser, token, logout } = useAuth()
 const toast = useToast()
+const { t } = useI18n()
 const router = useRouter()
 
 // Profile Form
@@ -53,10 +54,10 @@ const updateProfile = async () => {
       headers: { Authorization: `Bearer ${token.value}` },
       body: profileForm.value
     })
-    toast.success('Profil mis à jour !')
+    toast.success(t('dashboard.profile.success'))
     await fetchUser()
   } catch (e: any) {
-    toast.error(e.data?.message || 'Erreur lors de la mise à jour')
+    toast.error(e.data?.message || t('dashboard.profile.error'))
   } finally {
     profileLoading.value = false
   }
@@ -65,7 +66,7 @@ const updateProfile = async () => {
 // Update Password
 const updatePassword = async () => {
   if (passwordForm.value.password !== passwordForm.value.password_confirmation) {
-    toast.error('Les mots de passe ne correspondent pas')
+    toast.error(t('dashboard.profile.passwordMismatch'))
     return
   }
   passwordLoading.value = true
@@ -75,10 +76,10 @@ const updatePassword = async () => {
       headers: { Authorization: `Bearer ${token.value}` },
       body: passwordForm.value
     })
-    toast.success('Mot de passe mis à jour !')
+    toast.success(t('dashboard.profile.passwordSuccess'))
     passwordForm.value = { current_password: '', password: '', password_confirmation: '' }
   } catch (e: any) {
-    toast.error(e.data?.message || 'Erreur lors de la mise à jour')
+    toast.error(e.data?.message || t('dashboard.profile.error'))
   } finally {
     passwordLoading.value = false
   }
@@ -86,8 +87,8 @@ const updatePassword = async () => {
 
 // Delete Account
 const deleteAccount = async () => {
-  if (deleteConfirm.value !== 'SUPPRIMER') {
-    toast.error('Veuillez taper SUPPRIMER pour confirmer')
+  if (deleteConfirm.value !== t('dashboard.profile.deleteModal.confirmKeyword')) {
+    toast.error(t('dashboard.profile.deleteModal.keywordError'))
     return
   }
   deleteLoading.value = true
@@ -96,10 +97,10 @@ const deleteAccount = async () => {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token.value}` }
     })
-    toast.success('Compte supprimé')
+    toast.success(t('dashboard.profile.deleteModal.success'))
     logout()
   } catch (e: any) {
-    toast.error(e.data?.message || 'Erreur lors de la suppression')
+    toast.error(e.data?.message || t('dashboard.profile.error'))
   } finally {
     deleteLoading.value = false
   }
@@ -113,75 +114,75 @@ const deleteAccount = async () => {
       
       <!-- Back Button -->
       <NuxtLink to="/dashboard" class="back-link">
-        ← Retour au dashboard
+        ← {{ $t('viewer.back') }}
       </NuxtLink>
 
-      <h1>👤 Mon Profil</h1>
+      <h1>👤 {{ $t('dashboard.profile.title') }}</h1>
 
       <!-- Profile Section -->
       <div class="profile-card">
-        <h2>📝 Informations personnelles</h2>
+        <h2>📝 {{ $t('dashboard.profile.title') }}</h2>
         <form @submit.prevent="updateProfile" class="profile-form">
           <div class="form-group">
-            <label>Nom</label>
-            <input v-model="profileForm.name" type="text" placeholder="Votre nom" required />
+            <label>{{ $t('dashboard.profile.name') }}</label>
+            <input v-model="profileForm.name" type="text" :placeholder="$t('dashboard.profile.name')" required />
           </div>
           <div class="form-group">
-            <label>Email</label>
+            <label>{{ $t('dashboard.profile.email') }}</label>
             <input v-model="profileForm.email" type="email" placeholder="votre@email.com" required />
           </div>
           <button type="submit" class="btn btn-primary" :disabled="profileLoading">
-            {{ profileLoading ? 'Enregistrement...' : '💾 Enregistrer' }}
+            {{ profileLoading ? $t('common.loading') : '💾 ' + $t('common.save') }}
           </button>
         </form>
       </div>
 
       <!-- Password Section -->
       <div class="profile-card">
-        <h2>🔒 Changer le mot de passe</h2>
+        <h2>🔒 {{ $t('dashboard.profile.changePassword') }}</h2>
         <form @submit.prevent="updatePassword" class="profile-form">
           <div class="form-group">
-            <label>Mot de passe actuel</label>
+            <label>{{ $t('dashboard.profile.currentPassword') }}</label>
             <input v-model="passwordForm.current_password" type="password" placeholder="••••••••" required />
           </div>
           <div class="form-group">
-            <label>Nouveau mot de passe</label>
+            <label>{{ $t('dashboard.profile.newPassword') }}</label>
             <input v-model="passwordForm.password" type="password" placeholder="Minimum 8 caractères" required minlength="8" />
           </div>
           <div class="form-group">
-            <label>Confirmer le nouveau mot de passe</label>
-            <input v-model="passwordForm.password_confirmation" type="password" placeholder="Confirmez le mot de passe" required />
+            <label>{{ $t('dashboard.profile.confirmPassword') }}</label>
+            <input v-model="passwordForm.password_confirmation" type="password" :placeholder="$t('dashboard.profile.confirmPassword')" required />
           </div>
           <button type="submit" class="btn btn-primary" :disabled="passwordLoading">
-            {{ passwordLoading ? 'Mise à jour...' : '🔐 Mettre à jour le mot de passe' }}
+            {{ passwordLoading ? $t('common.loading') : '🔐 ' + $t('dashboard.profile.changePassword') }}
           </button>
         </form>
       </div>
 
       <!-- Danger Zone -->
       <div class="profile-card danger-zone">
-        <h2>⚠️ Zone de danger</h2>
+        <h2>⚠️ {{ $t('dashboard.profile.dangerZone.title') }}</h2>
         <p class="danger-text">
-          La suppression de votre compte est irréversible. Toutes vos données, modèles 3D et paramètres seront définitivement effacés.
+          {{ $t('dashboard.profile.dangerZone.text') }}
         </p>
         <button @click="showDeleteModal = true" class="btn btn-danger">
-          🗑️ Supprimer mon compte
+          🗑️ {{ $t('dashboard.profile.dangerZone.button') }}
         </button>
       </div>
 
       <!-- Delete Modal -->
       <div v-if="showDeleteModal" class="modal-overlay" @click.self="showDeleteModal = false">
         <div class="delete-modal">
-          <h3>⚠️ Supprimer votre compte ?</h3>
-          <p>Cette action est <strong>irréversible</strong>. Tous vos modèles 3D, statistiques et données seront définitivement supprimés.</p>
+          <h3>⚠️ {{ $t('dashboard.profile.deleteModal.title') }}</h3>
+          <p>{{ $t('dashboard.profile.deleteModal.text') }}</p>
           <div class="form-group">
-            <label>Tapez <strong>SUPPRIMER</strong> pour confirmer</label>
-            <input v-model="deleteConfirm" type="text" placeholder="SUPPRIMER" />
+            <label>{{ $t('dashboard.profile.deleteModal.label') }}</label>
+            <input v-model="deleteConfirm" type="text" :placeholder="$t('dashboard.profile.deleteModal.confirmKeyword')" />
           </div>
           <div class="modal-actions">
-            <button @click="showDeleteModal = false" class="btn btn-secondary">Annuler</button>
-            <button @click="deleteAccount" class="btn btn-danger" :disabled="deleteLoading || deleteConfirm !== 'SUPPRIMER'">
-              {{ deleteLoading ? 'Suppression...' : 'Confirmer la suppression' }}
+            <button @click="showDeleteModal = false" class="btn btn-secondary">{{ $t('dashboard.profile.deleteModal.cancel') }}</button>
+            <button @click="deleteAccount" class="btn btn-danger" :disabled="deleteLoading || deleteConfirm !== $t('dashboard.profile.deleteModal.confirmKeyword')">
+              {{ deleteLoading ? $t('common.loading') : $t('dashboard.profile.deleteModal.confirm') }}
             </button>
           </div>
         </div>

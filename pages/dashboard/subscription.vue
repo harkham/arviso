@@ -5,6 +5,7 @@ definePageMeta({
 
 const { user, fetchUser, token } = useAuth()
 const toast = useToast()
+const { t } = useI18n()
 const router = useRouter()
 
 // State
@@ -15,28 +16,45 @@ const cancelLoading = ref(false)
 const showCancelModal = ref(false)
 
 // Plan info
-const plans = [
+const plans = computed(() => [
   { 
     id: 'free', 
-    name: 'Free', 
+    name: t('pricing.free'), 
     price: 0, 
-    features: ['3 modèles 3D', '1 collection', 'Support communauté']
+    features: [
+      `3 ${t('pricing.features.models')}`, 
+      `1 ${t('pricing.features.collections')}`, 
+      t('pricing.features.communitySupport')
+    ]
   },
   { 
     id: 'pro', 
-    name: 'Pro', 
+    name: t('pricing.pro'), 
     price: 29, 
-    features: ['20 modèles 3D', '5 collections', 'Analytics avancés', 'Support prioritaire', 'QR Codes personnalisés']
+    features: [
+      `25 ${t('pricing.features.models')}`, 
+      `10 ${t('pricing.features.collections')}`, 
+      t('pricing.features.advancedAnalytics'), 
+      t('pricing.features.prioritySupport'), 
+      t('pricing.features.unlimitedQR')
+    ]
   },
   { 
     id: 'enterprise', 
-    name: 'Enterprise', 
+    name: t('pricing.enterprise'), 
     price: 99, 
-    features: ['Modèles illimités', 'Collections illimitées', 'Domaine personnalisé', 'Support dédié', 'API Access', 'White-label']
+    features: [
+      `${t('pricing.features.models')} ${t('pricing.features.unlimited')}`, 
+      `${t('pricing.features.collections')} ${t('pricing.features.unlimited')}`, 
+      t('pricing.features.customDomain'), 
+      t('pricing.features.prioritySupport'), 
+      t('pricing.features.apiAccess'), 
+      t('pricing.features.noBranding')
+    ]
   }
-]
+])
 
-const currentPlan = computed(() => plans.find(p => p.id === user.value?.plan) || plans[0])
+const currentPlan = computed(() => plans.value.find(p => p.id === user.value?.plan) || plans.value[0])
 
 // Fetch subscription data
 const fetchSubscription = async () => {
@@ -66,7 +84,7 @@ const upgradePlan = async (planId: string) => {
       window.location.href = response.checkout_url
     }
   } catch (e: any) {
-    toast.error(e.data?.error || 'Erreur lors de la mise à niveau')
+    toast.error(e.data?.error || t('dashboard.subscription.toast.upgradeError'))
   }
 }
 
@@ -78,12 +96,12 @@ const cancelSubscription = async () => {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.value}` }
     })
-    toast.success('Abonnement annulé. Vous gardez l\'accès jusqu\'à la fin de la période.')
+    toast.success(t('dashboard.subscription.toast.cancelled'))
     showCancelModal.value = false
     await fetchSubscription()
     await fetchUser()
   } catch (e: any) {
-    toast.error(e.data?.error || 'Erreur lors de l\'annulation')
+    toast.error(e.data?.error || t('dashboard.subscription.toast.cancelError'))
   } finally {
     cancelLoading.value = false
   }
@@ -96,10 +114,10 @@ const resumeSubscription = async () => {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.value}` }
     })
-    toast.success('Abonnement réactivé !')
+    toast.success(t('dashboard.subscription.toast.resumed'))
     await fetchSubscription()
   } catch (e: any) {
-    toast.error(e.data?.error || 'Erreur lors de la réactivation')
+    toast.error(e.data?.error || t('dashboard.subscription.toast.resumeError'))
   }
 }
 
@@ -124,15 +142,15 @@ onMounted(async () => {
     <div class="subscription-container">
       
       <NuxtLink to="/dashboard" class="back-link">
-        ← Retour au dashboard
+        ← {{ $t('viewer.back') }}
       </NuxtLink>
 
-      <h1>💳 Mon Abonnement</h1>
+      <h1>💳 {{ $t('dashboard.subscription.title') }}</h1>
 
       <!-- Loading -->
       <div v-if="loading" class="loading-state">
         <div class="spinner"></div>
-        <p>Chargement...</p>
+        <p>{{ $t('dashboard.subscription.loading') }}</p>
       </div>
 
       <template v-else>
@@ -141,11 +159,11 @@ onMounted(async () => {
           <div class="plan-header">
             <div>
               <span class="plan-badge" :class="currentPlan.id">{{ currentPlan.name }}</span>
-              <h2>Plan actuel</h2>
+              <h2>{{ $t('dashboard.subscription.currentPlan.title') }}</h2>
             </div>
             <div class="plan-price">
               <span class="price">{{ currentPlan.price }}€</span>
-              <span class="period">/mois</span>
+              <span class="period">{{ $t('dashboard.subscription.currentPlan.period') }}</span>
             </div>
           </div>
           
@@ -157,15 +175,15 @@ onMounted(async () => {
 
           <div v-if="subscription" class="subscription-status">
             <div class="status-item">
-              <span class="label">Statut</span>
+              <span class="label">{{ $t('dashboard.subscription.status.label') }}</span>
               <span class="value" :class="{ active: subscription.stripe_status === 'active' && !subscription.ends_at, cancelled: subscription.ends_at }">
-                {{ subscription.ends_at ? '🔴 Résilié' : 
-                   subscription.stripe_status === 'active' ? '✅ Actif' : 
+                {{ subscription.ends_at ? $t('dashboard.subscription.status.cancelled') : 
+                   subscription.stripe_status === 'active' ? $t('dashboard.subscription.status.active') : 
                    subscription.stripe_status }}
               </span>
             </div>
             <div v-if="subscription.ends_at" class="status-item">
-              <span class="label">Accès jusqu'au</span>
+              <span class="label">{{ $t('dashboard.subscription.status.endsAt') }}</span>
               <span class="value warning">{{ formatDate(subscription.ends_at) }}</span>
             </div>
           </div>
@@ -175,12 +193,12 @@ onMounted(async () => {
             <div class="cancelled-info">
               <span class="cancelled-icon">📅</span>
               <div>
-                <strong>Abonnement résilié</strong>
-                <p>Vous conservez l'accès à toutes les fonctionnalités jusqu'au {{ formatDate(subscription.ends_at) }}.</p>
+                <strong>{{ $t('dashboard.subscription.cancelledBanner.title') }}</strong>
+                <p>{{ $t('dashboard.subscription.cancelledBanner.text') }} {{ formatDate(subscription.ends_at) }}.</p>
               </div>
             </div>
             <button @click="resumeSubscription" class="btn btn-primary">
-              ↩️ Reprendre l'abonnement
+              ↩️ {{ $t('dashboard.subscription.actions.resume') }}
             </button>
           </div>
 
@@ -188,18 +206,18 @@ onMounted(async () => {
           <div v-else-if="currentPlan.id !== 'free'" class="plan-actions">
             <template v-if="subscription && subscription.stripe_status === 'active'">
               <button @click="showCancelModal = true" class="btn btn-outline-danger">
-                Annuler l'abonnement
+                {{ $t('dashboard.subscription.actions.cancel') }}
               </button>
             </template>
             <button v-else-if="!subscription" @click="showCancelModal = true" class="btn btn-outline-danger">
-              Résilier mon abonnement
+              {{ $t('dashboard.subscription.actions.cancel') }}
             </button>
           </div>
         </div>
 
         <!-- Upgrade Options -->
         <div v-if="currentPlan.id !== 'enterprise'" class="upgrade-section">
-          <h3>🚀 Passer au niveau supérieur</h3>
+          <h3>🚀 {{ $t('dashboard.subscription.currentPlan.upgrade') }}</h3>
           <div class="plans-grid">
             <div 
               v-for="plan in plans.filter(p => plans.indexOf(p) > plans.indexOf(currentPlan))" 
@@ -209,13 +227,13 @@ onMounted(async () => {
             >
               <div class="plan-option-header">
                 <span class="plan-name">{{ plan.name }}</span>
-                <span class="plan-price">{{ plan.price }}€<small>/mois</small></span>
+                <span class="plan-price">{{ plan.price }}€<small>{{ $t('dashboard.subscription.currentPlan.period') }}</small></span>
               </div>
               <ul>
                 <li v-for="feature in plan.features" :key="feature">{{ feature }}</li>
               </ul>
               <button @click="upgradePlan(plan.id)" class="btn btn-primary">
-                Passer à {{ plan.name }}
+                {{ $t('dashboard.subscription.actions.upgrade') }} {{ plan.name }}
               </button>
             </div>
           </div>
@@ -223,7 +241,7 @@ onMounted(async () => {
 
         <!-- Invoices -->
         <div v-if="invoices.length > 0" class="invoices-section">
-          <h3>📄 Historique de facturation</h3>
+          <h3>📄 {{ $t('dashboard.subscription.invoices.title') }}</h3>
           <div class="invoices-list">
             <div v-for="invoice in invoices" :key="invoice.id" class="invoice-item">
               <div class="invoice-info">
@@ -231,7 +249,7 @@ onMounted(async () => {
                 <span class="invoice-amount">{{ (invoice.amount / 100).toFixed(2) }}€</span>
               </div>
               <a v-if="invoice.invoice_url" :href="invoice.invoice_url" target="_blank" class="btn btn-sm">
-                Télécharger
+                {{ $t('dashboard.subscription.invoices.download') }}
               </a>
             </div>
           </div>
@@ -239,20 +257,20 @@ onMounted(async () => {
 
         <!-- No subscription state -->
         <div v-if="!subscription && currentPlan.id === 'free'" class="free-state">
-          <p>Vous êtes actuellement sur le plan gratuit. Passez à un plan payant pour débloquer plus de fonctionnalités !</p>
+          <p>{{ $t('dashboard.subscription.freeState') }}</p>
         </div>
       </template>
 
       <!-- Cancel Modal -->
       <div v-if="showCancelModal" class="modal-overlay" @click.self="showCancelModal = false">
         <div class="cancel-modal">
-          <h3>😢 Annuler votre abonnement ?</h3>
-          <p>Vous garderez l'accès à toutes les fonctionnalités jusqu'à la fin de votre période de facturation actuelle.</p>
-          <p>Vos modèles et données seront conservés, mais vous ne pourrez plus en ajouter au-delà des limites du plan gratuit.</p>
+          <h3>😢 {{ $t('dashboard.subscription.cancelModal.title') }}</h3>
+          <p>{{ $t('dashboard.subscription.cancelModal.text1') }}</p>
+          <p>{{ $t('dashboard.subscription.cancelModal.text2') }}</p>
           <div class="modal-actions">
-            <button @click="showCancelModal = false" class="btn btn-secondary">Garder mon abonnement</button>
+            <button @click="showCancelModal = false" class="btn btn-secondary">{{ $t('dashboard.subscription.cancelModal.keep') }}</button>
             <button @click="cancelSubscription" class="btn btn-danger" :disabled="cancelLoading">
-              {{ cancelLoading ? 'Annulation...' : 'Confirmer l\'annulation' }}
+              {{ cancelLoading ? $t('common.loading') : $t('dashboard.subscription.cancelModal.confirm') }}
             </button>
           </div>
         </div>

@@ -6,70 +6,72 @@ const { user, token } = useAuth()
 const router = useRouter()
 const toast = useToast()
 
-const plans = [
+const { t } = useI18n()
+
+const plans = computed(() => [
   {
-    name: 'Free',
+    name: t('pricing.free'),
     price: '0€',
     period: '',
-    description: 'Parfait pour découvrir',
+    description: t('pricing.freeDesc'),
     features: [
-      '3 modèles 3D',
-      '500 vues/mois',
-      '1 collection',
-      'Showroom public',
-      'Analytics basiques',
-      'Support communauté'
+      `3 ${t('pricing.features.models')}`,
+      `500 ${t('pricing.features.arViews')}`,
+      `1 ${t('pricing.features.collections')}`,
+      t('pricing.features.basicShowroom'),
+      t('pricing.features.analytics'),
+      t('pricing.features.communitySupport')
     ],
     limitations: [
-      'Pas de domaine personnalisé',
-      'Branding ARVISO'
+      t('pricing.features.noCustomDomain'),
+      t('pricing.features.arvisoBranding')
     ],
-    cta: 'Commencer gratuitement',
+    cta: t('pricing.cta.free'),
     popular: false,
     value: 'free'
   },
   {
-    name: 'Pro',
+    name: t('pricing.pro'),
     price: '29€',
-    period: '/mois',
-    description: 'Pour les professionnels',
+    period: t('pricing.perMonth'),
+    description: t('pricing.proDesc'),
     features: [
-      '25 modèles 3D',
-      '10 000 vues/mois',
-      '10 collections',
-      'Domaine personnalisé',
-      'Analytics complets',
-      'Support email prioritaire',
-      'Sans branding ARVISO',
-      'QR Codes illimités'
+      `25 ${t('pricing.features.models')}`,
+      `10 000 ${t('pricing.features.arViews')}`,
+      `10 ${t('pricing.features.collections')}`,
+      t('pricing.features.customDomain'),
+      t('pricing.features.fullAnalytics'),
+      t('pricing.features.emailSupport'),
+      t('pricing.features.noBranding'),
+      t('pricing.features.unlimitedQR')
     ],
     limitations: [],
-    cta: 'Passer à Pro',
+    cta: t('pricing.cta.pro'),
     popular: true,
     value: 'pro'
   },
   {
-    name: 'Enterprise',
+    name: t('pricing.enterprise'),
     price: '99€',
-    period: '/mois',
-    description: 'Pour les grandes équipes',
+    period: t('pricing.perMonth'),
+    description: t('pricing.enterpriseDesc'),
     features: [
-      'Modèles illimités',
-      'Vues illimitées',
-      'Collections illimitées',
-      'Domaine personnalisé',
-      'Analytics + Export',
-      'Support prioritaire 24/7',
-      'API access',
-      'Multi-utilisateurs',
-      'SLA garanti'
+      `${t('pricing.features.models')} ${t('pricing.features.unlimited')}`,
+      `${t('pricing.features.arViews')} ${t('pricing.features.unlimited')}`,
+      `${t('pricing.features.collections')} ${t('pricing.features.unlimited')}`,
+      t('pricing.features.customDomain'),
+      t('pricing.features.exportCSV'),
+      t('pricing.features.prioritySupport'),
+      t('pricing.features.apiAccess'),
+      t('pricing.features.multiUser'),
+      t('pricing.features.sla')
     ],
     limitations: [],
-    cta: 'Passer à Enterprise',
+    cta: t('pricing.cta.enterprise'),
     popular: false,
     value: 'enterprise'
   }
-]
+])
 
 const currentPlan = computed(() => user.value ? (user.value.plan || 'free') : null)
 
@@ -159,23 +161,23 @@ const selectPlan = async (plan: string) => {
         </div>
 
         <div class="faq-section">
-          <h2>Questions fréquentes</h2>
+          <h2>{{ $t('pricing.faq.title') }}</h2>
           <div class="faq-grid">
             <div class="faq-item">
-              <h3>Puis-je changer de plan ?</h3>
-              <p>Oui, vous pouvez upgrader ou downgrader à tout moment. Les changements prennent effet immédiatement.</p>
+              <h3>{{ $t('pricing.faq.q1') }}</h3>
+              <p>{{ $t('pricing.faq.a1') }}</p>
             </div>
             <div class="faq-item">
-              <h3>Y a-t-il un engagement ?</h3>
-              <p>Non, tous nos plans sont sans engagement. Annulez à tout moment.</p>
+              <h3>{{ $t('pricing.faq.q2') }}</h3>
+              <p>{{ $t('pricing.faq.a2') }}</p>
             </div>
             <div class="faq-item">
-              <h3>Comment fonctionne le domaine personnalisé ?</h3>
-              <p>Ajoutez un enregistrement DNS et votre showroom sera accessible via votre propre domaine.</p>
+              <h3>{{ $t('pricing.faq.q3') }}</h3>
+              <p>{{ $t('pricing.faq.a3') }}</p>
             </div>
             <div class="faq-item">
-              <h3>Les vues sont-elles réinitialisées ?</h3>
-              <p>Le compteur de vues est réinitialisé chaque mois à la date d'anniversaire de votre inscription.</p>
+              <h3>{{ $t('pricing.faq.q4') }}</h3>
+              <p>{{ $t('pricing.faq.a4') }}</p>
             </div>
           </div>
         </div>
