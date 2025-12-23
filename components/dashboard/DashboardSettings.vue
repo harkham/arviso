@@ -1511,14 +1511,15 @@ const resetDomainRequest = () => {
   position: absolute;
   top: 8px;
   right: 8px;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
   color: white;
   font-size: 10px;
   font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  padding: 4px 8px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
   z-index: 2;
+  letter-spacing: 0.5px;
 }
 
 .theme-emoji {
