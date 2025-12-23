@@ -1,293 +1,345 @@
 <template>
-  <div class="tab-content">
-    <!-- Company Info -->
-    <div class="dashboard-card">
-      <h2>🏢 {{ $t('dashboard.company.title') }}</h2>
-      <form @submit.prevent="updateProfile" class="company-form">
-        <div class="company-layout">
-          <!-- Logo Section -->
-          <div class="logo-section">
-            <div class="logo-container">
-              <img v-if="localCompanyForm.company_logo" :src="`/storage/${localCompanyForm.company_logo}`" class="logo-preview" alt="Logo" />
-              <div v-else class="logo-placeholder">
-                <span class="logo-icon">🏢</span>
-              </div>
-            </div>
-            <label class="logo-upload-btn">
-              <input type="file" @change="handleLogoChange" accept="image/*" hidden />
-              {{ logoFile ? logoFile.name : '📷 ' + $t('dashboard.company.logoChange') }}
-            </label>
-          </div>
-          
-          <!-- Form Fields -->
-          <div class="fields-section">
-            <div class="form-group">
-              <label>{{ $t('dashboard.company.nameLabel') }}</label>
-              <input v-model="localCompanyForm.company_name" :placeholder="$t('dashboard.company.namePlaceholder')" />
-            </div>
-            <div class="form-group">
-              <label>{{ $t('dashboard.company.description') }}</label>
-              <textarea v-model="localCompanyForm.company_description" rows="3" :placeholder="$t('dashboard.company.description') + '...'"></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">💾 {{ $t('dashboard.company.save') }}</button>
-          </div>
-        </div>
-      </form>
+  <div class="settings-page">
+    <!-- Page Header -->
+    <div class="settings-header">
+      <div class="header-content">
+        <h1>⚙️ Paramètres</h1>
+        <p class="header-subtitle">Configurez votre profil entreprise et personnalisez votre showroom</p>
+      </div>
     </div>
 
-    <!-- Custom Domain Section (Enterprise Only) -->
-    <div v-if="user?.plan === 'enterprise'" class="dashboard-card enterprise-section">
-      <h2>🌐 {{ $t('dashboard.customDomain.title') }} <span class="enterprise-badge">Enterprise</span></h2>
-      <p class="section-desc">{{ $t('dashboard.customDomain.description') }}</p>
+    <!-- Settings Grid -->
+    <div class="settings-grid">
       
-      <!-- Current Status -->
-      <div v-if="customDomain.request" class="domain-status">
-        <div class="domain-status-card" :class="customDomain.request.status">
-          <div class="domain-info">
-            <span class="domain-url">{{ customDomain.request.domain }}</span>
-            <span class="domain-badge" :class="customDomain.request.status">
-              {{ customDomain.request.status === 'pending' ? '⏳ En attente' : 
-                 customDomain.request.status === 'active' ? '✅ Actif' : '❌ Rejeté' }}
-            </span>
+      <!-- Company Profile Card -->
+      <section class="settings-card profile-card">
+        <div class="card-header">
+          <div class="card-icon gradient-blue">🏢</div>
+          <div>
+            <h2>Profil Entreprise</h2>
+            <p>Personnalisez l'identité de votre marque</p>
           </div>
-          <p class="domain-message" v-if="customDomain.request.message">Note: {{ customDomain.request.message }}</p>
         </div>
-      </div>
-      
-      <!-- Request Form -->
-      <div class="domain-form" v-else>
-        <div class="form-group">
-          <label>{{ $t('dashboard.customDomain.label') }}</label>
-          <div class="domain-input-group">
-            <input 
-              v-model="customDomain.newDomain" 
-              placeholder="showroom.mon-entreprise.com" 
-              :disabled="customDomain.loading"
-            />
-            <button 
-              @click="submitDomainRequest" 
-              :disabled="customDomain.loading || !customDomain.newDomain"
-              class="btn btn-primary"
-            >
-              {{ customDomain.loading ? '...' : $t('dashboard.customDomain.submit') }}
+        
+        <form @submit.prevent="updateProfile" class="card-body">
+          <div class="profile-layout">
+            <!-- Logo Upload -->
+            <div class="logo-upload-area">
+              <div class="logo-frame" :class="{ 'has-logo': localCompanyForm.company_logo }">
+                <img 
+                  v-if="localCompanyForm.company_logo" 
+                  :src="`/storage/${localCompanyForm.company_logo}`" 
+                  alt="Logo entreprise"
+                  class="logo-image"
+                />
+                <div v-else class="logo-empty">
+                  <span class="empty-icon">📷</span>
+                  <span class="empty-text">Votre logo</span>
+                </div>
+                <label class="logo-overlay">
+                  <input type="file" @change="handleLogoChange" accept="image/*" hidden />
+                  <span class="overlay-content">
+                    <span class="overlay-icon">📷</span>
+                    <span>{{ logoFile ? logoFile.name : 'Changer' }}</span>
+                  </span>
+                </label>
+              </div>
+              <p class="upload-hint">PNG, JPG (max 1MB)</p>
+            </div>
+
+            <!-- Form Fields -->
+            <div class="profile-fields">
+              <div class="input-group">
+                <label>Nom de l'entreprise</label>
+                <input 
+                  v-model="localCompanyForm.company_name" 
+                  type="text"
+                  placeholder="Entrez le nom de votre entreprise"
+                  class="input-modern"
+                />
+              </div>
+              
+              <div class="input-group">
+                <label>Description <span class="optional">(optionnel)</span></label>
+                <textarea 
+                  v-model="localCompanyForm.company_description" 
+                  rows="4"
+                  placeholder="Décrivez votre activité..."
+                  class="input-modern textarea"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card-actions">
+            <button type="submit" class="btn-save">
+              <span class="btn-icon">💾</span>
+              Enregistrer le profil
             </button>
           </div>
-        </div>
-      </div>
-    </div>
+        </form>
+      </section>
 
-    <!-- Showroom Configuration -->
-    <div class="dashboard-card showroom-section">
-      <div class="section-header">
-        <span class="section-icon">🎨</span>
-        <h3>{{ $t('dashboard.showroom.configTitle') }}</h3>
-      </div>
-      
-      <div class="showroom-config-grid">
-        <!-- Visibility -->
-        <div class="config-col">
-          <div class="form-group">
-            <label>{{ $t('dashboard.showroom.visibilityLabel') }}</label>
-            <select v-model="localShowroomForm.showroom_visibility" class="select-modern">
-              <option value="public">🌍 {{ $t('dashboard.showroom.visibility.public') }}</option>
-              <option value="private">🔒 {{ $t('dashboard.showroom.visibility.private') }}</option>
-              <option value="password">🔑 {{ $t('dashboard.showroom.visibility.password') }}</option>
-            </select>
+      <!-- Showroom Configuration Card -->
+      <section class="settings-card showroom-card">
+        <div class="card-header">
+          <div class="card-icon gradient-purple">🎨</div>
+          <div>
+            <h2>Configuration Showroom</h2>
+            <p>Paramétrez votre vitrine de modèles 3D</p>
           </div>
-          
-          <div class="form-group">
-            <label class="switch-label">
-              <span>{{ $t('dashboard.showroom.enable') }}</span>
-              <input type="checkbox" v-model="localShowroomForm.showroom_enabled" class="toggle-switch" />
+          <div class="toggle-wrapper">
+            <span class="toggle-label">{{ localShowroomForm.showroom_enabled ? 'Actif' : 'Inactif' }}</span>
+            <label class="modern-toggle">
+              <input type="checkbox" v-model="localShowroomForm.showroom_enabled" />
+              <span class="toggle-track"></span>
             </label>
           </div>
-          
-          <!-- Public URL (for public mode) -->
-          <div v-if="localShowroomForm.showroom_visibility === 'public'" class="url-config">
-            <div class="form-group">
-              <label>{{ $t('dashboard.showroom.urlLabel') }}</label>
-              <div class="slug-input-group">
-                <span class="slug-prefix">{{ origin }}/showroom/</span>
-                <input 
-                  v-model="localShowroomForm.showroom_slug" 
-                  placeholder="mon-entreprise" 
-                  pattern="[a-z0-9-]+"
-                  class="slug-input"
-                />
+        </div>
+        
+        <div class="card-body" :class="{ 'disabled-section': !localShowroomForm.showroom_enabled }">
+          <!-- Status Banner -->
+          <div class="status-banner" :class="localShowroomForm.showroom_enabled ? 'active' : 'inactive'">
+            <span class="status-icon">{{ localShowroomForm.showroom_enabled ? '✅' : '🌙' }}</span>
+            <span class="status-text">
+              {{ localShowroomForm.showroom_enabled 
+                ? 'Votre showroom est visible par vos clients' 
+                : 'Activez le showroom pour le rendre accessible' }}
+            </span>
+          </div>
+
+          <!-- URL & Visibility Section -->
+          <div class="config-section">
+            <h3 class="section-title">🔗 Accès & Visibilité</h3>
+            
+            <div class="config-row">
+              <div class="input-group">
+                <label>Visibilité</label>
+                <div class="visibility-selector">
+                  <button 
+                    type="button"
+                    class="visibility-option"
+                    :class="{ active: localShowroomForm.showroom_visibility === 'public' }"
+                    @click="localShowroomForm.showroom_visibility = 'public'"
+                  >
+                    <span class="vis-icon">🌍</span>
+                    <span class="vis-label">Public</span>
+                  </button>
+                  <button 
+                    type="button"
+                    class="visibility-option"
+                    :class="{ active: localShowroomForm.showroom_visibility === 'private' }"
+                    @click="localShowroomForm.showroom_visibility = 'private'"
+                  >
+                    <span class="vis-icon">🔒</span>
+                    <span class="vis-label">Privé</span>
+                  </button>
+                  <button 
+                    type="button"
+                    class="visibility-option"
+                    :class="{ active: localShowroomForm.showroom_visibility === 'password' }"
+                    @click="localShowroomForm.showroom_visibility = 'password'"
+                  >
+                    <span class="vis-icon">🔑</span>
+                    <span class="vis-label">Mot de passe</span>
+                  </button>
+                </div>
               </div>
             </div>
-            <div v-if="showroomUrl" class="url-actions">
-              <div class="live-url">
-                <span class="url-badge public">🌍 {{ $t('dashboard.showroom.visibility.public') }}</span>
-                <a :href="showroomUrl" target="_blank" class="url-link">{{ showroomUrl }}</a>
+
+            <!-- Public URL Input -->
+            <div v-if="localShowroomForm.showroom_visibility === 'public'" class="url-section">
+              <div class="input-group">
+                <label>URL de votre Showroom</label>
+                <div class="url-input-wrapper">
+                  <span class="url-prefix">{{ origin }}/showroom/</span>
+                  <input 
+                    v-model="localShowroomForm.showroom_slug" 
+                    type="text"
+                    placeholder="mon-entreprise"
+                    class="slug-field"
+                  />
+                </div>
               </div>
-              <div class="url-buttons">
-                <button type="button" @click="copyShowroomUrl" class="btn-action">
-                  📋 {{ $t('dashboard.showroom.copyLink') }}
-                </button>
-                <button type="button" @click="openShowroomQR" class="btn-action">
-                  📱 {{ $t('dashboard.models.qrCode') }}
-                </button>
-                <a :href="showroomUrl" target="_blank" class="btn-action primary">
-                  🔗 {{ $t('dashboard.showroom.open') }}
-                </a>
+              
+              <div v-if="showroomUrl" class="url-preview-card">
+                <div class="preview-header">
+                  <span class="preview-badge">🌍 URL Publique</span>
+                  <a :href="showroomUrl" target="_blank" class="preview-link">{{ showroomUrl }}</a>
+                </div>
+                <div class="preview-actions">
+                  <button type="button" @click="copyShowroomUrl" class="action-btn">
+                    📋 Copier
+                  </button>
+                  <button type="button" @click="openShowroomQR" class="action-btn">
+                    📱 QR Code
+                  </button>
+                  <a :href="showroomUrl" target="_blank" class="action-btn primary">
+                    🔗 Ouvrir
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Private Link Section -->
+            <div v-if="localShowroomForm.showroom_visibility !== 'public'" class="private-section">
+              <div class="private-link-card">
+                <div class="private-header">
+                  <span class="private-badge">🔒 Lien Privé</span>
+                  <span class="private-hint">Partagez ce lien uniquement avec vos clients</span>
+                </div>
+                <div v-if="privateShowroomUrl" class="private-url-row">
+                  <input type="text" :value="privateShowroomUrl" readonly class="private-url-input" />
+                  <button type="button" @click="copyPrivateLink" class="copy-btn">
+                    📋 Copier
+                  </button>
+                </div>
+                <p v-else class="pending-notice">
+                  💡 Sauvegardez pour générer votre lien privé
+                </p>
+              </div>
+
+              <!-- Password Field -->
+              <div v-if="localShowroomForm.showroom_visibility === 'password'" class="input-group password-group">
+                <label>Mot de passe d'accès</label>
+                <input 
+                  type="password"
+                  v-model="newShowroomPassword" 
+                  placeholder="Définir un nouveau mot de passe"
+                  class="input-modern"
+                />
+                <p class="input-hint">Laissez vide pour conserver le mot de passe actuel</p>
               </div>
             </div>
           </div>
-          
-          <!-- Private Link (for private/password modes) -->
-          <div v-if="localShowroomForm.showroom_visibility !== 'public'" class="private-link-section">
-            <div class="private-link-box">
-              <div class="link-header">
-                <span class="url-badge private">🔒 {{ $t('dashboard.showroom.privateLink') }}</span>
-                <span class="link-hint">{{ $t('dashboard.showroom.privateLinkHint') }}</span>
+
+          <!-- Appearance Section -->
+          <div class="config-section">
+            <h3 class="section-title">🎨 Apparence</h3>
+            
+            <div class="appearance-grid">
+              <!-- Theme Color -->
+              <div class="input-group color-group">
+                <label>Couleur principale</label>
+                <div class="color-selector">
+                  <input type="color" v-model="localShowroomForm.theme_color" class="color-picker" />
+                  <span class="color-hex">{{ localShowroomForm.theme_color }}</span>
+                </div>
               </div>
-              <div v-if="privateShowroomUrl" class="link-row">
-                <input type="text" :value="privateShowroomUrl" readonly class="private-link-input" />
-                <button type="button" @click="copyPrivateLink" class="btn-copy">
-                  📋 {{ $t('dashboard.showroom.copy') }}
-                </button>
+
+              <!-- Banner Upload -->
+              <div class="input-group banner-group">
+                <label>Bannière <span class="optional">(optionnel)</span></label>
+                <div class="banner-upload-zone">
+                  <div v-if="localShowroomForm.showroom_banner" class="banner-preview">
+                    <img :src="`/storage/${localShowroomForm.showroom_banner}`" alt="Bannière" />
+                    <button type="button" @click="removeBanner" class="banner-remove">✕</button>
+                  </div>
+                  <label v-else class="banner-dropzone">
+                    <input type="file" @change="handleBannerChange" accept="image/*" hidden />
+                    <span class="dropzone-icon">🖼️</span>
+                    <span class="dropzone-text">{{ bannerFile ? bannerFile.name : 'Ajouter une bannière' }}</span>
+                    <span class="dropzone-hint">1200×400px recommandé</span>
+                  </label>
+                </div>
               </div>
-              <p v-else class="link-pending">
-                💡 {{ $t('dashboard.showroom.pendingLink') }}
+            </div>
+
+            <!-- Theme Selector -->
+            <div class="input-group theme-group">
+              <label>Thème de présentation</label>
+              <div class="themes-grid">
+                <div 
+                  v-for="theme in themes"
+                  :key="theme.id"
+                  class="theme-card"
+                  :class="{ active: localShowroomForm.showroom_theme === theme.id }"
+                  @click="localShowroomForm.showroom_theme = theme.id"
+                >
+                  <span class="theme-emoji">{{ theme.icon }}</span>
+                  <span class="theme-title">{{ theme.name }}</span>
+                  <span class="theme-subtitle">{{ theme.desc }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-actions">
+          <button @click="updateShowroom" class="btn-save" :disabled="showroomLoading">
+            <span class="btn-icon">{{ showroomLoading ? '⏳' : '💾' }}</span>
+            {{ showroomLoading ? 'Sauvegarde...' : 'Enregistrer le Showroom' }}
+          </button>
+        </div>
+      </section>
+
+      <!-- Enterprise Section (Enterprise Only) -->
+      <section v-if="user?.plan === 'enterprise'" class="settings-card enterprise-card">
+        <div class="card-header">
+          <div class="card-icon gradient-gold">🌐</div>
+          <div>
+            <h2>Domaine Personnalisé</h2>
+            <p>Utilisez votre propre domaine pour votre showroom</p>
+          </div>
+          <span class="enterprise-badge">Enterprise</span>
+        </div>
+        
+        <div class="card-body">
+          <!-- DNS Instructions -->
+          <div class="dns-info-card">
+            <div class="dns-icon">📋</div>
+            <div class="dns-content">
+              <strong>Configuration DNS requise</strong>
+              <code>CNAME → arviso.com</code>
+              <p>Ajoutez cet enregistrement dans les paramètres DNS de votre domaine</p>
+            </div>
+          </div>
+
+          <!-- Current Status -->
+          <div v-if="customDomain.request" class="domain-status-section">
+            <div class="domain-status-card" :class="customDomain.request.status">
+              <div class="domain-main">
+                <span class="domain-name">{{ customDomain.request.domain }}</span>
+                <span class="domain-badge" :class="customDomain.request.status">
+                  {{ customDomain.request.status === 'pending' ? '⏳ En attente de validation' : 
+                     customDomain.request.status === 'active' ? '✅ Actif' : '❌ Rejeté' }}
+                </span>
+              </div>
+              <p v-if="customDomain.request.message" class="domain-note">
+                💬 {{ customDomain.request.message }}
               </p>
             </div>
-            
-            <!-- Password Input (for password mode) -->
-            <div v-if="localShowroomForm.showroom_visibility === 'password'" class="password-section">
-              <div class="form-group">
-                <label>{{ $t('dashboard.showroom.passwordLabel') }}</label>
-                <p class="form-hint">{{ $t('dashboard.showroom.passwordHint') }}</p>
-                <input 
-                  type="password" 
-                  v-model="newShowroomPassword" 
-                  :placeholder="$t('dashboard.showroom.newPasswordPlaceholder')"
-                  minlength="4"
-                  class="password-input"
-                />
+          </div>
+
+          <!-- Request Form -->
+          <div v-else class="domain-request-form">
+            <div class="input-group">
+              <label>Votre domaine</label>
+              <div class="domain-input-row">
+                <div class="domain-input-wrapper">
+                  <span class="domain-prefix">https://</span>
+                  <input 
+                    v-model="customDomain.newDomain" 
+                    type="text"
+                    placeholder="showroom.mon-entreprise.com"
+                    class="domain-input"
+                    :disabled="customDomain.loading"
+                  />
+                </div>
+                <button 
+                  @click="submitDomainRequest" 
+                  class="btn-request"
+                  :disabled="customDomain.loading || !customDomain.newDomain"
+                >
+                  {{ customDomain.loading ? '⏳' : '🚀' }}
+                  {{ customDomain.loading ? 'Envoi...' : 'Demander' }}
+                </button>
               </div>
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- Theme Section -->
-        <div class="dashboard-card showroom-section">
-          <div class="section-header">
-            <span class="section-icon">🎨</span>
-            <h3>{{ $t('dashboard.showroom.appearance') }}</h3>
-          </div>
-          <div class="theme-config">
-            <!-- Theme Selector -->
-            <div class="form-group">
-              <label>{{ $t('dashboard.showroom.layoutLabel') || 'Mise en page' }}</label>
-              <div class="theme-selector">
-                <div 
-                  class="theme-option" 
-                  :class="{ active: localShowroomForm.showroom_theme === 'grid' }"
-                  @click="localShowroomForm.showroom_theme = 'grid'"
-                >
-                  <span class="theme-icon">📦</span>
-                  <span class="theme-name">Grille</span>
-                  <span class="theme-desc">Classique</span>
-                </div>
-                <div 
-                  class="theme-option"
-                  :class="{ active: localShowroomForm.showroom_theme === 'hero' }"
-                  @click="localShowroomForm.showroom_theme = 'hero'"
-                >
-                  <span class="theme-icon">✨</span>
-                  <span class="theme-name">Vitrine</span>
-                  <span class="theme-desc">Star</span>
-                </div>
-                <div 
-                  class="theme-option"
-                  :class="{ active: localShowroomForm.showroom_theme === 'list' }"
-                  @click="localShowroomForm.showroom_theme = 'list'"
-                >
-                  <span class="theme-icon">📝</span>
-                  <span class="theme-name">Liste</span>
-                  <span class="theme-desc">B2B</span>
-                </div>
-                <!-- New Premium Themes -->
-                <div 
-                  class="theme-option"
-                  :class="{ active: localShowroomForm.showroom_theme === 'carousel' }"
-                  @click="localShowroomForm.showroom_theme = 'carousel'"
-                >
-                  <span class="theme-icon">🎠</span>
-                  <span class="theme-name">Carousel</span>
-                  <span class="theme-desc">Slide</span>
-                </div>
-                <div 
-                  class="theme-option"
-                  :class="{ active: localShowroomForm.showroom_theme === 'immersive' }"
-                  @click="localShowroomForm.showroom_theme = 'immersive'"
-                >
-                  <span class="theme-icon">🏛️</span>
-                  <span class="theme-name">Immersif</span>
-                  <span class="theme-desc">3D Scene</span>
-                </div>
-                 <div 
-                  class="theme-option"
-                  :class="{ active: localShowroomForm.showroom_theme === 'technical' }"
-                  @click="localShowroomForm.showroom_theme = 'technical'"
-                >
-                  <span class="theme-icon">🔬</span>
-                  <span class="theme-name">Tech</span>
-                  <span class="theme-desc">Pro</span>
-                </div>
-                 <div 
-                  class="theme-option"
-                  :class="{ active: localShowroomForm.showroom_theme === 'storytelling' }"
-                  @click="localShowroomForm.showroom_theme = 'storytelling'"
-                >
-                  <span class="theme-icon">📚</span>
-                  <span class="theme-name">Story</span>
-                  <span class="theme-desc">Editorial</span>
-                </div>
-                 <div 
-                  class="theme-option"
-                  :class="{ active: localShowroomForm.showroom_theme === 'instagram' }"
-                  @click="localShowroomForm.showroom_theme = 'instagram'"
-                >
-                  <span class="theme-icon">📱</span>
-                  <span class="theme-name">Insta</span>
-                  <span class="theme-desc">Visual</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>{{ $t('dashboard.showroom.themeColor') }}</label>
-              <div class="color-picker-wrapper">
-                <input type="color" v-model="localShowroomForm.theme_color" class="color-input" />
-                <span class="color-value">{{ localShowroomForm.theme_color }}</span>
-              </div>
-            </div>
-            
-            <div class="form-group">
-              <label>{{ $t('dashboard.showroom.bannerLabel') }}</label>
-              <div class="banner-upload">
-                <div v-if="localShowroomForm.showroom_banner" class="banner-preview">
-                  <img :src="`/storage/${localShowroomForm.showroom_banner}`" alt="Banner" />
-                  <button type="button" @click="removeBanner" class="btn-remove-banner">✕</button>
-                </div>
-                <label class="banner-upload-btn">
-                  <input type="file" @change="handleBannerChange" accept="image/*" hidden />
-                  <span>{{ bannerFile ? bannerFile.name : (localShowroomForm.showroom_banner ? '📷 ' + $t('dashboard.showroom.changeBanner') : '➕ ' + $t('dashboard.showroom.addBanner')) }}</span>
-                </label>
-                <p class="help-text">JPG, PNG (max 2MB). Ideal: 1200x400px</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <div class="showroom-actions">
-        <button @click="updateShowroom" class="btn btn-primary" :disabled="showroomLoading">
-          {{ showroomLoading ? '...' : '💾 ' + $t('dashboard.showroom.save') }}
-        </button>
-      </div>
     </div>
   </div>
 </template>
@@ -309,6 +361,18 @@ const { t } = useI18n()
 const toast = useToast()
 const { fetchUser } = useAuth()
 
+// Theme options
+const themes = [
+  { id: 'grid', icon: '📦', name: 'Grille', desc: 'Classique' },
+  { id: 'hero', icon: '✨', name: 'Vitrine', desc: 'Mise en avant' },
+  { id: 'list', icon: '📝', name: 'Liste', desc: 'Professionnel' },
+  { id: 'carousel', icon: '🎠', name: 'Carousel', desc: 'Défilement' },
+  { id: 'immersive', icon: '🏛️', name: 'Immersif', desc: 'Expérience 3D' },
+  { id: 'technical', icon: '🔬', name: 'Technique', desc: 'Détaillé' },
+  { id: 'storytelling', icon: '📚', name: 'Story', desc: 'Éditorial' },
+  { id: 'instagram', icon: '📱', name: 'Social', desc: 'Visuel' }
+]
+
 // State
 const localCompanyForm = ref({
   company_name: '',
@@ -321,7 +385,7 @@ const localShowroomForm = ref({
   showroom_slug: '',
   showroom_visibility: 'public',
   showroom_private_token: '',
-  showroom_password: '', // Never show password
+  showroom_password: '',
   showroom_theme: 'grid',
   theme_color: '#6366f1',
   showroom_banner: ''
@@ -332,7 +396,6 @@ const bannerFile = ref<File | null>(null)
 const newShowroomPassword = ref('')
 const showroomLoading = ref(false)
 
-// Custom Domain
 const customDomain = ref<{ request: any; newDomain: string; loading: boolean }>({
   request: null,
   newDomain: '',
@@ -349,7 +412,6 @@ onMounted(async () => {
   }
 })
 
-// Sync on user change
 watch(() => props.user, (newUser) => {
   if (newUser) syncLocalForms()
 }, { deep: true })
@@ -368,7 +430,7 @@ const syncLocalForms = () => {
     showroom_slug: props.user.showroom_slug || '',
     showroom_visibility: props.user.showroom_visibility || 'public',
     showroom_private_token: props.user.showroom_private_token || '',
-    showroom_password: '', // Never show password
+    showroom_password: '',
     theme_color: props.user.theme_color || '#6366f1',
     showroom_banner: props.user.showroom_banner || '',
     showroom_theme: props.user.showroom_theme || 'grid'
@@ -409,16 +471,15 @@ const updateProfile = async () => {
       body: formData
     })
     
-    toast.success(t('dashboard.profile.success'))
+    toast.success('Profil mis à jour avec succès !')
     logoFile.value = null
-    await fetchUser() // Refresh global user state
+    await fetchUser()
     emit('refresh')
   } catch (e: any) {
-    toast.error(t('dashboard.profile.error'))
+    toast.error('Erreur lors de la mise à jour du profil')
   }
 }
 
-// Showroom Actions
 const handleBannerChange = (e: Event) => {
   const file = (e.target as HTMLInputElement).files?.[0]
   if (file) bannerFile.value = file
@@ -432,9 +493,9 @@ const removeBanner = async () => {
     })
     localShowroomForm.value.showroom_banner = ''
     await fetchUser()
-    toast.success(t('dashboard.banner.deleted'))
+    toast.success('Bannière supprimée')
   } catch (e) {
-    toast.error(t('dashboard.banner.deleteError'))
+    toast.error('Erreur lors de la suppression')
   }
 }
 
@@ -465,13 +526,13 @@ const updateShowroom = async () => {
       localShowroomForm.value.showroom_private_token = result.private_link.split('/').pop() || ''
     }
 
-    toast.success(t('dashboard.showroom.success'))
+    toast.success('Showroom mis à jour avec succès !')
     bannerFile.value = null
     newShowroomPassword.value = ''
     await fetchUser()
     emit('refresh')
   } catch (e) {
-    toast.error(t('dashboard.showroom.error'))
+    toast.error('Erreur lors de la mise à jour du showroom')
   } finally {
     showroomLoading.value = false
   }
@@ -500,7 +561,6 @@ const openShowroomQR = () => {
   })
 }
 
-// Custom Domain
 const fetchCustomDomain = async () => {
   try {
     const response = await useApi<any>('/api/custom-domain/status')
@@ -522,9 +582,9 @@ const submitDomainRequest = async () => {
     })
     customDomain.value.request = response.request
     customDomain.value.newDomain = ''
-    toast.success(t('dashboard.customDomain.success'))
+    toast.success('Demande de domaine envoyée !')
   } catch (e: any) {
-    toast.error(e.data?.error || t('dashboard.customDomain.error'))
+    toast.error(e.data?.error || 'Erreur lors de la demande')
   } finally {
     customDomain.value.loading = false
   }
@@ -532,447 +592,1066 @@ const submitDomainRequest = async () => {
 </script>
 
 <style scoped>
-/* Copied styles from dashboard/index.vue */
-.dashboard-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 30px;
-  height: 100%;
-}
+/* ============================================
+   SETTINGS PAGE - PREMIUM DESIGN
+   ============================================ */
 
-.dashboard-card h2 {
-  font-size: 20px;
-  margin-top: 0;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 15px;
-}
-
-.company-layout {
-  display: flex;
-  gap: 30px;
-}
-
-.logo-section {
+.settings-page {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  width: 150px;
+  gap: 32px;
 }
 
-.logo-container {
-  width: 120px;
-  height: 120px;
-  border-radius: 20px;
+/* Page Header */
+.settings-header {
+  margin-bottom: 8px;
+}
+
+.header-content h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-subtitle {
+  color: var(--text-muted);
+  font-size: 15px;
+  margin: 0;
+}
+
+/* Settings Grid */
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ============================================
+   CARDS BASE STYLING
+   ============================================ */
+
+.settings-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--glass-border);
+  transition: all 0.3s ease;
+}
+
+.settings-card:hover {
+  border-color: rgba(255,255,255,0.15);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+/* Card Header */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.1);
+}
+
+.card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  font-size: 24px;
+  flex-shrink: 0;
 }
 
-.logo-preview {
+.gradient-blue {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.gradient-purple {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.gradient-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.card-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: white;
+}
+
+.card-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 0 0;
+}
+
+/* Card Body */
+.card-body {
+  padding: 28px;
+  transition: opacity 0.3s;
+}
+
+.card-body.disabled-section {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Card Actions */
+.card-actions {
+  padding: 20px 28px;
+  background: rgba(0,0,0,0.1);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ============================================
+   FORM ELEMENTS
+   ============================================ */
+
+.input-group {
+  margin-bottom: 24px;
+}
+
+.input-group:last-child {
+  margin-bottom: 0;
+}
+
+.input-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+  margin-bottom: 10px;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.input-modern {
+  width: 100%;
+  padding: 14px 18px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.input-modern:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: rgba(0,0,0,0.4);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.input-modern::placeholder {
+  color: rgba(255,255,255,0.3);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.5;
+}
+
+.input-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* ============================================
+   PROFILE CARD SPECIFIC
+   ============================================ */
+
+.profile-layout {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.logo-upload-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-frame {
+  width: 140px;
+  height: 140px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+  border: 2px dashed rgba(255,255,255,0.2);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.logo-frame:hover {
+  border-color: var(--primary);
+  border-style: solid;
+}
+
+.logo-frame.has-logo {
+  border-style: solid;
+  border-color: rgba(255,255,255,0.1);
+}
+
+.logo-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.logo-icon {
-  font-size: 40px;
+.logo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+}
+
+.empty-icon {
+  font-size: 32px;
   opacity: 0.5;
 }
 
-.logo-upload-btn {
+.empty-text {
   font-size: 12px;
-  color: var(--primary);
-  cursor: pointer;
-  text-align: center;
-}
-
-.fields-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
   color: var(--text-muted);
 }
 
-.form-group input, 
-.form-group textarea, 
-.form-group select {
-  width: 100%;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  color: white;
-  font-family: inherit;
-  font-size: 14px;
-}
-
-.btn-primary {
-  padding: 10px 20px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
+.logo-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
   cursor: pointer;
-  align-self: flex-start;
 }
 
-.enterprise-section {
-  border-color: #f59e0b;
-  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.1);
-  margin-top: 30px;
+.logo-frame:hover .logo-overlay {
+  opacity: 1;
 }
 
-.enterprise-badge {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+.overlay-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   color: white;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 800;
-  vertical-align: middle;
-  margin-left: 8px;
+  font-size: 13px;
 }
 
-.domain-status-card {
-  background: rgba(255, 255, 255, 0.05);
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid var(--glass-border);
-}
-
-.domain-status-card.active { border-color: #10b981; }
-.domain-status-card.rejected { border-color: #ef4444; }
-
-.domain-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.domain-url {
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.domain-badge {
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 20px;
-  background: rgba(0, 0, 0, 0.3);
-}
-
-.domain-input-group {
-  display: flex;
-  gap: 10px;
-}
-
-/* Showroom Section */
-.showroom-section {
-  margin-top: 30px;
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-
-.section-icon {
+.overlay-icon {
   font-size: 24px;
 }
 
-.showroom-config-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
+.upload-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
 }
 
-.switch-label {
+.profile-fields {
+  flex: 1;
+}
+
+/* ============================================
+   SHOWROOM CARD SPECIFIC
+   ============================================ */
+
+.toggle-wrapper {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 12px;
-  cursor: pointer;
 }
 
-.toggle-switch {
-  width: 40px;
-  height: 20px;
-  appearance: none;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
+.toggle-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.modern-toggle {
   position: relative;
-  transition: all 0.3s;
+  display: inline-block;
+}
+
+.modern-toggle input {
+  display: none;
+}
+
+.toggle-track {
+  display: block;
+  width: 52px;
+  height: 28px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 28px;
   cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
 }
 
-.toggle-switch:checked {
-  background: var(--primary);
-}
-
-.toggle-switch::after {
+.toggle-track::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
   background: white;
   border-radius: 50%;
-  transition: all 0.3s;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
-.toggle-switch:checked::after {
-  transform: translateX(20px);
+.modern-toggle input:checked + .toggle-track {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
 }
 
-.slug-input-group {
+.modern-toggle input:checked + .toggle-track::after {
+  transform: translateX(24px);
+}
+
+/* Status Banner */
+.status-banner {
   display: flex;
   align-items: center;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  padding: 0 12px;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 28px;
+  font-size: 14px;
 }
 
-.slug-prefix {
+.status-banner.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+
+.status-banner.inactive {
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-muted);
+}
+
+.status-icon {
+  font-size: 18px;
+}
+
+/* Config Sections */
+.config-section {
+  margin-bottom: 32px;
+}
+
+.config-section:last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  margin: 0 0 20px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Visibility Selector */
+.visibility-selector {
+  display: flex;
+  gap: 12px;
+}
+
+.visibility-option {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px;
+  background: rgba(0,0,0,0.2);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: white;
+}
+
+.visibility-option:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.visibility-option.active {
+  background: rgba(99, 102, 241, 0.15);
+  border-color: var(--primary);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+}
+
+.vis-icon {
+  font-size: 28px;
+}
+
+.vis-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* URL Section */
+.url-section {
+  margin-top: 24px;
+}
+
+.url-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 0 18px;
+  transition: all 0.2s ease;
+}
+
+.url-input-wrapper:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.url-prefix {
   color: var(--text-muted);
   font-size: 14px;
   white-space: nowrap;
 }
 
-.slug-input {
-  border: none !important;
-  background: transparent !important;
-  padding-left: 0 !important;
+.slug-field {
+  flex: 1;
+  padding: 14px 8px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 14px;
 }
 
-.url-actions {
-  margin-top: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  padding: 16px;
-  border-radius: 12px;
+.slug-field:focus {
+  outline: none;
 }
 
-.live-url {
+/* URL Preview Card */
+.url-preview-card {
+  margin-top: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 16px;
+}
+
+.preview-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.url-badge {
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  font-weight: 700;
-}
-
-.url-badge.public { background: #10b981; color: white; }
-.url-badge.private { background: #f59e0b; color: white; }
-
-.url-link {
+.preview-badge {
+  background: rgba(99, 102, 241, 0.2);
   color: var(--primary);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.preview-link {
+  color: white;
   text-decoration: none;
-  font-weight: 500;
+  font-size: 14px;
   word-break: break-all;
 }
 
-.url-buttons {
+.preview-link:hover {
+  text-decoration: underline;
+}
+
+.preview-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-btn:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+  border-color: transparent;
+}
+
+.action-btn.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* Private Section */
+.private-section {
+  margin-top: 24px;
+}
+
+.private-link-card {
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.private-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.private-badge {
+  background: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.private-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.private-url-row {
   display: flex;
   gap: 10px;
 }
 
-.btn-action {
-  padding: 6px 12px;
-  border: 1px solid var(--glass-border);
-  background: transparent;
-  color: white;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  text-decoration: none;
-}
-
-.btn-action.primary {
-  background: var(--primary);
-  border-color: var(--primary);
-}
-
-.theme-selector {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap; 
-}
-
-.theme-option {
+.private-url-input {
   flex: 1;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-family: monospace;
+}
+
+.copy-btn {
+  padding: 12px 20px;
+  background: rgba(245, 158, 11, 0.2);
+  border: none;
+  border-radius: 10px;
+  color: #f59e0b;
+  font-size: 13px;
   cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.copy-btn:hover {
+  background: rgba(245, 158, 11, 0.3);
+}
+
+.pending-notice {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+.password-group {
+  margin-top: 20px;
+}
+
+/* Appearance Grid */
+.appearance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+/* Color Selector */
+.color-group {
+  margin-bottom: 0;
+}
+
+.color-selector {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+}
+
+.color-picker {
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.color-hex {
+  font-family: monospace;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Banner Upload */
+.banner-group {
+  margin-bottom: 0;
+}
+
+.banner-upload-zone {
+  border: 2px dashed rgba(255,255,255,0.15);
+  border-radius: 16px;
+  overflow: hidden;
   transition: all 0.2s;
 }
 
-.theme-option:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.theme-option.active {
-  background: rgba(99, 102, 241, 0.1);
+.banner-upload-zone:hover {
   border-color: var(--primary);
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
-}
-
-.theme-icon {
-  font-size: 24px;
-}
-
-.theme-name {
-  font-weight: 600;
-  font-size: 14px;
-  color: white;
-}
-
-.theme-desc {
-  font-size: 10px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-.private-link-box {
-  background: rgba(245, 158, 11, 0.05);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-  border-radius: 12px;
-  padding: 16px;
-  margin-top: 16px;
-}
-
-.link-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.link-row {
-  display: flex;
-  gap: 8px;
-}
-
-.private-link-input {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-  color: var(--text-muted);
-  font-size: 12px;
-  padding: 8px;
-  border-radius: 6px;
-  flex: 1;
-}
-
-.btn-copy {
-  padding: 0 12px;
-  background: rgba(245, 158, 11, 0.2);
-  border: none;
-  color: #f59e0b;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.color-picker-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.color-input {
-  width: 50px !important;
-  height: 40px;
-  padding: 0 !important;
-  border: none !important;
-  background: transparent !important;
-  cursor: pointer;
-}
-
-.banner-upload {
-  border: 2px dashed var(--glass-border);
-  border-radius: 12px;
-  padding: 20px;
-  text-align: center;
 }
 
 .banner-preview {
   position: relative;
-  margin-bottom: 12px;
 }
 
 .banner-preview img {
   width: 100%;
-  height: 100px;
+  height: 120px;
   object-fit: cover;
-  border-radius: 8px;
 }
 
-.btn-remove-banner {
+.banner-remove {
   position: absolute;
-  top: 5px;
-  right: 5px;
-  background: rgba(0, 0, 0, 0.5);
-  color: white;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
   border: none;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  color: white;
   cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
 }
 
-.banner-upload-btn {
-  display: inline-block;
-  padding: 8px 16px;
-  background: var(--glass-border);
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
+.banner-remove:hover {
+  background: #ef4444;
 }
 
-.help-text {
-  font-size: 10px;
-  color: var(--text-muted);
-  margin-top: 8px;
-}
-
-.showroom-actions {
-  margin-top: 30px;
+.banner-dropzone {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.banner-dropzone:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+.dropzone-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.dropzone-text {
+  font-size: 14px;
+  color: white;
+  margin-bottom: 4px;
+}
+
+.dropzone-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Themes Grid */
+.theme-group {
+  margin-bottom: 0;
+}
+
+.themes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  background: rgba(0,0,0,0.2);
+  border: 2px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.15);
+  transform: translateY(-2px);
+}
+
+.theme-card.active {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.08) 100%);
+  border-color: var(--primary);
+  box-shadow: 0 0 24px rgba(99, 102, 241, 0.2);
+}
+
+.theme-emoji {
+  font-size: 32px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.theme-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.theme-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ============================================
+   ENTERPRISE CARD SPECIFIC
+   ============================================ */
+
+.enterprise-card {
+  border-color: rgba(245, 158, 11, 0.3);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(255,255,255,0.02) 100%);
+}
+
+.enterprise-badge {
+  margin-left: auto;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+/* DNS Info Card */
+.dns-info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+.dns-icon {
+  font-size: 28px;
+}
+
+.dns-content {
+  flex: 1;
+}
+
+.dns-content strong {
+  display: block;
+  font-size: 14px;
+  color: white;
+  margin-bottom: 8px;
+}
+
+.dns-content code {
+  display: inline-block;
+  padding: 6px 12px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 14px;
+  color: #60a5fa;
+  margin-bottom: 8px;
+}
+
+.dns-content p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Domain Status */
+.domain-status-section {
+  margin-bottom: 20px;
+}
+
+.domain-status-card {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03);
+}
+
+.domain-status-card.pending {
+  border-color: rgba(245, 158, 11, 0.3);
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.domain-status-card.active {
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.domain-status-card.rejected {
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.domain-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.domain-name {
+  font-family: monospace;
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+}
+
+.domain-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.domain-badge.pending { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+.domain-badge.active { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.domain-badge.rejected { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+.domain-note {
+  margin: 16px 0 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Domain Request Form */
+.domain-input-row {
+  display: flex;
+  gap: 12px;
+}
+
+.domain-input-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  padding: 0 18px;
+  transition: all 0.2s;
+}
+
+.domain-input-wrapper:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.domain-prefix {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.domain-input {
+  flex: 1;
+  padding: 14px 8px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 14px;
+}
+
+.domain-input:focus {
+  outline: none;
+}
+
+.btn-request {
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.btn-request:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+}
+
+.btn-request:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+.btn-save:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+}
+
+.btn-save:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-icon {
+  font-size: 16px;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 900px) {
+  .themes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .appearance-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
-  .company-layout, .showroom-config-grid {
+  .profile-layout {
     flex-direction: column;
+    align-items: center;
+  }
+  
+  .logo-upload-area {
+    margin-bottom: 24px;
+  }
+  
+  .visibility-selector {
+    flex-direction: column;
+  }
+  
+  .card-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  
+  .toggle-wrapper {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+  
+  .domain-input-row {
+    flex-direction: column;
+  }
+  
+  .btn-request {
+    width: 100%;
+    justify-content: center;
   }
 }
 </style>
