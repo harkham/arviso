@@ -315,8 +315,11 @@
         </div>
       </section>
 
-      <!-- Enterprise Section (Enterprise Only) -->
-      <section v-if="user?.plan === 'enterprise'" class="settings-card enterprise-card">
+      <!-- Enterprise Section (Teaser for non-Enterprise) -->
+      <section 
+        class="settings-card enterprise-card"
+        :class="{ locked: user?.plan !== 'enterprise' }"
+      >
         <div class="card-header">
           <div class="card-icon gradient-gold">🌐</div>
           <div>
@@ -327,61 +330,68 @@
         </div>
         
         <div class="card-body">
-          <!-- DNS Instructions -->
-          <div class="dns-info-card">
-            <div class="dns-icon">📋</div>
-            <div class="dns-content">
-              <strong>{{ $t('dashboard.customDomain.dnsTitle') }}</strong>
-              <code>CNAME → arviso.com</code>
-              <p>{{ $t('dashboard.customDomain.dnsHint') }}</p>
-            </div>
+          <!-- Locked Overlay -->
+          <div v-if="user?.plan !== 'enterprise'" class="enterprise-overlay">
+            <p>{{ $t('dashboard.customDomain.upgradePrompt') }}</p>
           </div>
 
-          <!-- Current Status -->
-          <div v-if="customDomain.request" class="domain-status-section">
-            <div class="domain-status-card" :class="customDomain.request.status">
-              <div class="domain-main">
-                <span class="domain-name">{{ customDomain.request.domain }}</span>
-                <span class="domain-badge" :class="customDomain.request.status">
-                  {{ customDomain.request.status === 'pending' ? '⏳ ' + $t('dashboard.customDomain.pending') : 
-                     customDomain.request.status === 'active' ? '✅ ' + $t('dashboard.customDomain.active') : '❌ ' + $t('dashboard.customDomain.rejected') }}
-                </span>
-              </div>
-              <p v-if="customDomain.request.message" class="domain-note">
-                💬 {{ customDomain.request.message }}
-              </p>
-              
-              <div class="domain-actions-footer">
-                <button @click="resetDomainRequest" class="btn-change-domain">
-                  🔄 {{ $t('dashboard.customDomain.change') }}
-                </button>
+          <div class="enterprise-content">
+            <!-- DNS Instructions -->
+            <div class="dns-info-card">
+              <div class="dns-icon">📋</div>
+              <div class="dns-content">
+                <strong>{{ $t('dashboard.customDomain.dnsTitle') }}</strong>
+                <code>CNAME → arviso.com</code>
+                <p>{{ $t('dashboard.customDomain.dnsHint') }}</p>
               </div>
             </div>
-          </div>
 
-          <!-- Request Form -->
-          <div v-else class="domain-request-form">
-            <div class="input-group">
-              <label>{{ $t('dashboard.customDomain.label') }}</label>
-              <div class="domain-input-row">
-                <div class="domain-input-wrapper">
-                  <span class="domain-prefix">https://</span>
-                  <input 
-                    v-model="customDomain.newDomain" 
-                    type="text"
-                    :placeholder="$t('dashboard.customDomain.placeholder')"
-                    class="domain-input"
-                    :disabled="customDomain.loading"
-                  />
+            <!-- Current Status -->
+            <div v-if="customDomain.request" class="domain-status-section">
+              <div class="domain-status-card" :class="customDomain.request.status">
+                <div class="domain-main">
+                  <span class="domain-name">{{ customDomain.request.domain }}</span>
+                  <span class="domain-badge" :class="customDomain.request.status">
+                    {{ customDomain.request.status === 'pending' ? '⏳ ' + $t('dashboard.customDomain.pending') : 
+                       customDomain.request.status === 'active' ? '✅ ' + $t('dashboard.customDomain.active') : '❌ ' + $t('dashboard.customDomain.rejected') }}
+                  </span>
                 </div>
-                <button 
-                  @click="submitDomainRequest" 
-                  class="btn-request"
-                  :disabled="customDomain.loading || !customDomain.newDomain"
-                >
-                  {{ customDomain.loading ? '⏳' : '🚀' }}
-                  {{ customDomain.loading ? $t('dashboard.customDomain.sending') : $t('dashboard.customDomain.submit') }}
-                </button>
+                <p v-if="customDomain.request.message" class="domain-note">
+                  💬 {{ customDomain.request.message }}
+                </p>
+                
+                <div class="domain-actions-footer">
+                  <button @click="resetDomainRequest" class="btn-change-domain">
+                    🔄 {{ $t('dashboard.customDomain.change') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Request Form -->
+            <div v-else class="domain-request-form">
+              <div class="input-group">
+                <label>{{ $t('dashboard.customDomain.label') }}</label>
+                <div class="domain-input-row">
+                  <div class="domain-input-wrapper">
+                    <span class="domain-prefix">https://</span>
+                    <input 
+                      v-model="customDomain.newDomain" 
+                      type="text"
+                      :placeholder="$t('dashboard.customDomain.placeholder')"
+                      class="domain-input"
+                      :disabled="customDomain.loading"
+                    />
+                  </div>
+                  <button 
+                    @click="submitDomainRequest" 
+                    class="btn-request"
+                    :disabled="customDomain.loading || !customDomain.newDomain"
+                  >
+                    {{ customDomain.loading ? '⏳' : '🚀' }}
+                    {{ customDomain.loading ? $t('dashboard.customDomain.sending') : $t('dashboard.customDomain.submit') }}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1658,6 +1668,41 @@ const resetDomainRequest = () => {
 .btn-change-domain:hover {
   background: rgba(255,255,255,0.1);
   border-color: rgba(255,255,255,0.3);
+}
+
+/* Enterprise Teaser */
+.enterprise-card.locked {
+  position: relative;
+  overflow: hidden;
+}
+
+.enterprise-card.locked .enterprise-content {
+  filter: blur(4px);
+  pointer-events: none;
+  opacity: 0.5;
+  user-select: none;
+}
+
+.enterprise-overlay {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 90%;
+  text-align: center;
+}
+
+.enterprise-overlay p {
+  background: rgba(15, 23, 42, 0.9);
+  padding: 16px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  display: inline-block;
+  backdrop-filter: blur(8px);
 }
 
 .domain-main {

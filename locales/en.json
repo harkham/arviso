@@ -185,7 +185,7 @@
         "tabs": {
             "products": "Products",
             "stats": "Stats",
-            "settings": "Settings",
+            "settings": "Configuration",
             "showroom": "Showroom"
         },
         "stats": {
@@ -214,10 +214,11 @@
             "pending": "Pending validation",
             "active": "Active",
             "rejected": "Rejected",
-            "change": "Change Domain"
+            "change": "Change Domain",
+            "upgradePrompt": "Upgrade to ENTERPRISE for your own custom domain 🌐"
         },
         "settings": {
-            "title": "Settings",
+            "title": "Configuration",
             "subtitle": "Configure your company profile and customize your showroom",
             "profile": {
                 "title": "Company Profile",
@@ -581,7 +582,8 @@
                 "cancel": "Cancel",
                 "success": "Your request has been sent!",
                 "error": "Error sending request",
-                "warning": "Please fill in your name and email"
+                "warning": "Please fill in your name and email",
+                "upgradePrompt": "Upgrade to ENTERPRISE for your own custom domain 🌐"
             },
             "footer": {
                 "poweredBy": "Powered by"
