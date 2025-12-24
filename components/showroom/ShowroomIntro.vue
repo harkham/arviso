@@ -3,149 +3,225 @@
     class="fixed inset-0 z-[100] bg-black text-white flex flex-col items-center justify-center overflow-hidden font-mono select-none"
     @click="skip"
   >
-    <!-- Background Grid Effect -->
-    <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_100%)] pointer-events-none"></div>
+    <!-- 3D Container -->
+    <div ref="canvasContainer" class="absolute inset-0 z-0"></div>
 
-    <div class="relative z-10 flex flex-col items-center gap-8">
-      <!-- Company Logo -->
-      <div class="relative group">
-        <div class="absolute -inset-10 bg-[var(--theme-color)]/20 blur-[50px] rounded-full opacity-0 animate-pulse-glow"></div>
-        <img 
-          v-if="showroom.company.logo" 
-          :src="`/storage/${showroom.company.logo}`" 
-          class="h-24 w-auto invert relative z-10 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)] animate-logo-reveal"
-        />
-        <h1 v-else class="text-5xl font-bold uppercase tracking-[0.2em] relative z-10 animate-logo-reveal">
-          {{ showroom.company.name }}
-        </h1>
-      </div>
+    <!-- Flash Overlay -->
+    <div 
+      class="absolute inset-0 z-10 bg-white pointer-events-none transition-opacity duration-300 ease-out"
+      :class="whiteFlash ? 'opacity-100' : 'opacity-0'"
+    ></div>
 
-      <!-- AR Icon Animation -->
-      <div class="relative w-16 h-16 flex items-center justify-center opacity-0 animate-icon-reveal">
-        <!-- Cube -->
-        <div class="ar-cube">
-          <div class="face front"></div>
-          <div class="face back"></div>
-          <div class="face right"></div>
-          <div class="face left"></div>
-          <div class="face top"></div>
-          <div class="face bottom"></div>
-        </div>
-        <!-- Scan Line -->
-        <div class="absolute w-[120%] h-[2px] bg-[var(--theme-color)] shadow-[0_0_10px_var(--theme-color)] animate-scan"></div>
-        <!-- Rings -->
-        <div class="absolute inset-0 border border-[var(--theme-color)] rounded-full animate-ping-slow opacity-20"></div>
-      </div>
-
-      <div class="text-[10px] tracking-[0.5em] text-slate-500 opacity-0 animate-text-reveal mt-4">
-        INITIALIZING AR EXPERIENCE
+    <!-- Final Logo Reveal (HTML) -->
+    <div 
+      class="absolute z-20 flex flex-col items-center gap-6 transition-all duration-1000 ease-out"
+      :class="logoVisible ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-150 blur-xl'"
+    >
+      <img 
+        v-if="showroom.company.logo" 
+        :src="`/storage/${showroom.company.logo}`" 
+        class="h-32 w-auto invert drop-shadow-[0_0_30px_rgba(255,255,255,0.8)]"
+      />
+      <h1 v-else class="text-6xl font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400 drop-shadow-2xl">
+        {{ showroom.company.name }}
+      </h1>
+      
+      <div class="flex flex-col items-center gap-2">
+        <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-[var(--theme-color)] to-transparent"></div>
+        <div class="text-xs tracking-[0.8em] text-[var(--theme-color)] font-bold">IMMERSIVE EXPERIENCE</div>
       </div>
     </div>
+
+    <!-- Skip Button (Subtle) -->
+    <button class="absolute bottom-8 text-neutral-600 text-[10px] tracking-widest hover:text-white transition-colors z-30 uppercase">
+      Click to Skip
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import * as THREE from 'three'
 
 const props = defineProps<{
   showroom: any
 }>()
 
 const emit = defineEmits(['complete'])
+const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
+
+// State
+const canvasContainer = ref<HTMLElement | null>(null)
+const whiteFlash = ref(false)
+const logoVisible = ref(false)
+
+// Three.js Vars
+let scene: THREE.Scene
+let camera: THREE.PerspectiveCamera
+let renderer: THREE.WebGLRenderer
+let frameId: number
+let clock: THREE.Clock
+
+// Objects
+let hypercubeGroup: THREE.Group
+let tunnelParticles: THREE.Points
+
+// Timeline
+let phase = 'approach' // approach, dive, reveal
 
 const skip = () => {
   emit('complete')
 }
 
-onMounted(() => {
-  // Auto complete after animation
+const initThree = () => {
+  if (!canvasContainer.value) return
+
+  // 1. Scene
+  scene = new THREE.Scene()
+  scene.fog = new THREE.FogExp2(0x000000, 0.05)
+  clock = new THREE.Clock()
+
+  // 2. Camera
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000)
+  camera.position.z = 10 
+
+  // 3. Renderer
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer.setSize(window.innerWidth, window.innerHeight)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  canvasContainer.value.appendChild(renderer.domElement)
+
+  // 4. Hypercube (Nested Cubes)
+  hypercubeGroup = new THREE.Group()
+  
+  // Outer Cube
+  const geo1 = new THREE.BoxGeometry(2, 2, 2)
+  const edges1 = new THREE.EdgesGeometry(geo1)
+  const mat1 = new THREE.LineBasicMaterial({ color: themeColor.value, opacity: 0.5, transparent: true })
+  const cube1 = new THREE.LineSegments(edges1, mat1)
+  hypercubeGroup.add(cube1)
+
+  // Middle Cube (Rotated)
+  const geo2 = new THREE.BoxGeometry(1.4, 1.4, 1.4)
+  const edges2 = new THREE.EdgesGeometry(geo2)
+  const mat2 = new THREE.LineBasicMaterial({ color: 0xffffff, opacity: 0.3, transparent: true })
+  const cube2 = new THREE.LineSegments(edges2, mat2)
+  cube2.rotation.set(Math.PI/4, Math.PI/4, 0)
+  hypercubeGroup.add(cube2)
+
+  // Inner Core
+  const geo3 = new THREE.IcosahedronGeometry(0.5, 0)
+  const mat3 = new THREE.MeshBasicMaterial({ color: themeColor.value, wireframe: true })
+  const cube3 = new THREE.Mesh(geo3, mat3)
+  hypercubeGroup.add(cube3)
+
+  scene.add(hypercubeGroup)
+
+  // 5. Tunnel Particles
+  const particlesGeo = new THREE.BufferGeometry()
+  const pCount = 2000
+  const pPos = new Float32Array(pCount * 3)
+  for(let i=0; i<pCount * 3; i++) {
+    pPos[i] = (Math.random() - 0.5) * 40 // Wide spread
+  }
+  particlesGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3))
+  const particlesMat = new THREE.PointsMaterial({
+    size: 0.05,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.4
+  })
+  tunnelParticles = new THREE.Points(particlesGeo, particlesMat)
+  scene.add(tunnelParticles)
+
+  // Start Animation
+  animate()
+  startTimeline()
+}
+
+const animate = () => {
+  frameId = requestAnimationFrame(animate)
+  const time = clock.getElapsedTime()
+  const delta = clock.getDelta()
+
+  // Cube Rotation
+  if (hypercubeGroup) {
+    hypercubeGroup.rotation.x += 0.005
+    hypercubeGroup.rotation.y += 0.01
+    hypercubeGroup.children[1].rotation.x -= 0.02 // Counter rotate middle
+  }
+
+  // Tunnel Effect (Particles move towards camera to simulate speed)
+  if (tunnelParticles) {
+    const positions = tunnelParticles.geometry.attributes.position.array as Float32Array
+    for(let i=0; i<positions.length; i+=3) {
+      positions[i+2] += 0.1 // Move +Z
+      if (positions[i+2] > 10) {
+        positions[i+2] = -30 // Reset to far back
+      }
+    }
+    tunnelParticles.geometry.attributes.position.needsUpdate = true
+    tunnelParticles.rotation.z += 0.001
+  }
+
+  // Camera Movements based on phase
+  if (phase === 'approach') {
+    // Gentle drift
+    camera.position.z = Math.max(3, camera.position.z - 0.01)
+  } else if (phase === 'dive') {
+    // Accelerate into the center
+    camera.position.z -= 0.3
+  }
+
+  renderer.render(scene, camera)
+}
+
+const startTimeline = () => {
+  // Phase 1: Approach (0-2.5s)
+  
+  // Phase 2: Dive (2.5s)
+  setTimeout(() => {
+    phase = 'dive'
+  }, 2500)
+
+  // Phase 3: Flash Impact (3.5s) - Camera passed through center
+  setTimeout(() => {
+    whiteFlash.value = true // White screen
+  }, 3300)
+
+  // Phase 4: Reveal Logo (3.8s)
+  setTimeout(() => {
+    whiteFlash.value = false // Fade out white
+    canvasContainer.value!.style.opacity = '0' // Hide 3D scene smoothly
+    logoVisible.value = true // Show Logo
+  }, 3600)
+
+  // Phase 5: End (6s)
   setTimeout(() => {
     emit('complete')
-  }, 4000)
+  }, 6500)
+}
+
+const onWindowResize = () => {
+  if (camera && renderer) {
+    camera.aspect = window.innerWidth / window.innerHeight
+    camera.updateProjectionMatrix()
+    renderer.setSize(window.innerWidth, window.innerHeight)
+  }
+}
+
+onMounted(() => {
+  initThree()
+  window.addEventListener('resize', onWindowResize)
+})
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frameId)
+  window.removeEventListener('resize', onWindowResize)
+  if (renderer) renderer.dispose()
 })
 </script>
 
 <style scoped>
-/* Keyframes */
-@keyframes logo-reveal {
-  0% { opacity: 0; transform: scale(0.8) translateY(20px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes icon-reveal {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-@keyframes text-reveal {
-  0% { opacity: 0; letter-spacing: 0.1em; }
-  100% { opacity: 1; letter-spacing: 0.5em; }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { opacity: 0.2; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.2); }
-}
-
-@keyframes scan {
-  0% { top: -20%; opacity: 0; }
-  20% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { top: 120%; opacity: 0; }
-}
-
-@keyframes cube-spin {
-  0% { transform: rotateX(-15deg) rotateY(0deg); }
-  100% { transform: rotateX(-15deg) rotateY(360deg); }
-}
-
-/* Animations Classes */
-.animate-logo-reveal {
-  animation: logo-reveal 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
-}
-
-.animate-icon-reveal {
-  animation: icon-reveal 1s ease forwards 1s; /* Delay 1s */
-}
-
-.animate-text-reveal {
-  animation: text-reveal 2s ease forwards 1.5s; /* Delay 1.5s */
-}
-
-.animate-scan {
-  animation: scan 2s linear infinite;
-}
-
-.animate-ping-slow {
-  animation: ping 3s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-/* 3D Cube CSS */
-.ar-cube {
-  position: relative;
-  width: 30px;
-  height: 30px;
-  transform-style: preserve-3d;
-  animation: cube-spin 4s linear infinite;
-}
-
-.face {
-  position: absolute;
-  width: 30px;
-  height: 30px;
-  background: rgba(var(--theme-rgb), 0.1);
-  border: 1px solid var(--theme-color);
-  box-shadow: 0 0 5px rgba(var(--theme-rgb), 0.5) inset;
-}
-
-.front  { transform: rotateY(0deg) translateZ(15px); }
-.back   { transform: rotateY(180deg) translateZ(15px); }
-.right  { transform: rotateY(90deg) translateZ(15px); }
-.left   { transform: rotateY(-90deg) translateZ(15px); }
-.top    { transform: rotateX(90deg) translateZ(15px); }
-.bottom { transform: rotateX(-90deg) translateZ(15px); }
+/* No extra css needed, using Tailwind */
 </style>
