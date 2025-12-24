@@ -1,21 +1,28 @@
 <template>
-  <div class="showroom-wrapper" :style="{ '--theme-color': themeColor }">
+  <div class="flex flex-col md:flex-row h-screen bg-slate-50 text-slate-700 font-sans overflow-hidden relative" :style="{ '--theme-color': themeColor }">
     <!-- Sidebar Header -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <img v-if="showroom.company.logo" :src="`/storage/${showroom.company.logo}`" alt="Logo" class="company-logo" />
-        <h1 v-else>{{ showroom.company.name }}</h1>
-        <p class="company-desc">{{ showroom.company.description }}</p>
+    <aside class="w-full md:w-[280px] bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col p-6 z-20 shadow-sm md:shadow-none flex-shrink-0">
+      <div class="mb-8 md:mb-10 text-center md:text-left">
+        <img v-if="showroom.company.logo" :src="`/storage/${showroom.company.logo}`" alt="Logo" class="max-w-[120px] max-h-[60px] object-contain mb-4 mx-auto md:mx-0" />
+        <h1 v-else class="text-xl font-bold text-slate-900 mb-2">{{ showroom.company.name }}</h1>
+        <p class="text-sm text-slate-500 leading-relaxed">{{ showroom.company.description }}</p>
       </div>
 
-      <nav class="category-nav">
-        <h3>{{ $t('dashboard.tabs.categories') || 'Technologies' }}</h3>
-        <ul>
-          <li :class="{ active: !selectedCategory }" @click="selectedCategory = null">All</li>
+      <nav class="flex-1 overflow-y-auto hidden md:block">
+        <h3 class="text-xs uppercase font-bold text-slate-400 mb-4 tracking-wider">{{ $t('dashboard.tabs.categories') || 'Technologies' }}</h3>
+        <ul class="space-y-1">
+          <li 
+            class="px-3 py-2.5 rounded-lg cursor-pointer text-sm font-medium transition-colors"
+            :class="!selectedCategory ? 'bg-blue-50 text-[var(--theme-color)] font-bold' : 'text-slate-600 hover:bg-slate-50'"
+            @click="selectedCategory = null"
+          >
+            All Categories
+          </li>
           <li 
             v-for="cat in categories" 
             :key="cat"
-            :class="{ active: selectedCategory === cat }"
+            class="px-3 py-2.5 rounded-lg cursor-pointer text-sm font-medium transition-colors"
+            :class="selectedCategory === cat ? 'bg-blue-50 text-[var(--theme-color)] font-bold' : 'text-slate-600 hover:bg-slate-50'"
             @click="selectedCategory = cat"
           >
             {{ cat }}
@@ -23,109 +30,136 @@
         </ul>
       </nav>
 
-      <div class="sidebar-footer">
-        <button class="btn-download-catalog">
+      <div class="mt-auto pt-6 border-t border-slate-100 hidden md:flex flex-col gap-3">
+        <button class="w-full py-2.5 px-4 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
           📄 {{ $t('showroom.public.downloadCatalog') || 'Download Catalog' }}
         </button>
-        <button v-if="!showContactForm" @click="showContactForm = true" class="btn-contact-tech">
+        <button v-if="!showContactForm" @click="showContactForm = true" class="w-full py-2.5 px-4 rounded-lg border border-[var(--theme-color)] bg-[var(--theme-color)] text-white text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-sm">
           ✉️ {{ $t('showroom.public.contact.title') || 'Contact Sales' }}
         </button>
       </div>
     </aside>
 
     <!-- Main Content: Dense List -->
-    <main class="main-content">
-      <div class="toolbar">
-        <div class="search-box">
-          <span class="icon">🔍</span>
-          <input v-model="searchQuery" :placeholder="$t('common.search') || 'Search reference, name...'" />
+    <main class="flex-1 flex flex-col bg-slate-50 overflow-hidden relative">
+      <div class="p-5 md:px-10 md:py-5 bg-white border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm z-10">
+        <div class="relative w-full sm:w-[350px]">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+          <input 
+            v-model="searchQuery" 
+            :placeholder="$t('common.search') || 'Search reference, name...'" 
+            class="w-full pl-10 pr-4 py-2 bg-slate-100 border-none rounded-full text-sm outline-none focus:ring-2 focus:ring-[var(--theme-color)]/20 transition-all text-slate-700 placeholder:text-slate-400"
+          />
         </div>
-        <div class="view-toggle">
-          <span>{{ filteredModels.length }} items</span>
+        <div class="text-sm font-medium text-slate-500 bg-slate-50 px-3 py-1.5 rounded-md border border-slate-200">
+          {{ filteredModels.length }} <span class="hidden sm:inline">items</span>
         </div>
       </div>
 
-      <div class="tech-table-container">
-        <table class="tech-table">
-          <thead>
-            <tr>
-              <th>Preview</th>
-              <th>Name / Reference</th>
-              <th>Status</th>
-              <th>Specs</th>
-              <th>Price</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="model in filteredModels" :key="model.id" @click="activeModel = model" :class="{ selected: activeModel?.id === model.id }">
-              <td class="col-preview">
-                <div class="mini-thumb">
-                  <img 
-                     v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
-                     :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
-                     class="thumb-image"
-                     alt="" 
-                  />
-                  <img 
-                     v-else-if="model.images && model.images.length > 0" 
-                     :src="`/storage/${model.images[0].file_path}`" 
-                     class="thumb-image"
-                     alt="" 
-                  />
-                  <ClientOnly v-else>
-                    <model-viewer
-                      :src="`/storage/${model.file_path}`"
-                      disable-zoom
-                      auto-rotate
-                      class="table-viewer"
-                    ></model-viewer>
-                  </ClientOnly>
-                </div>
-              </td>
-              <td class="col-name">
-                <div class="name-wrapper">
-                  <strong>{{ model.name }}</strong>
-                  <span class="ref-code">REF-{{ model.id.toString().substring(0,6).toUpperCase() }}</span>
-                </div>
-              </td>
-              <td class="col-status">
-                <span class="status-badge" :class="model.status || 'available'">
-                  {{ model.status || 'Available' }}
-                </span>
-              </td>
-              <td class="col-specs">
-                <div class="specs-preview" v-if="model.specifications">
-                  <span v-for="(val, key) in Object.entries(model.specifications || {}).slice(0,2)" :key="key">
-                    {{ key }}: {{ val }}
+      <div class="flex-1 overflow-auto p-5 md:p-8">
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider w-[80px]">Preview</th>
+                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Name / Reference</th>
+                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider hidden sm:table-cell">Status</th>
+                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider hidden md:table-cell">Specs</th>
+                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">Price</th>
+                <th class="p-4 text-xs font-bold text-slate-400 uppercase tracking-wider w-[50px]"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr 
+                v-for="model in filteredModels" 
+                :key="model.id" 
+                @click="activeModel = model" 
+                class="hover:bg-blue-50/50 cursor-pointer transition-colors group"
+                :class="{ 'bg-blue-50/80 hover:bg-blue-50': activeModel?.id === model.id }"
+              >
+                <td class="p-3">
+                  <div class="w-12 h-12 bg-slate-100 rounded-lg overflow-hidden border border-slate-200 relative">
+                    <img 
+                       v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
+                       :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
+                       class="w-full h-full object-cover"
+                       alt="" 
+                    />
+                    <img 
+                       v-else-if="model.images && model.images.length > 0" 
+                       :src="`/storage/${model.images[0].file_path}`" 
+                       class="w-full h-full object-cover"
+                       alt="" 
+                    />
+                    <ClientOnly v-else>
+                      <model-viewer
+                        :src="`/storage/${model.file_path}`"
+                        disable-zoom
+                        auto-rotate
+                        class="w-full h-full pointer-events-none"
+                      ></model-viewer>
+                    </ClientOnly>
+                  </div>
+                </td>
+                <td class="p-3">
+                  <div class="flex flex-col">
+                    <strong class="text-sm text-slate-900 group-hover:text-[var(--theme-color)] transition-colors">{{ model.name }}</strong>
+                    <span class="text-[10px] text-slate-400 font-mono mt-0.5">REF-{{ model.id.toString().substring(0,6).toUpperCase() }}</span>
+                  </div>
+                </td>
+                <td class="p-3 hidden sm:table-cell">
+                  <span 
+                    class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border"
+                    :class="{
+                      'bg-emerald-50 text-emerald-700 border-emerald-100': !model.status || model.status === 'available',
+                      'bg-red-50 text-red-700 border-red-100': model.status === 'out_of_stock',
+                      'bg-amber-50 text-amber-700 border-amber-100': model.status === 'coming_soon'
+                    }"
+                  >
+                    {{ model.status ? model.status.replace('_', ' ') : 'Available' }}
                   </span>
-                </div>
-              </td>
-              <td class="col-price">
-                {{ formatPrice(model.price, model.currency) }}
-              </td>
-              <td class="col-action">
-                <button class="btn-inspect">Inspect ➡️</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                </td>
+                <td class="p-3 hidden md:table-cell">
+                  <div class="flex flex-col gap-1" v-if="model.specifications">
+                    <span v-for="(val, key) in Object.entries(model.specifications || {}).slice(0,2)" :key="key" class="text-xs text-slate-500">
+                      <span class="text-slate-400">{{ key }}:</span> {{ val }}
+                    </span>
+                  </div>
+                  <span v-else class="text-xs text-slate-300 italic">No specs</span>
+                </td>
+                <td class="p-3 text-right text-sm font-semibold text-slate-700 tabular-nums">
+                  {{ formatPrice(model.price, model.currency) }}
+                </td>
+                <td class="p-3 text-center">
+                  <button class="text-slate-400 hover:text-[var(--theme-color)] transition-colors">➡️</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
 
     <!-- Detailed Sidebar (Slide-over) -->
-    <transition name="slide">
-      <div class="detail-panel" v-if="activeModel">
-        <button class="btn-close-panel" @click="activeModel = null">✕</button>
+    <transition 
+      enter-active-class="transform transition ease-in-out duration-300 sm:duration-500" 
+      enter-from-class="translate-x-full" 
+      enter-to-class="translate-x-0" 
+      leave-active-class="transform transition ease-in-out duration-300 sm:duration-500" 
+      leave-from-class="translate-x-0" 
+      leave-to-class="translate-x-full"
+    >
+      <div class="fixed inset-y-0 right-0 w-full sm:w-[450px] bg-white shadow-2xl z-50 flex flex-col border-l border-slate-200" v-if="activeModel">
+        <button class="absolute top-4 right-4 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors" @click="activeModel = null">✕</button>
         
-        <div class="panel-viewer">
-          <div v-if="hasMedia" class="media-carousel">
-            <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
-            <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
+        <div class="h-[40vh] bg-slate-50 relative flex-shrink-0 border-b border-slate-200">
+          <div v-if="hasMedia" class="relative w-full h-full">
+            <button v-if="mediaList.length > 1" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer z-10 hover:bg-white" @click="prevSlide">‹</button>
+            <button v-if="mediaList.length > 1" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer z-10 hover:bg-white" @click="nextSlide">›</button>
             
-            <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-              <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
-                <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
+            <div class="flex w-full h-full transition-transform duration-300 ease-in-out" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+              <div v-for="(item, idx) in mediaList" :key="idx" class="w-full h-full flex-shrink-0 flex items-center justify-center">
+                <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-8" />
                 <ClientOnly v-else-if="item.type === '3d'">
                    <model-viewer 
                      :src="`/storage/${activeModel.file_path}`"
@@ -133,14 +167,14 @@
                      ar-modes="webxr scene-viewer quick-look" 
                      camera-controls 
                      auto-rotate
-                     class="panel-model-viewer"
+                     class="w-full h-full"
                    ></model-viewer>
                 </ClientOnly>
               </div>
             </div>
             
-            <div class="carousel-dots" v-if="mediaList.length > 1">
-              <span v-for="(item, idx) in mediaList" :key="idx" class="dot" :class="{ active: currentSlide === idx }" @click="currentSlide = idx"></span>
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10" v-if="mediaList.length > 1">
+              <span v-for="(item, idx) in mediaList" :key="idx" class="w-1.5 h-1.5 rounded-full cursor-pointer transition-all" :class="currentSlide === idx ? 'bg-[var(--theme-color)] scale-125' : 'bg-slate-300 hover:bg-slate-400'" @click="currentSlide = idx"></span>
             </div>
           </div>
 
@@ -151,47 +185,64 @@
                ar-modes="webxr scene-viewer quick-look" 
                camera-controls 
                auto-rotate
-               class="panel-model-viewer"
+               class="w-full h-full"
              ></model-viewer>
            </ClientOnly>
         </div>
 
-        <div class="panel-content">
-          <h2>{{ activeModel.name }}</h2>
-          <div class="panel-meta">
-            <span class="ref-code-large">REF-{{ activeModel.id.toString().substring(0,8).toUpperCase() }}</span>
-            <span class="price-large">{{ formatPrice(activeModel.price, activeModel.currency) }}</span>
+        <div class="flex-1 overflow-y-auto p-8">
+          <div class="flex justify-between items-start mb-6 pb-6 border-b border-slate-100">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 mb-1">{{ activeModel.name }}</h2>
+              <span class="text-xs font-mono text-slate-400">REF-{{ activeModel.id.toString().substring(0,8).toUpperCase() }}</span>
+            </div>
+            <div class="text-xl font-bold text-[var(--theme-color)] whitespace-nowrap">{{ formatPrice(activeModel.price, activeModel.currency) }}</div>
           </div>
 
-          <div class="panel-section">
-            <h3>Description</h3>
-            <p>{{ activeModel.description }}</p>
+          <div class="mb-8">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide mb-3">Description</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">{{ activeModel.description }}</p>
           </div>
 
-          <div class="panel-section" v-if="activeModel.specifications">
-            <h3>Technical Specifications</h3>
-            <table class="specs-table-detail">
-              <tr v-for="(val, key) in activeModel.specifications" :key="key">
-                <td>{{ key }}</td>
-                <td><strong>{{ val }}</strong></td>
+          <div class="mb-8" v-if="activeModel.specifications && Object.keys(activeModel.specifications).length > 0">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide mb-3">Technical Specifications</h3>
+            <table class="w-full text-sm">
+              <tr v-for="(val, key) in activeModel.specifications" :key="key" class="border-b border-slate-100 last:border-0">
+                <td class="py-2 text-slate-500 w-1/3">{{ key }}</td>
+                <td class="py-2 text-slate-900 font-medium">{{ val }}</td>
               </tr>
             </table>
           </div>
 
-          <div class="panel-actions">
-            <button class="btn-primary-panel">📄 Download Spec Sheet</button>
-            <button class="btn-secondary-panel" @click="showContactForm = true">Request Quote</button>
+          <div class="grid grid-cols-2 gap-3 mt-auto pt-6 border-t border-slate-100">
+            <button class="py-3 px-4 bg-slate-900 text-white rounded-lg text-sm font-bold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+              📄 Spec Sheet
+            </button>
+            <button @click="showContactForm = true" class="py-3 px-4 border border-slate-200 text-slate-900 rounded-lg text-sm font-bold hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
+              Request Quote
+            </button>
           </div>
         </div>
       </div>
     </transition>
     
+    <!-- Backdrop for slide-over on mobile -->
+    <div v-if="activeModel" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 md:hidden" @click="activeModel = null"></div>
+    
     <!-- Contact Modal Overlay -->
-    <div v-if="showContactForm" class="modal-overlay" @click.self="showContactForm = false">
-      <div class="contact-modal">
-        <h3>Contact Sales</h3>
-        <!-- Form inputs... -->
-        <button @click="showContactForm = false">Close</button>
+    <div v-if="showContactForm" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] flex items-center justify-center p-5" @click.self="showContactForm = false">
+      <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl animate-fade-in">
+        <h3 class="text-xl font-bold text-slate-900 mb-4">Contact Sales</h3>
+        <p class="text-slate-500 text-sm mb-6">Interested in {{ activeModel ? activeModel.name : 'our products' }}? Leave a message.</p>
+        
+        <div class="space-y-4">
+          <input placeholder="Your Email" class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:border-[var(--theme-color)] focus:ring-1 focus:ring-[var(--theme-color)]" />
+          <textarea rows="4" placeholder="Message..." class="w-full p-3 border border-slate-200 rounded-lg outline-none focus:border-[var(--theme-color)] focus:ring-1 focus:ring-[var(--theme-color)] font-sans resize-none"></textarea>
+          <div class="flex justify-end gap-3 pt-2">
+             <button @click="showContactForm = false" class="px-4 py-2 text-slate-500 hover:text-slate-800 font-medium text-sm">Cancel</button>
+             <button @click="showContactForm = false" class="px-6 py-2 bg-[var(--theme-color)] text-white rounded-lg font-bold text-sm hover:opacity-90">Send Request</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -258,189 +309,3 @@ const formatPrice = (price: any, currency: string) => {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency || 'EUR' }).format(price)
 }
 </script>
-
-<style scoped>
-.showroom-wrapper {
-  display: flex;
-  height: 100vh;
-  background: #f8fafc;
-  color: #334155;
-  font-family: 'Roboto', sans-serif;
-  overflow: hidden;
-}
-
-/* Sidebar */
-.sidebar {
-  width: 280px;
-  background: #fff;
-  border-right: 1px solid #e2e8f0;
-  display: flex;
-  flex-direction: column;
-  padding: 30px;
-  z-index: 10;
-}
-
-.company-logo { width: 100%; max-width: 150px; margin-bottom: 20px; }
-.company-desc { font-size: 14px; color: #64748b; margin-bottom: 40px; }
-
-.category-nav h3 {
-  font-size: 12px; text-transform: uppercase; color: #94a3b8; margin-bottom: 10px; font-weight: 700;
-}
-
-.category-nav ul { list-style: none; padding: 0; }
-.category-nav li {
-  padding: 10px; cursor: pointer; border-radius: 6px; color: #475569; font-weight: 500;
-}
-.category-nav li:hover { background: #f1f5f9; }
-.category-nav li.active { background: #eff6ff; color: var(--theme-color); font-weight: 700; }
-
-.sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
-.btn-download-catalog, .btn-contact-tech {
-  width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #e2e8f0; background: white; cursor: pointer; font-weight: 600;
-}
-.btn-contact-tech { background: var(--theme-color); color: white; border: none; }
-
-/* Main */
-.main-content { flex: 1; display: flex; flex-direction: column; background: #f8fafc; }
-
-.toolbar {
-  padding: 20px 40px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;
-}
-.search-box {
-  background: #f1f5f9; padding: 10px 20px; border-radius: 30px; width: 400px; display: flex; gap: 10px; align-items: center;
-}
-.search-box input { border: none; background: transparent; outline: none; width: 100%; }
-
-.tech-table-container { flex: 1; overflow-y: auto; padding: 20px 40px; }
-.tech-table { width: 100%; border-collapse: collapse; }
-.tech-table th { text-align: left; padding: 15px; color: #94a3b8; font-size: 12px; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
-.tech-table td { padding: 15px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-.tech-table tr:hover { background: white; cursor: pointer; }
-.tech-table tr.selected { background: #eff6ff; border-left: 4px solid var(--theme-color); }
-
-.mini-thumb { width: 60px; height: 60px; background: #f1f5f9; border-radius: 8px; }
-.table-viewer { width: 100%; height: 100%; pointer-events: none; }
-
-.name-wrapper { display: flex; flex-direction: column; }
-.ref-code { font-size: 12px; color: #94a3b8; font-family: monospace; }
-
-.status-badge { font-size: 12px; padding: 4px 8px; border-radius: 4px; background: #dcfce7; color: #166534; text-transform: uppercase; font-weight: 700; }
-.status-badge.out_of_stock { background: #fee2e2; color: #991b1b; }
-
-.btn-inspect { background: transparent; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; }
-
-/* Detail Panel */
-.detail-panel {
-  width: 400px; background: white; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column;
-  position: relative; box-shadow: -10px 0 30px rgba(0,0,0,0.05);
-}
-.btn-close-panel { position: absolute; top: 10px; right: 10px; background: transparent; border: none; font-size: 20px; cursor: pointer; z-index: 10; }
-
-.panel-viewer { height: 300px; background: #f8fafc; }
-.panel-model-viewer { width: 100%; height: 100%; }
-
-.panel-content { padding: 30px; overflow-y: auto; flex: 1; }
-.panel-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px; }
-.ref-code-large { font-family: monospace; color: #64748b; font-size: 16px; }
-.price-large { font-size: 24px; font-weight: 700; color: #0f172a; }
-
-.specs-table-detail { width: 100%; margin-top: 10px; font-size: 14px; }
-.specs-table-detail td { padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
-
-.panel-actions { margin-top: 30px; display: flex; flex-direction: column; gap: 10px; }
-.btn-primary-panel { padding: 12px; background: #0f172a; color: white; border: none; border-radius: 6px; cursor: pointer; }
-.btn-secondary-panel { padding: 12px; background: white; border: 1px solid #0f172a; color: #0f172a; border-radius: 6px; cursor: pointer; }
-
-/* Transitions */
-.slide-enter-active, .slide-leave-active { transition: transform 0.3s ease; }
-.slide-enter-from, .slide-leave-to { transform: translateX(100%); }
-
-@media (max-width: 1000px) {
-  .showroom-wrapper { flex-direction: column; height: auto; min-height: 100vh; }
-  .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid #e2e8f0; }
-  .detail-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; width: 100%; max-width: 400px; }
-}
-
-.thumb-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-/* Carousel Styles */
-.media-carousel {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-
-.slide-container {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.3s ease;
-}
-
-.slide-item {
-  min-width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.slide-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.nav-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(0,0,0,0.2);
-  border: none;
-  color: white;
-  font-size: 20px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-  transition: all 0.2s;
-}
-
-.nav-btn:hover { background: black; }
-.nav-btn.prev { left: 10px; }
-.nav-btn.next { right: 10px; }
-
-.carousel-dots {
-  position: absolute;
-  bottom: 15px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  z-index: 10;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.2);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.dot.active {
-  background: var(--theme-color);
-  transform: scale(1.2);
-}
-</style>

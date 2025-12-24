@@ -1,51 +1,52 @@
 <template>
-  <div class="dashboard-card">
-    <div class="card-header-flex">
-      <h2>{{ $t('dashboard.models.title') }}</h2>
+  <div class="bg-slate-800/50 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8">
+    <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+      <h2 class="text-xl font-bold text-white">{{ $t('dashboard.models.title') }}</h2>
     </div>
     
     <!-- Upload Zone -->
     <div 
-      class="upload-zone" 
-      :class="{ 'drag-over': isDragging }"
+      class="border-2 border-dashed border-white/10 rounded-2xl p-10 text-center mb-8 bg-white/[0.02] transition-all" 
+      :class="{ 'border-indigo-500 bg-indigo-500/10': isDragging }"
       @dragover.prevent="isDragging = true"
       @dragleave.prevent="isDragging = false"
       @drop.prevent="handleDrop"
     >
-      <div class="upload-zone-content">
-        <div class="upload-icon">
+      <div class="space-y-4">
+        <div class="text-5xl mb-4 block">
           <span v-if="!modelFile">📦</span>
           <span v-else>✅</span>
         </div>
-        <div class="upload-text" v-if="!modelFile">
-          <h3>{{ $t('dashboard.models.upload.title') }}</h3>
-          <p>{{ $t('dashboard.models.upload.subtitle') }}</p>
+        <div v-if="!modelFile" class="space-y-2">
+          <h3 class="text-lg font-medium text-white">{{ $t('dashboard.models.upload.title') }}</h3>
+          <p class="text-slate-400">{{ $t('dashboard.models.upload.subtitle') }}</p>
         </div>
-        <div class="upload-text" v-else>
-          <h3>{{ modelFile.name }}</h3>
-          <p>{{ (modelFile.size / 1024 / 1024).toFixed(2) }} MB</p>
+        <div v-else class="space-y-2">
+          <h3 class="text-lg font-medium text-white">{{ modelFile.name }}</h3>
+          <p class="text-slate-400">{{ (modelFile.size / 1024 / 1024).toFixed(2) }} MB</p>
         </div>
+        
         <input 
           type="file" 
           @change="handleFileChange" 
           accept=".glb,.gltf,.zip" 
-          class="upload-input-hidden"
+          class="hidden"
           id="model-file-input"
         />
-        <label for="model-file-input" class="btn-browse" v-if="!modelFile">
+        <label for="model-file-input" class="inline-block mt-4 px-5 py-2.5 bg-white/10 hover:bg-white/20 rounded-xl cursor-pointer transition-colors text-white font-medium" v-if="!modelFile">
           {{ $t('common.browse') }}
         </label>
       </div>
       
       <!-- Upload Form (appears when file selected) -->
-      <form v-if="modelFile" @submit.prevent="uploadModel" class="upload-details">
-        <div class="upload-fields">
-          <input v-model="modelName" :placeholder="$t('dashboard.models.edit.name') + ' *'" required class="input-modern" />
-          <input v-model="modelDesc" :placeholder="$t('dashboard.models.edit.shortDescription') + ' (' + $t('common.optional') + ')'" class="input-modern" />
+      <form v-if="modelFile" @submit.prevent="uploadModel" class="mt-6 text-left max-w-lg mx-auto bg-slate-900/50 p-6 rounded-xl border border-white/10">
+        <div class="space-y-3 mb-6">
+          <input v-model="modelName" :placeholder="$t('dashboard.models.edit.name') + ' *'" required class="w-full px-4 py-3 bg-slate-900/80 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 transition-colors" />
+          <input v-model="modelDesc" :placeholder="$t('dashboard.models.edit.shortDescription') + ' (' + $t('common.optional') + ')'" class="w-full px-4 py-3 bg-slate-900/80 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 transition-colors" />
         </div>
-        <div class="upload-actions">
-          <button type="button" @click="clearUpload" class="btn-cancel">{{ $t('dashboard.models.upload.cancel') }}</button>
-          <button type="submit" :disabled="uploading" class="btn-upload-primary">
+        <div class="flex gap-3 justify-end">
+          <button type="button" @click="clearUpload" class="px-4 py-2 text-slate-400 hover:text-white transition-colors">{{ $t('dashboard.models.upload.cancel') }}</button>
+          <button type="submit" :disabled="uploading" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium border border-indigo-500/50 shadow-lg shadow-indigo-500/20 disabled:opacity-70 disabled:cursor-not-allowed">
             {{ uploading ? '⏳ ' + $t('dashboard.models.upload.uploading') : '🚀 ' + $t('dashboard.models.upload.submit') }}
           </button>
         </div>
@@ -53,59 +54,62 @@
     </div>
 
     <!-- Collection Filter Bar -->
-    <div class="filter-bar" v-if="collections.length > 0 || models.length > 0">
-      <div class="filter-chips">
+    <div class="flex flex-wrap justify-between items-center mb-6 gap-3" v-if="collections.length > 0 || models.length > 0">
+      <div class="flex flex-wrap gap-2 items-center">
         <button 
-          class="filter-chip" 
-          :class="{ active: !selectedCollection }"
+          class="px-3 py-1.5 rounded-full border text-xs font-medium transition-colors" 
+          :class="!selectedCollection ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent text-slate-400 border-white/10 hover:border-white/20'"
           @click="selectedCollection = null"
         >
           {{ $t('common.all') }} ({{ models.length }})
         </button>
+        
         <div 
           v-for="col in collections" 
           :key="col.id"
-          class="filter-chip-wrapper"
+          class="group relative flex items-center"
         >
           <button 
-            class="filter-chip"
-            :class="{ active: selectedCollection === col.id }"
-            :style="{ '--chip-color': col.color }"
+            class="px-3 py-1.5 rounded-full border text-xs font-medium transition-colors"
+            :class="selectedCollection === col.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent text-slate-400 border-white/10 hover:border-white/20'"
+            :style="selectedCollection === col.id ? {} : { borderColor: col.color + '40', color: col.color }"
             @click="selectedCollection = col.id"
           >
             {{ col.name }} ({{ col.models_count || 0 }})
           </button>
           <button 
-            class="chip-delete" 
+            class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-md" 
             @click.stop="deleteCollection(col)"
             :title="$t('common.delete')"
           >×</button>
         </div>
-        <button class="filter-chip add-collection" @click="showAddCollection = !showAddCollection">
+        
+        <button class="px-3 py-1.5 rounded-full border border-dashed border-white/20 text-xs text-slate-400 hover:text-white hover:border-white/40 transition-colors" @click="showAddCollection = !showAddCollection">
           + {{ $t('dashboard.collections.add') }}
         </button>
       </div>
+      
       <!-- Inline Add Collection -->
-      <div v-if="showAddCollection" class="add-collection-inline">
+      <div v-if="showAddCollection" class="flex gap-2">
         <input 
           v-model="newCollectionName" 
           :placeholder="$t('dashboard.collections.newPlaceholder')" 
           @keyup.enter="createCollection"
-          class="input-modern small"
+          class="px-3 py-1.5 bg-slate-900/50 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500 w-40"
         />
-        <button @click="createCollection" class="btn-create-collection">{{ $t('dashboard.collections.create') }}</button>
+        <button @click="createCollection" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors">{{ $t('dashboard.collections.create') }}</button>
       </div>
     </div>
 
     <!-- Models Grid -->
-    <div class="models-grid-new">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       <div 
         v-for="model in filteredModels" 
         :key="model.id" 
-        class="model-card-new"
+        class="group bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-black/20 hover:border-white/20"
       >
         <!-- Preview -->
-        <div class="card-preview">
+        <div class="h-[220px] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1)_0%,rgba(0,0,0,0.2)_100%)] relative">
           <ClientOnly>
             <model-viewer 
               :src="`/storage/${model.file_path}`"
@@ -115,52 +119,53 @@
               disable-tap
               interaction-prompt="none"
               loading="lazy"
+              class="w-full h-full"
             ></model-viewer>
           </ClientOnly>
           
           <!-- Status Dots -->
-          <div class="status-dots">
-            <span class="dot green" v-if="model.file_path" title="Android (GLB)"></span>
-            <span class="dot blue" v-if="model.usdz_path" title="iOS (USDZ)"></span>
-            <span class="dot orange pulse" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'" title="Conversion en cours"></span>
-            <span class="dot red" v-if="model.conversion_status === 'failed'" title="Erreur conversion"></span>
+          <div class="absolute top-3 left-3 flex gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50" v-if="model.file_path" title="Android (GLB)"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-lg shadow-blue-500/50" v-if="model.usdz_path" title="iOS (USDZ)"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shadow-lg shadow-amber-500/50" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'" title="Conversion en cours"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-lg shadow-red-500/50" v-if="model.conversion_status === 'failed'" title="Erreur conversion"></span>
           </div>
           
           <!-- Hover Actions -->
-          <div class="card-hover-actions">
-            <button @click="$emit('open-qr', model)" title="QR Code">📱</button>
-            <button @click="openEditModal(model)" title="Modifier">✏️</button>
-            <NuxtLink :to="`/viewer?modelId=${model.id}`" title="Voir en AR">👁️</NuxtLink>
-            <button @click="deleteModel(model)" title="Supprimer" class="delete">🗑️</button>
+          <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-[2px] flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            <button @click="$emit('open-qr', model)" class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:scale-110 transition-transform shadow-lg" title="QR Code">📱</button>
+            <button @click="openEditModal(model)" class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:scale-110 transition-transform shadow-lg" title="Modifier">✏️</button>
+            <NuxtLink :to="`/viewer?modelId=${model.id}`" class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:scale-110 transition-transform shadow-lg no-underline" title="Voir en AR">👁️</NuxtLink>
+            <button @click="deleteModel(model)" class="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-lg" title="Supprimer">🗑️</button>
           </div>
         </div>
         
         <!-- Info -->
-        <div class="card-info">
-          <div class="card-header">
-            <h4>{{ model.name }}</h4>
+        <div class="p-4">
+          <div class="flex justify-between items-start mb-2">
+            <h4 class="m-0 text-base font-semibold text-white whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]">{{ model.name }}</h4>
             <select 
               :value="model.visibility || 'private'" 
               @change="updateVisibility(model, ($event.target as HTMLSelectElement).value)"
-              class="visibility-mini"
+              class="bg-transparent border-none text-sm cursor-pointer outline-none text-white p-0 hover:bg-white/10 rounded"
             >
               <option value="private">🔒</option>
               <option value="public">🌐</option>
               <option value="featured">⭐</option>
             </select>
           </div>
-          <p class="card-desc" v-if="model.description">{{ model.description }}</p>
+          <p class="text-xs text-slate-400 mb-3 whitespace-nowrap overflow-hidden text-ellipsis" v-if="model.description">{{ model.description }}</p>
           
-          <div class="card-footer">
-            <span v-if="model.price" class="price-mini">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
-            <span v-if="model.category" class="category-mini">{{ model.category }}</span>
+          <div class="flex justify-between items-center text-xs">
+            <span v-if="model.price" class="font-bold text-indigo-400">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
+            <span v-if="model.category" class="bg-white/10 px-2 py-0.5 rounded text-slate-300">{{ model.category }}</span>
             
             <!-- Convert Button (subtle) -->
             <button 
               v-if="(model.file_path && !model.usdz_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing') ||
                     (model.usdz_path && !model.file_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing')"
               @click="convertModel(model)"
-              class="btn-convert-mini"
+              class="px-2 py-1 bg-transparent border border-white/20 rounded text-[10px] text-slate-400 hover:text-indigo-400 hover:border-indigo-400 transition-colors ml-auto"
             >
               🔄 {{ model.file_path ? 'iOS' : 'Android' }}
             </button>
@@ -168,9 +173,9 @@
         </div>
       </div>
       
-      <div v-if="filteredModels.length === 0" class="empty-state-new">
-        <span class="empty-icon">📦</span>
-        <h3>{{ $t('dashboard.models.empty.title') }}</h3>
+      <div v-if="filteredModels.length === 0" class="col-span-full py-16 text-center text-slate-400">
+        <span class="text-5xl block mb-4 opacity-50">📦</span>
+        <h3 class="text-xl font-medium mb-1">{{ $t('dashboard.models.empty.title') }}</h3>
         <p v-if="selectedCollection">{{ $t('dashboard.models.empty.collection') }}</p>
         <p v-else>{{ $t('dashboard.models.empty.subtitle') }}</p>
       </div>
@@ -374,377 +379,3 @@ const saveModel = async (payload: any) => {
   }
 }
 </script>
-
-<style scoped>
-/* Copied and adapted styles from index.vue */
-.dashboard-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 30px;
-}
-
-.card-header-flex {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 15px;
-}
-
-.card-header-flex h2 {
-  font-size: 20px;
-  margin: 0;
-}
-
-/* Upload Zone */
-.upload-zone {
-  border: 2px dashed var(--glass-border);
-  border-radius: 16px;
-  padding: 40px;
-  text-align: center;
-  margin-bottom: 30px;
-  transition: all 0.3s;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.upload-zone.drag-over {
-  border-color: var(--primary);
-  background: rgba(99, 102, 241, 0.1);
-}
-
-.upload-icon span {
-  font-size: 48px;
-  display: block;
-  margin-bottom: 16px;
-}
-
-.upload-text h3 {
-  font-size: 18px;
-  margin-bottom: 8px;
-}
-
-.upload-text p {
-  color: var(--text-muted);
-}
-
-.upload-input-hidden {
-  display: none;
-}
-
-.btn-browse {
-  display: inline-block;
-  margin-top: 16px;
-  padding: 10px 20px;
-  background: var(--glass-border);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-browse:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.upload-details {
-  margin-top: 20px;
-  text-align: left;
-}
-
-.upload-fields {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.input-modern {
-  width: 100%;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  color: white;
-}
-
-.upload-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-}
-
-.btn-cancel {
-  padding: 8px 16px;
-  background: transparent;
-  color: var(--text-muted);
-  border: none;
-  cursor: pointer;
-}
-
-.btn-upload-primary {
-  padding: 8px 20px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-/* Filter Bar */
-.filter-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.filter-chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.filter-chip-wrapper {
-  display: flex;
-  align-items: center;
-  position: relative;
-}
-
-.filter-chip-wrapper:hover .chip-delete {
-  opacity: 1;
-}
-
-.chip-delete {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(239, 68, 68, 0.8);
-  color: white;
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-  margin-left: -8px;
-  opacity: 0;
-  transition: opacity 0.2s, background 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.chip-delete:hover {
-  background: #ef4444;
-}
-
-.filter-chip {
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1px solid var(--glass-border);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 12px;
-  transition: all 0.2s;
-}
-
-.filter-chip.active {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-}
-
-.add-collection-inline {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-create-collection {
-  padding: 6px 12px;
-  background: var(--primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-/* Models Grid */
-.models-grid-new {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-}
-
-.model-card-new {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.model-card-new:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.card-preview {
-  height: 200px;
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.2) 100%);
-  position: relative;
-}
-
-model-viewer {
-  width: 100%;
-  height: 100%;
-}
-
-.status-dots {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  display: flex;
-  gap: 4px;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.dot.green { background: #10b981; }
-.dot.blue { background: #3b82f6; }
-.dot.orange { background: #f59e0b; }
-.dot.red { background: #ef4444; }
-
-.card-hover-actions {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(2px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.model-card-new:hover .card-hover-actions {
-  opacity: 1;
-}
-
-.card-hover-actions button, .card-hover-actions a {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: white;
-  color: black;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s;
-  text-decoration: none;
-}
-
-.card-hover-actions button:hover, .card-hover-actions a:hover {
-  transform: scale(1.1);
-}
-
-.card-hover-actions button.delete {
-  background: #ef4444;
-  color: white;
-}
-
-.card-info {
-  padding: 16px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 8px;
-}
-
-.card-header h4 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 160px;
-}
-
-.visibility-mini {
-  background: transparent;
-  border: none;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.card-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-}
-
-.price-mini {
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.category-mini {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.btn-convert-mini {
-  padding: 4px 8px;
-  background: transparent;
-  border: 1px solid var(--glass-border);
-  border-radius: 4px;
-  color: var(--text-muted);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.btn-convert-mini:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.empty-state-new {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 60px;
-  color: var(--text-muted);
-}
-
-.empty-icon {
-  font-size: 48px;
-  display: block;
-  margin-bottom: 16px;
-  opacity: 0.5;
-}
-</style>

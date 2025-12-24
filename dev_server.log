@@ -1,0 +1,22 @@
+
+> dev
+> nuxt dev
+
+│
+●  Nuxt 4.2.2 (with Nitro 2.12.9, Vite 7.3.0 and Vue 3.5.26)
+
+  ➜ Local:    http://localhost:3000/
+  ➜ Network:  use --host to expose
+
+[nuxt:tailwindcss] ℹ Using Tailwind CSS from ~/assets/css/tailwind.css
+  ➜ DevTools: press Shift + Option + D in the browser (v3.1.1)
+
+✔ Vite client built in 185ms
+✔ Vite server built in 171ms
+[nuxt] ℹ Compiled plugins.server.mjs in 501.19ms
+[nuxt] ℹ Compiled plugins.client.mjs in 1091.44ms
+[nuxt] ℹ Compiled types/plugins.d.ts in 1211.13ms
+[nitro] ✔ Nuxt Nitro server built in 5540ms
+ℹ Vite server warmed up in 17ms
+ℹ Vite client warmed up in 49ms
+✔ Vite server hmr 1 files in 31.378ms

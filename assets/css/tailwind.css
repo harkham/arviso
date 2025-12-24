@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* ARVISO Brand Colors */
+        --primary: #6366f1;
+        /* Indigo 500 */
+        --primary-dark: #4338ca;
+        /* Indigo 700 */
+        --secondary: #ec4899;
+        /* Pink 500 */
+        --accent: #8b5cf6;
+        /* Violet 500 */
+
+        /* Backgrounds */
+        --bg-color: #0f172a;
+        /* Slate 900 */
+        --bg-secondary: #1e293b;
+        /* Slate 800 */
+        --glass-bg: rgba(30, 41, 59, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.1);
+
+        /* Text */
+        --text-color: #f8fafc;
+        /* Slate 50 */
+        --text-muted: #94a3b8;
+        /* Slate 400 */
+
+        /* Layout */
+        --header-height: 80px;
+    }
+
+    body {
+        @apply bg-slate-900 text-slate-50 font-sans antialiased overflow-x-hidden min-h-screen w-screen;
+        background-color: var(--bg-color);
+        /* Fallback */
+        font-family: 'Outfit', sans-serif;
+    }
+
+    /* Custom Scrollbar - kept as raw CSS for now as Tailwind scrollbar plugins are optional */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--bg-color);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--bg-secondary);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary);
+    }
+}

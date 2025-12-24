@@ -1,21 +1,21 @@
 <template>
-  <div class="showroom-wrapper" :style="{ '--theme-color': themeColor }">
+  <div class="flex flex-col min-h-screen bg-[#111] text-white font-sans overflow-hidden" :style="{ '--theme-color': themeColor }">
     <!-- Header -->
-    <header class="showroom-header">
-      <div v-if="showroom.company.logo" class="logo-area">
-        <img :src="`/storage/${showroom.company.logo}`" alt="Logo" class="company-logo" />
+    <header class="p-8 flex justify-between items-center z-10 relative">
+      <div v-if="showroom.company.logo">
+        <img :src="`/storage/${showroom.company.logo}`" alt="Logo" class="h-12 w-auto object-contain" />
       </div>
-      <h1 v-else class="company-name">{{ showroom.company.name }}</h1>
+      <h1 v-else class="text-2xl font-bold tracking-tight">{{ showroom.company.name }}</h1>
       
       <div class="header-nav">
-        <button v-if="!showContactForm" @click="showContactForm = true" class="btn-contact-nav">
+        <button v-if="!showContactForm" @click="showContactForm = true" class="px-6 py-2.5 bg-white/10 border border-white/20 rounded-full text-white font-medium hover:bg-white hover:text-black transition-all duration-300 backdrop-blur-sm">
           👋 {{ $t('showroom.public.contact.title') || 'Contact' }}
         </button>
       </div>
     </header>
 
     <!-- Swiper Container -->
-    <div class="carousel-container" v-if="filteredModels.length > 0">
+    <div class="flex-1 w-full flex items-center justify-center relative z-0" v-if="filteredModels.length > 0">
       <swiper-container
         ref="swiperRef"
         :slides-per-view="1"
@@ -31,11 +31,11 @@
           modifier: 1,
           slideShadows: true,
         }"
-        class="main-swiper"
+        class="w-full h-[80vh]"
       >
-        <swiper-slide v-for="model in filteredModels" :key="model.id" class="model-slide">
-          <div class="slide-content">
-            <div class="model-viewer-wrapper">
+        <swiper-slide v-for="model in filteredModels" :key="model.id" class="flex justify-center items-center">
+          <div class="bg-white/5 backdrop-blur-2xl rounded-[32px] border border-white/10 w-[90%] max-w-[1100px] h-[70vh] grid grid-cols-1 md:grid-cols-[1.5fr_1fr] overflow-hidden shadow-2xl relative">
+            <div class="bg-[radial-gradient(circle_at_center,#333_0%,#000_100%)] relative">
               <ClientOnly>
                 <model-viewer
                   :src="`/storage/${model.file_path}`"
@@ -43,18 +43,19 @@
                   auto-rotate
                   shadow-intensity="1"
                   camera-orbit="45deg 55deg 2.5m"
-                  class="carousel-viewer"
+                  class="w-full h-full"
                 ></model-viewer>
               </ClientOnly>
             </div>
             
-            <div class="slide-info">
-              <span v-if="model.category" class="category-badge">{{ model.category }}</span>
-              <h2>{{ model.name }}</h2>
-              <p>{{ model.description }}</p>
-              <div class="slide-actions">
-                <span v-if="model.price" class="price-tag">{{ formatPrice(model.price, model.currency) }}</span>
-                <button class="btn-details" @click="openDetail(model)">
+            <div class="p-10 md:p-14 flex flex-col justify-center relative bg-gradient-to-b from-transparent to-black/20">
+              <span v-if="model.category" class="bg-[var(--theme-color)] text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide self-start mb-6 shadow-lg shadow-[var(--theme-color)]/30">{{ model.category }}</span>
+              <h2 class="text-4xl md:text-5xl font-bold mb-5 leading-none">{{ model.name }}</h2>
+              <p class="text-slate-400 text-lg leading-relaxed mb-8 line-clamp-3">{{ model.description }}</p>
+              
+              <div class="mt-auto flex gap-5 items-center">
+                <span v-if="model.price" class="text-2xl font-bold text-white">{{ formatPrice(model.price, model.currency) }}</span>
+                <button class="px-8 py-3.5 bg-white text-black border-none font-bold rounded-full text-sm hover:scale-105 transition-transform shadow-[0_10px_30px_rgba(255,255,255,0.2)] ml-auto" @click="openDetail(model)">
                   🔍 {{ $t('showroom.public.details') || 'Détails' }}
                 </button>
               </div>
@@ -65,92 +66,108 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else class="empty-state">
+    <div v-else class="flex-1 flex items-center justify-center text-slate-500">
       <p>{{ $t('showroom.public.models.empty') }}</p>
     </div>
 
     <!-- Modal (Reused from other themes logic) -->
-    <div v-if="selectedModel" class="modal-overlay" @click.self="closeDetail">
-      <div class="detail-modal">
-        <button class="btn-close" @click="closeDetail">✕</button>
-        <div class="detail-header">
-          <h2>{{ selectedModel.name }}</h2>
-        </div>
-        <div class="detail-body">
-           <p>{{ selectedModel.long_description || selectedModel.description }}</p>
-           
-           <div class="modal-media-wrapper">
-             <div v-if="hasMedia" class="media-carousel">
-               <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-                 <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
-                   <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
-                   <ClientOnly v-else-if="item.type === '3d'">
-                     <model-viewer 
-                       :src="`/storage/${selectedModel.file_path}`"
-                       ar
-                       ar-modes="webxr scene-viewer quick-look" 
-                       camera-controls 
-                       auto-rotate
-                       class="modal-viewer"
-                     >
-                     >
-                       <button slot="ar-button" class="ar-button-premium">
-                         <IconAR class="ar-icon" />
-                         AR View
-                       </button>
-                     </model-viewer>
-                   </ClientOnly>
-                 </div>
-               </div>
-               
-               <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
-               <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
-               
-               <div class="carousel-dots" v-if="mediaList.length > 1">
-                 <span v-for="(item, idx) in mediaList" :key="idx" class="dot" :class="{ active: currentSlide === idx }" @click="currentSlide = idx"></span>
+    <div v-if="selectedModel" class="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-5 md:p-10 animate-fade-in" @click.self="closeDetail">
+      <div class="bg-[#1a1a1a] p-0 rounded-[30px] w-full max-w-[1200px] h-[85vh] grid grid-cols-1 md:grid-cols-[1.5fr_1fr] relative overflow-hidden shadow-2xl border border-white/10">
+        <button class="absolute top-6 right-6 w-12 h-12 bg-white/10 rounded-full text-white text-2xl border border-white/10 flex items-center justify-center cursor-pointer hover:bg-white hover:text-black transition-all z-20" @click="closeDetail">✕</button>
+        
+        <!-- Media Column -->
+        <div class="bg-black relative h-[40vh] md:h-full">
+           <div v-if="hasMedia" class="relative w-full h-full">
+             <div class="flex w-full h-full transition-transform duration-300 ease-in-out" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+               <div v-for="(item, idx) in mediaList" :key="idx" class="min-w-full h-full flex items-center justify-center">
+                 <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain" />
+                 <ClientOnly v-else-if="item.type === '3d'">
+                    <model-viewer 
+                      :src="`/storage/${selectedModel.file_path}`"
+                      camera-controls
+                      auto-rotate
+                      ar
+                      :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
+                      interaction-prompt="auto"
+                      camera-orbit="30deg 75deg 150%"
+                      class="w-full h-full"
+                    >
+                      <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-bold text-sm shadow-xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 hover:shadow-2xl">
+                        <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
+                        {{ $t('showroom.public.viewAR') }}
+                      </button>
+                    </model-viewer>
+                 </ClientOnly>
                </div>
              </div>
-
-             <ClientOnly v-else>
-               <model-viewer 
-                 :src="`/storage/${selectedModel.file_path}`"
-                 ar
-                 ar-modes="webxr scene-viewer quick-look" 
-                 camera-controls 
-                 auto-rotate
-                 class="modal-viewer"
-               >
-               >
-                 <button slot="ar-button" class="ar-button-premium">
-                   <IconAR class="ar-icon" />
-                   AR View
-                 </button>
-               </model-viewer>
-             </ClientOnly>
+             
+             <button v-if="mediaList.length > 1" class="absolute left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-black flex items-center justify-center transition-all z-10" @click="prevSlide">‹</button>
+             <button v-if="mediaList.length > 1" class="absolute right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 hover:bg-white text-white hover:text-black flex items-center justify-center transition-all z-10" @click="nextSlide">›</button>
+             
+             <div class="absolute bottom-6 left-0 right-0 flex justify-center gap-2 z-10" v-if="mediaList.length > 1">
+               <span v-for="(item, idx) in mediaList" :key="idx" class="w-2 h-2 rounded-full cursor-pointer transition-all" :class="currentSlide === idx ? 'bg-[var(--theme-color)] w-6' : 'bg-white/30 hover:bg-white/60'" @click="currentSlide = idx"></span>
+            </div>
            </div>
+
+           <ClientOnly v-else>
+             <model-viewer 
+               :src="`/storage/${selectedModel.file_path}`"
+               camera-controls
+               auto-rotate
+               ar
+               :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
+               interaction-prompt="auto"
+               camera-orbit="30deg 75deg 150%"
+               class="w-full h-full"
+             >
+               <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-bold text-sm shadow-xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 hover:shadow-2xl">
+                 <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
+                 {{ $t('showroom.public.viewAR') }}
+               </button>
+             </model-viewer>
+           </ClientOnly>
+        </div>
+        
+        <!-- Info Column -->
+        <div class="p-8 md:p-12 overflow-y-auto bg-[#1a1a1a]">
+          <h2 class="text-4xl font-bold mb-4 leading-tight">{{ selectedModel.name }}</h2>
+          <div class="flex gap-3 mb-8">
+            <span v-if="selectedModel.category" class="bg-white/10 px-3 py-1 rounded-lg text-xs font-semibold uppercase text-slate-300">{{ selectedModel.category }}</span>
+            <span v-if="selectedModel.price" class="text-emerald-400 font-bold ml-auto text-xl">{{ formatPrice(selectedModel.price, selectedModel.currency) }}</span>
+          </div>
+          
+          <div class="prose prose-invert prose-lg max-w-none text-slate-300">
+             <p>{{ selectedModel.long_description || selectedModel.description }}</p>
+          </div>
+          
+          <div class="mt-10 pt-10 border-t border-white/10">
+             <button @click="closeDetail" class="w-full py-4 bg-white/10 hover:bg-white hover:text-black rounded-2xl font-bold transition-all">Retour au catalogue</button>
+          </div>
         </div>
       </div>
     </div>
     
     <!-- Quick Contact Form Overlay -->
-    <div v-if="showContactForm" class="modal-overlay" @click.self="showContactForm = false">
-      <div class="contact-modal">
-        <button class="btn-close" @click="showContactForm = false">✕</button>
-        <h3>Nous contacter</h3>
-        <input v-model="contactForm.email" placeholder="Email" class="input-glass" />
-        <textarea v-model="contactForm.message" placeholder="Votre message..." rows="4" class="input-glass"></textarea>
-        <button @click="submitContact" class="btn-submit">Envoyer</button>
+    <div v-if="showContactForm" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center p-5" @click.self="showContactForm = false">
+      <div class="bg-[#222] p-8 rounded-3xl w-full max-w-[500px] border border-white/10 shadow-2xl relative">
+        <button class="absolute top-5 right-5 text-white/50 hover:text-white" @click="showContactForm = false">✕</button>
+        <h3 class="text-2xl font-bold mb-6">Nous contacter</h3>
+        <input v-model="contactForm.email" placeholder="Email" class="w-full p-4 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:border-[var(--theme-color)] mb-4 transition-colors" />
+        <textarea v-model="contactForm.message" placeholder="Votre message..." rows="4" class="w-full p-4 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:border-[var(--theme-color)] mb-6 transition-colors font-sans resize-none"></textarea>
+        <button @click="submitContact" class="w-full py-4 bg-[var(--theme-color)] rounded-xl font-bold text-white hover:opacity-90 transition-opacity">Envoyer</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { register } from 'swiper/element/bundle'
+import { ref, computed, onMounted } from 'vue'
 import IconAR from '~/components/icons/IconAR.vue'
 
-register()
+onMounted(async () => {
+  const { register } = await import('swiper/element/bundle')
+  register()
+})
 
 const props = defineProps<{ showroom: any, slug: string }>()
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
@@ -203,247 +220,3 @@ const openDetail = (model: any) => {
 const closeDetail = () => { selectedModel.value = null }
 const submitContact = async () => { /* Logic same as others */ showContactForm.value = false }
 </script>
-
-<style scoped>
-.showroom-wrapper {
-  min-height: 100vh;
-  background: #111;
-  color: white;
-  font-family: 'Outfit', sans-serif;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.showroom-header {
-  padding: 20px 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 10;
-}
-
-.company-logo { height: 50px; }
-.company-name { font-size: 24px; font-weight: 700; }
-
-.btn-contact-nav {
-  padding: 10px 20px;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
-  color: white;
-  border-radius: 30px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.btn-contact-nav:hover { background: white; color: black; }
-
-.carousel-container {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.main-swiper {
-  width: 100%;
-  height: 80vh;
-}
-
-.model-slide {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.slide-content {
-  background: rgba(40, 40, 40, 0.6);
-  backdrop-filter: blur(20px);
-  border-radius: 30px;
-  border: 1px solid rgba(255,255,255,0.1);
-  width: 90%;
-  max-width: 1000px;
-  height: 70vh;
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  overflow: hidden;
-  box-shadow: 0 50px 100px -20px rgba(0,0,0,0.5);
-}
-
-.model-viewer-wrapper {
-  background: radial-gradient(circle at center, #333 0%, #000 100%);
-  position: relative;
-}
-
-.carousel-viewer { width: 100%; height: 100%; }
-
-.slide-info {
-  padding: 40px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.category-badge {
-  background: var(--theme-color);
-  color: white;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  align-self: flex-start;
-  margin-bottom: 20px;
-}
-
-.slide-info h2 { font-size: 48px; margin: 0 0 20px 0; line-height: 1; }
-.slide-info p { color: #aaa; font-size: 18px; line-height: 1.6; margin-bottom: 30px; }
-
-.slide-actions {
-  margin-top: auto;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-
-.price-tag { font-size: 24px; font-weight: 700; color: #fff; }
-
-.btn-details {
-  padding: 15px 30px;
-  background: white;
-  color: black;
-  border: none;
-  font-weight: 700;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-.btn-details:hover { transform: scale(1.05); }
-
-/* Modal and Utility styles */
-.modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100;
-  display: flex; align-items: center; justify-content: center;
-}
-.detail-modal, .contact-modal {
-  background: #222; padding: 40px; border-radius: 20px; width: 600px; max-width: 90%;
-  color: white; position: relative;
-}
-.modal-viewer { height: 400px; width: 100%; }
-.btn-close { position: absolute; top: 20px; right: 20px; background: transparent; border: none; color: white; font-size: 20px; cursor: pointer; }
-.input-glass { width: 100%; padding: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1); color: white; margin-bottom: 15px; border-radius: 10px; }
-.btn-submit { width: 100%; padding: 15px; background: var(--theme-color); border: none; font-weight: 700; border-radius: 10px; color: white; cursor: pointer; }
-
-@media (max-width: 900px) {
-  .slide-content { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: 80vh; }
-  .slide-info { padding: 20px; }
-  .slide-info h2 { font-size: 32px; }
-  .slide-info h2 { font-size: 32px; }
-}
-
-/* Modal Carousel Styles */
-.modal-media-wrapper {
-  margin-top: 20px;
-  height: 400px;
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  background: black;
-}
-
-.media-carousel {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-
-.slide-container {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.3s ease;
-}
-
-.slide-item {
-  min-width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.slide-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.nav-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
-  color: white;
-  font-size: 24px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-}
-
-.nav-btn:hover { background: white; color: black; }
-.nav-btn.prev { left: 10px; }
-.nav-btn.next { right: 10px; }
-
-.carousel-dots {
-  position: absolute;
-  bottom: 15px;
-  left: 0; 
-  right: 0;
-  display: flex; 
-  justify-content: center;
-  gap: 6px;
-  z-index: 10;
-}
-
-.dot {
-  width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer;
-}
-.dot.active { background: var(--theme-color); transform: scale(1.2); }
-
-.ar-button-premium {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 12px 24px;
-  background: white;
-  color: #1e293b;
-  border: none;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 14px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  z-index: 10;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.ar-button-premium:hover {
-  transform: translateX(-50%) translateY(-2px);
-  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
-}
-
-.ar-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--theme-color);
-}
-</style>

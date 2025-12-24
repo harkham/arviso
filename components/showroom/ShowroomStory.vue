@@ -1,59 +1,61 @@
 <template>
-  <div class="showroom-wrapper" :style="{ '--theme-color': themeColor }">
+  <div class="bg-white text-slate-900 font-serif selection:bg-[var(--theme-color)] selection:text-white" :style="{ '--theme-color': themeColor }">
     <!-- Hero Header -->
-    <header class="story-hero">
-      <div class="hero-content">
-        <img v-if="showroom.company.logo" :src="`/storage/${showroom.company.logo}`" alt="Logo" class="hero-logo" />
-        <h1>{{ showroom.company.name }}</h1>
-        <p class="hero-subtitle">{{ showroom.company.description }}</p>
-        <div class="scroll-indicator">
-          <span>Scroll to discover</span>
-          <div class="arrow">↓</div>
+    <header class="h-screen flex items-center justify-center relative text-center bg-[#fdfbf7] p-5">
+      <div class="relative z-10 max-w-3xl">
+        <img v-if="showroom.company.logo" :src="`/storage/${showroom.company.logo}`" alt="Logo" class="h-24 mx-auto mb-8 drop-shadow-sm" />
+        <h1 class="text-5xl md:text-7xl font-normal mb-8 tracking-tight text-slate-900">{{ showroom.company.name }}</h1>
+        <p class="font-sans text-lg md:text-xl text-slate-500 leading-relaxed max-w-xl mx-auto">{{ showroom.company.description }}</p>
+        <div class="absolute bottom-[-15vh] left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-50">
+          <span class="font-sans text-[10px] uppercase tracking-[0.2em] text-slate-400">Scroll to discover</span>
+          <div class="text-2xl animate-bounce">↓</div>
         </div>
       </div>
-      <div class="hero-bg"></div>
     </header>
 
     <!-- Story Sections -->
-    <main class="story-container">
+    <main class="max-w-[1400px] mx-auto py-24 px-5 overflow-hidden">
       <section 
         v-for="(model, index) in filteredModels" 
         :key="model.id" 
-        class="story-section"
-        :class="{ 'reverse': Number(index) % 2 !== 0 }"
+        class="flex flex-col md:flex-row items-center gap-12 md:gap-24 mb-32 md:mb-56 min-h-[60vh]"
+        :class="{ 'md:flex-row-reverse': Number(index) % 2 !== 0 }"
       >
-        <div class="story-text" data-aos="fade-up">
-          <span class="story-chapter">Chapter 0{{ Number(index) + 1 }}</span>
-          <h2>{{ model.name }}</h2>
-          <p class="story-desc">{{ model.long_description || model.description }}</p>
+        <div class="flex-1 text-center md:text-left px-5" data-aos="fade-up">
+          <span class="font-sans text-xs tracking-[0.3em] uppercase text-[var(--theme-color)] font-bold block mb-6">Chapter 0{{ Number(index) + 1 }}</span>
+          <h2 class="text-4xl md:text-5xl lg:text-6xl font-normal mb-6 text-slate-900 leading-tight">{{ model.name }}</h2>
+          <p class="font-sans text-base md:text-lg leading-loose text-slate-500 mb-10">{{ model.long_description || model.description }}</p>
           
-          <div class="story-specs" v-if="model.specifications">
-            <div class="spec-item" v-for="(val, key) in Object.entries(model.specifications).slice(0, 3)" :key="key">
-              <span class="spec-label">{{ key }}</span>
-              <span class="spec-value">{{ val }}</span>
+          <div class="flex flex-wrap gap-8 md:gap-12 mb-10 border-t border-slate-100 pt-8 justify-center md:justify-start" v-if="model.specifications">
+            <div class="flex flex-col text-left" v-for="(val, key) in Object.entries(model.specifications).slice(0, 3)" :key="key">
+              <span class="font-sans text-[10px] uppercase text-slate-400 mb-1.5 tracking-wider">{{ key }}</span>
+              <span class="font-sans font-semibold text-sm text-slate-800">{{ val }}</span>
             </div>
           </div>
 
-          <div class="story-actions">
-            <span class="price-story">{{ formatPrice(model.price, model.currency) }}</span>
-            <button class="btn-story-primary" @click="activeModel = model">
+          <div class="flex flex-col md:flex-row items-center gap-8 justify-center md:justify-start">
+            <span class="font-sans text-2xl font-bold text-slate-900" v-if="model.price">{{ formatPrice(model.price, model.currency) }}</span>
+            <button class="px-8 py-4 bg-slate-900 text-white border border-slate-900 rounded-sm font-sans uppercase tracking-widest text-xs font-bold hover:bg-[var(--theme-color)] hover:border-[var(--theme-color)] transition-all duration-300" @click="activeModel = model">
               View Details
             </button>
           </div>
         </div>
 
-        <div class="story-visual" data-aos="zoom-in">
-          <div class="visual-card">
+        <div class="flex-1 w-full relative group" data-aos="zoom-in">
+          <div 
+             class="w-full h-[500px] md:h-[700px] bg-[#fdfbf7] overflow-hidden shadow-2xl relative transition-transform duration-700 hover:scale-[1.02]"
+             :class="Number(index) % 2 !== 0 ? 'rounded-b-full' : 'rounded-t-full'"
+          >
             <img 
                v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
                :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
-               class="story-image"
+               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                alt="" 
             />
             <img 
                v-else-if="model.images && model.images.length > 0" 
                :src="`/storage/${model.images[0].file_path}`" 
-               class="story-image"
+               class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                alt="" 
             />
             <ClientOnly v-else>
@@ -63,7 +65,7 @@
                 disable-zoom
                 interaction-prompt="none"
                 shadow-intensity="1"
-                class="story-viewer"
+                class="w-full h-full"
               ></model-viewer>
             </ClientOnly>
           </div>
@@ -71,77 +73,92 @@
       </section>
 
       <!-- Footer CTA -->
-      <section class="story-footer">
-        <h2>Interested in our collection?</h2>
-        <button class="btn-contact-large" @click="showContactForm = true">Get in touch</button>
+      <section class="text-center py-24 md:py-32 bg-slate-900 text-white rounded-[32px] mt-24">
+        <h2 class="text-3xl md:text-5xl font-normal mb-10">Interested in our collection?</h2>
+        <button class="px-12 py-5 bg-white text-slate-900 rounded-full font-sans font-bold text-sm uppercase tracking-widest hover:scale-105 transition-transform shadow-xl" @click="showContactForm = true">Get in touch</button>
       </section>
     </main>
 
     <!-- Detail Modal (Minimal) -->
-    <div v-if="activeModel" class="modal-overlay" @click.self="activeModel = null">
-      <div class="detail-modal">
-        <button class="btn-close" @click="activeModel = null">✕</button>
-        <div class="modal-content">
-          <div class="modal-media-wrapper">
-            <div v-if="hasMedia" class="media-carousel">
-              <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
-              <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
-              
-              <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-                <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
-                  <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
-                  <ClientOnly v-else-if="item.type === '3d'">
-                     <model-viewer 
-                       :src="`/storage/${activeModel.file_path}`"
-                       ar
-                       ar-modes="webxr scene-viewer quick-look" 
-                       camera-controls 
-                       auto-rotate
-                       class="modal-viewer"
-                     >
-                       <button slot="ar-button" class="ar-button-premium">
-                         <IconAR class="ar-icon" />
-                         View in AR
-                       </button>
-                     </model-viewer>
-                  </ClientOnly>
-                </div>
-              </div>
-              
-              <div class="carousel-dots" v-if="mediaList.length > 1">
-                <span v-for="(item, idx) in mediaList" :key="idx" class="dot" :class="{ active: currentSlide === idx }" @click="currentSlide = idx"></span>
-              </div>
-            </div>
-
-            <ClientOnly v-else>
-               <model-viewer 
-                 :src="`/storage/${activeModel.file_path}`"
-                 ar
-                 ar-modes="webxr scene-viewer quick-look" 
-                 camera-controls 
-                 auto-rotate
-                 class="modal-viewer"
-               >
-                 <button slot="ar-button" class="ar-button-premium">
-                   <IconAR class="ar-icon" />
-                   View in AR
-                 </button>
-               </model-viewer>
-             </ClientOnly>
-          </div>
-           <div class="modal-text">
-             <h2>{{ activeModel.name }}</h2>
-             <p>{{ activeModel.description }}</p>
+    <div v-if="activeModel" class="fixed inset-0 bg-white/95 z-50 flex items-center justify-center p-5 md:p-10 animate-fade-in" @click.self="activeModel = null">
+      <div class="w-full max-w-6xl h-[85vh] bg-white shadow-2xl relative flex flex-col md:flex-row overflow-hidden border border-slate-100">
+        <button class="absolute top-6 right-6 z-20 w-12 h-12 flex items-center justify-center text-3xl font-light text-slate-400 hover:text-slate-900 transition-colors bg-white/50 backdrop-blur-sm rounded-full" @click="activeModel = null">✕</button>
+        
+        <div class="flex-1 bg-[#fdfbf7] relative h-[40vh] md:h-full">
+           <div v-if="hasMedia" class="relative w-full h-full">
+             <button v-if="mediaList.length > 1" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white text-slate-900 flex items-center justify-center cursor-pointer z-10 shadow-lg hover:scale-110 transition-transform" @click="prevSlide">‹</button>
+             <button v-if="mediaList.length > 1" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white text-slate-900 flex items-center justify-center cursor-pointer z-10 shadow-lg hover:scale-110 transition-transform" @click="nextSlide">›</button>
+             
+             <div class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+               <div v-for="(item, idx) in mediaList" :key="idx" class="w-full h-full flex-shrink-0 flex items-center justify-center">
+                 <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-cover" />
+                 <ClientOnly v-else-if="item.type === '3d'">
+                    <model-viewer 
+                      :src="`/storage/${activeModel.file_path}`"
+                      ar
+                      ar-modes="webxr scene-viewer quick-look" 
+                      camera-controls 
+                      auto-rotate
+                      class="w-full h-full"
+                    >
+                      <button slot="ar-button" class="absolute bottom-8 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-sans font-bold text-xs uppercase tracking-wider shadow-xl flex items-center gap-2 z-10 transition-all hover:-translate-y-1 hover:shadow-2xl">
+                        <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
+                        View in AR
+                      </button>
+                    </model-viewer>
+                 </ClientOnly>
+               </div>
+             </div>
+             
+             <!-- Dots -->
+             <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-3 z-10" v-if="mediaList.length > 1">
+               <span v-for="(item, idx) in mediaList" :key="idx" class="w-2 h-2 rounded-full cursor-pointer transition-all border border-slate-400" :class="currentSlide === idx ? 'bg-slate-900 border-slate-900 scale-125' : 'bg-transparent hover:bg-slate-300'" @click="currentSlide = idx"></span>
+             </div>
            </div>
+
+           <ClientOnly v-else>
+              <model-viewer 
+                :src="`/storage/${activeModel.file_path}`"
+                ar
+                ar-modes="webxr scene-viewer quick-look" 
+                camera-controls 
+                auto-rotate
+                class="w-full h-full"
+              >
+                <button slot="ar-button" class="absolute bottom-8 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-sans font-bold text-xs uppercase tracking-wider shadow-xl flex items-center gap-2 z-10 transition-all hover:-translate-y-1 hover:shadow-2xl">
+                  <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
+                  View in AR
+                </button>
+              </model-viewer>
+            </ClientOnly>
+        </div>
+        
+        <div class="w-full md:w-[450px] p-10 md:p-16 flex flex-col justify-center bg-white overflow-y-auto">
+          <h2 class="text-4xl font-normal mb-8 text-slate-900 leading-tight">{{ activeModel.name }}</h2>
+          <p class="font-sans text-base leading-7 text-slate-500 mb-10">{{ activeModel.description }}</p>
+          <div class="text-2xl font-bold text-slate-900 font-sans mb-10">{{ formatPrice(activeModel.price, activeModel.currency) }}</div>
+          
+          <div class="mt-auto border-t border-slate-100 pt-8">
+            <button @click="showContactForm = true" class="w-full py-4 border border-slate-900 text-slate-900 font-sans font-bold text-xs uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-colors">
+              Request Information
+            </button>
+          </div>
         </div>
       </div>
     </div>
     
     <!-- Contact Modal -->
-    <div v-if="showContactForm" class="modal-overlay" @click.self="showContactForm = false">
-      <div class="contact-modal">
-        <h3>Contact Us</h3>
-        <button @click="showContactForm = false">Close</button>
+    <div v-if="showContactForm" class="fixed inset-0 bg-slate-900/90 z-[100] flex items-center justify-center p-5 animate-fade-in" @click.self="showContactForm = false">
+      <div class="bg-white p-10 md:p-16 max-w-lg w-full text-center relative shadow-2xl">
+        <button class="absolute top-5 right-5 text-2xl text-slate-400 hover:text-slate-900" @click="showContactForm = false">✕</button>
+        <h3 class="text-3xl font-normal mb-2 text-slate-900">Contact Us</h3>
+        <p class="text-slate-500 font-sans mb-8">We'll get back to you shortly.</p>
+        
+        <div class="flex flex-col gap-4">
+          <input placeholder="Your Email" class="w-full p-4 border-b border-slate-200 bg-transparent outline-none focus:border-[var(--theme-color)] font-sans placeholder:text-slate-300 transition-colors" />
+          <textarea rows="3" placeholder="Message" class="w-full p-4 border-b border-slate-200 bg-transparent outline-none focus:border-[var(--theme-color)] font-sans placeholder:text-slate-300 resize-none transition-colors"></textarea>
+          <button class="mt-6 w-full py-4 bg-slate-900 text-white font-sans font-bold text-xs uppercase tracking-widest hover:bg-[var(--theme-color)] transition-colors" @click="showContactForm = false">Send Message</button>
+        </div>
       </div>
     </div>
   </div>
@@ -149,49 +166,23 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import AOS from 'aos'
-import 'aos/dist/aos.css'
 import IconAR from '~/components/icons/IconAR.vue'
 
 const props = defineProps<{ showroom: any, slug: string }>()
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
 
-const activeModel = ref<any>(null)
-const showContactForm = ref(false)
-const filteredModels = computed(() => props.showroom?.models || [])
-const currentSlide = ref(0)
+// ... (existing code)
 
-const hasMedia = computed(() => {
-  return activeModel.value && (activeModel.value.images?.length > 0)
-})
-
-const mediaList = computed(() => {
-  if (!activeModel.value) return []
-  const list: Array<{type: 'image', url: string} | {type: '3d'}> = []
-  
-  if (activeModel.value.images && activeModel.value.images.length > 0) {
-    activeModel.value.images.forEach((img: any) => {
-      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
-      list.push({ type: 'image', url: url })
+onMounted(async () => {
+  if (import.meta.client) {
+    const AOS = (await import('aos')).default
+    await import('aos/dist/aos.css')
+    AOS.init({
+      duration: 800,
+      once: true,
+      offset: 100
     })
   }
-
-  list.push({ type: '3d' })
-  return list
-})
-
-const nextSlide = () => {
-  if (currentSlide.value < mediaList.value.length - 1) currentSlide.value++
-  else currentSlide.value = 0
-}
-
-const prevSlide = () => {
-  if (currentSlide.value > 0) currentSlide.value--
-  else currentSlide.value = mediaList.value.length - 1
-}
-
-onMounted(() => {
-  AOS.init()
 })
 
 const formatPrice = (price: any, currency: string) => {
@@ -199,249 +190,3 @@ const formatPrice = (price: any, currency: string) => {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency || 'EUR' }).format(price)
 }
 </script>
-
-<style scoped>
-.showroom-wrapper {
-  background: white;
-  color: #1a1a1a;
-  font-family: 'Playfair Display', serif;
-}
-
-.story-hero {
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  text-align: center;
-  background: #fdfbf7;
-}
-
-.hero-content { z-index: 2; max-width: 800px; padding: 20px; }
-.hero-logo { height: 80px; margin-bottom: 20px; }
-.hero-content h1 { font-size: 64px; font-weight: 400; margin-bottom: 20px; letter-spacing: -1px; }
-.hero-subtitle { font-family: 'Inter', sans-serif; font-size: 18px; color: #666; line-height: 1.6; }
-
-.scroll-indicator {
-  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
-  font-family: 'Inter', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #999;
-}
-.arrow { font-size: 24px; margin-top: 10px; animation: bounce 2s infinite; }
-
-.story-container { max-width: 1400px; margin: 0 auto; padding: 100px 20px; }
-
-.story-section {
-  display: flex;
-  align-items: center;
-  gap: 80px;
-  margin-bottom: 200px;
-  min-height: 60vh;
-}
-
-.story-section.reverse {
-  flex-direction: row-reverse;
-}
-
-.story-text { flex: 1; padding: 40px; }
-.story-chapter { font-family: 'Inter', sans-serif; font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: var(--theme-color); font-weight: 700; display: block; margin-bottom: 20px; }
-.story-text h2 { font-size: 48px; margin: 0 0 30px 0; font-weight: 400; }
-.story-desc { font-family: 'Inter', sans-serif; font-size: 18px; line-height: 1.8; color: #555; margin-bottom: 40px; }
-
-.story-specs { display: flex; gap: 40px; margin-bottom: 40px; border-top: 1px solid #eee; padding-top: 20px; }
-.spec-item { display: flex; flex-direction: column; }
-.spec-label { font-family: 'Inter', sans-serif; font-size: 10px; text-transform: uppercase; color: #999; margin-bottom: 5px; }
-.spec-value { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; }
-
-.story-actions { display: flex; align-items: center; gap: 30px; }
-.price-story { font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 700; color: #1a1a1a; }
-
-.btn-story-primary {
-  padding: 16px 32px; background: #1a1a1a; color: white; border: none; border-radius: 4px; font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; cursor: pointer; transition: all 0.3s;
-}
-.btn-story-primary:hover { background: var(--theme-color); }
-
-.story-visual { flex: 1; height: 600px; position: relative; }
-.visual-card {
-  width: 100%; height: 100%; background: #fdfbf7; border-radius: 50%; /* Circle shape as style choice? Or rounded rect */
-  border-radius: 400px 400px 0 0; /* Arch shape */
-  overflow: hidden;
-  box-shadow: 0 40px 100px -20px rgba(0,0,0,0.1);
-}
-.story-section.reverse .visual-card { border-radius: 0 0 400px 400px; /* Inverted Arch */ }
-
-.story-viewer { width: 100%; height: 100%; }
-
-.story-footer { text-align: center; padding: 100px 0; background: #1a1a1a; color: white; margin-top: 100px; border-radius: 20px; }
-.story-footer h2 { font-size: 40px; margin-bottom: 40px; color: white; }
-.btn-contact-large { padding: 20px 50px; background: white; color: black; border: none; font-size: 18px; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 700; transition: transform 0.2s; }
-.btn-contact-large:hover { transform: scale(1.05); }
-
-/* Modal */
-.modal-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.95); z-index: 100; display: flex; align-items: center; justify-content: center; }
-.detail-modal { width: 90%; max-width: 1000px; height: 80vh; background: white; box-shadow: 0 40px 100px rgba(0,0,0,0.1); position: relative; display: flex; }
-.btn-close { position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 30px; cursor: pointer; z-index: 10; }
-.modal-content { display: flex; width: 100%; height: 100%; }
-.modal-viewer { flex: 1; background: #fdfbf7; }
-.modal-text { width: 400px; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
-
-/* AR Button Customization */
-.ar-button-premium {
-  position: absolute;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 14px 28px;
-  background: white;
-  color: black;
-  border: none;
-  border-radius: 50px;
-  font-family: 'Inter', sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.ar-button-premium:hover {
-  transform: translateX(-50%) scale(1.05);
-  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
-}
-
-.ar-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--theme-color);
-}
-
-.ar-button:hover {
-  transform: translateX(-50%) scale(1.05);
-  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
-}
-
-
-
-@keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
-
-@media (max-width: 1000px) {
-  .story-hero { height: auto; min-height: 80vh; padding: 100px 0; }
-  .story-section, .story-section.reverse { flex-direction: column-reverse; margin-bottom: 100px; gap: 40px; }
-  /* Put visual on top (column-reverse because DOM is Text then Visual, so Visual becomes first? No, Text is first in DOM. 
-     If I want Visual first, I want column-reverse? 
-     DOM: [Text, Visual]
-     column: Text top, Visual bottom.
-     column-reverse: Visual top, Text bottom. -> YES.
-  */
-  
-  .story-visual { 
-    height: 50vh; 
-    width: 100%; 
-    flex: none; /* Prevent collapsing */
-  }
-  
-  .visual-card {
-    border-radius: 40px; /* Simpler shape on mobile */
-  }
-  
-  .story-text { padding: 0; text-align: center; }
-  .story-specs { justify-content: center; }
-  .story-actions { justify-content: center; }
-  
-  .modal-content { flex-direction: column; }
-  .modal-text { width: 100%; height: auto; padding: 30px; }
-  .modal-viewer { height: 50vh; }
-}
-
-.story-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Modal Carousel Styles */
-.modal-media-wrapper {
-  flex: 1;
-  position: relative;
-  background: #fdfbf7;
-}
-
-.media-carousel {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-
-.slide-container {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.3s ease;
-}
-
-.slide-item {
-  min-width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.slide-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.nav-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(0,0,0,0.2);
-  border: none;
-  color: white;
-  font-size: 24px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-  transition: all 0.2s;
-}
-
-.nav-btn:hover { background: black; }
-.nav-btn.prev { left: 20px; }
-.nav-btn.next { right: 20px; }
-
-.carousel-dots {
-  position: absolute;
-  bottom: 20px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  z-index: 10;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.2);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.dot.active {
-  background: var(--theme-color);
-  transform: scale(1.2);
-}
-</style>

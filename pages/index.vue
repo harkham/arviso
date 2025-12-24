@@ -88,36 +88,44 @@ const toggleFaq = (index: number) => {
 </script>
 
 <template>
-  <div class="page-wrapper">
+  <div class="min-h-screen flex flex-col bg-slate-900">
     <AppHeader />
     
     <main>
       <!-- Hero Section -->
-      <section class="hero">
-        <div class="container hero-content">
-          <div class="hero-text">
-            <span class="badge">{{ $t('home.hero.badge') }}</span>
-            <h1 class="hero-title">
-              {{ $t('home.hero.title') }} <span class="gradient-text">{{ $t('home.hero.titleHighlight') }}</span>
+      <section class="relative py-40 overflow-hidden min-h-screen flex items-center">
+        <div class="max-w-[1200px] mx-auto px-5 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center relative z-10 w-full">
+          <div class="text-center lg:text-left">
+            <span class="inline-block px-4 py-2 bg-indigo-500/10 border border-indigo-500/30 rounded-full text-sm text-indigo-400 mb-6 font-medium">{{ $t('home.hero.badge') }}</span>
+            <h1 class="text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight leading-tight text-white">
+              {{ $t('home.hero.title') }} 
+              <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">{{ $t('home.hero.titleHighlight') }}</span>
             </h1>
-            <p class="hero-subtitle">
+            <p class="text-xl text-slate-400 mb-10 leading-relaxed max-w-lg mx-auto lg:mx-0">
               {{ $t('home.hero.subtitle') }}
             </p>
-            <div class="hero-cta">
-              <NuxtLink to="/signup" class="btn btn-primary btn-lg">
+            <div class="flex gap-5 justify-center lg:justify-start">
+              <NuxtLink to="/signup" class="group px-9 py-4 rounded-2xl font-semibold text-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/40 hover:-translate-y-0.5 hover:shadow-indigo-500/60 transition-all flex items-center gap-2.5">
                 <span>{{ $t('home.hero.cta') }}</span>
-                <span class="arrow">→</span>
+                <span class="transition-transform group-hover:translate-x-1">→</span>
               </NuxtLink>
-              <NuxtLink to="/login" class="btn btn-outline btn-lg">{{ $t('common.login') }}</NuxtLink>
+              <NuxtLink to="/login" class="px-9 py-4 rounded-2xl font-semibold text-lg bg-transparent border border-white/10 text-white hover:bg-white/5 hover:border-white/20 transition-all">{{ $t('common.login') }}</NuxtLink>
             </div>
           </div>
           
-          <div class="hero-media">
-            <div class="phone-mockup">
-              <div class="phone-screen">
-                <div class="ar-demo">
-                  <div class="ar-object"></div>
-                  <div class="ar-grid"></div>
+          <div class="flex justify-center">
+            <div class="w-[300px] h-[600px] bg-gradient-to-br from-[#1a1a2e] to-[#0a0a15] rounded-[40px] border-[3px] border-slate-800 p-2.5 shadow-2xl relative">
+              <!-- Notch -->
+              <div class="absolute top-[15px] left-1/2 -translate-x-1/2 w-[100px] h-[30px] bg-[#0a0a15] rounded-full z-20"></div>
+              
+              <!-- Screen -->
+              <div class="w-full h-full bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1a] rounded-[30px] overflow-hidden flex items-center justify-center relative">
+                <div class="relative w-full h-full">
+                  <!-- Floating Object -->
+                  <div class="absolute top-1/2 left-1/2 w-[120px] h-[120px] bg-gradient-to-br from-indigo-500 to-purple-400 rounded-3xl shadow-2xl shadow-indigo-500/50 animate-float"></div>
+                  
+                  <!-- Grid Floor -->
+                  <div class="absolute bottom-0 left-0 right-0 h-[200px] bg-[linear-gradient(90deg,rgba(99,102,241,0.1)_1px,transparent_1px),linear-gradient(rgba(99,102,241,0.1)_1px,transparent_1px)] bg-[size:30px_30px] [transform:perspective(500px)_rotateX(60deg)] origin-bottom"></div>
                 </div>
               </div>
             </div>
@@ -125,62 +133,64 @@ const toggleFaq = (index: number) => {
         </div>
         
         <!-- Background Elements -->
-        <div class="glow glow-1"></div>
-        <div class="glow glow-2"></div>
-        <div class="grid-bg"></div>
+        <div class="absolute top-[-200px] left-[-200px] w-[600px] h-[600px] bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-0 right-[-100px] w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:60px_60px] pointer-events-none opacity-20"></div>
       </section>
 
       <!-- Stats Strip -->
-      <section class="stats-strip">
-        <div class="container">
-          <div class="stats-row">
-            <div v-for="stat in stats" :key="stat.label" class="stat-item">
-              <div class="stat-value">{{ stat.value }}</div>
-              <div class="stat-label">{{ stat.label }}</div>
+      <section class="bg-slate-800 py-16 border-y border-white/10">
+        <div class="max-w-[1200px] mx-auto px-5">
+          <div class="flex flex-wrap justify-around gap-10">
+            <div v-for="stat in stats" :key="stat.label" class="text-center">
+              <div class="text-5xl font-extrabold bg-gradient-to-br from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">{{ stat.value }}</div>
+              <div class="text-slate-400 font-medium">{{ stat.label }}</div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Features Carousel -->
-      <section class="features-section">
-        <div class="container">
-          <div class="section-header">
-            <h2>{{ $t('home.features.title') }} <span class="gradient-text">{{ $t('home.features.titleHighlight') }}</span></h2>
-            <p>{{ $t('home.features.subtitle') }}</p>
+      <section class="py-32 overflow-hidden relative">
+        <div class="max-w-[1200px] mx-auto px-5">
+          <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4 text-white">
+              {{ $t('home.features.title') }} 
+              <span class="bg-gradient-to-r from-indigo-400 to-pink-400 bg-clip-text text-transparent">{{ $t('home.features.titleHighlight') }}</span>
+            </h2>
+            <p class="text-lg text-slate-400">{{ $t('home.features.subtitle') }}</p>
           </div>
           
-          <div class="carousel-container">
-            <button class="carousel-btn prev" @click="prevSlide">‹</button>
+          <div class="flex items-center gap-5 relative">
+            <button class="w-12 h-12 rounded-full border border-white/10 bg-slate-800/50 text-white flex items-center justify-center text-2xl cursor-pointer hover:bg-indigo-600 hover:border-indigo-600 transition-all z-10 hidden md:flex" @click="prevSlide">‹</button>
             
-            <div class="carousel-track-wrapper">
+            <div class="flex-1 overflow-hidden">
               <div 
-                class="carousel-track"
+                class="flex gap-5 transition-transform duration-500 ease-out"
                 :style="{ transform: `translateX(calc(50% - ${currentSlide * 320}px - 160px))` }"
               >
                 <div 
                   v-for="(feature, index) in features" 
                   :key="index"
-                  class="feature-card"
-                  :class="{ active: currentSlide === index }"
-                  :style="{ '--feature-color': feature.color }"
+                  class="flex-shrink-0 w-[300px] p-10 bg-slate-800/40 border border-white/10 rounded-3xl text-center transition-all duration-500 backdrop-blur-sm"
+                  :class="currentSlide === index ? 'opacity-100 scale-100 border-indigo-500/50 shadow-2xl shadow-indigo-500/20' : 'opacity-50 scale-90'"
                 >
-                  <div class="feature-icon">{{ feature.icon }}</div>
-                  <h3>{{ feature.title }}</h3>
-                  <p>{{ feature.description }}</p>
+                  <div class="text-5xl mb-5">{{ feature.icon }}</div>
+                  <h3 class="text-xl font-bold mb-3 text-white">{{ feature.title }}</h3>
+                  <p class="text-slate-400 leading-relaxed">{{ feature.description }}</p>
                 </div>
               </div>
             </div>
             
-            <button class="carousel-btn next" @click="nextSlide">›</button>
+            <button class="w-12 h-12 rounded-full border border-white/10 bg-slate-800/50 text-white flex items-center justify-center text-2xl cursor-pointer hover:bg-indigo-600 hover:border-indigo-600 transition-all z-10 hidden md:flex" @click="nextSlide">›</button>
           </div>
           
-          <div class="carousel-dots">
+          <div class="flex justify-center gap-2.5 mt-10">
             <button 
               v-for="(_, index) in features" 
               :key="index"
-              class="dot"
-              :class="{ active: currentSlide === index }"
+              class="h-2.5 rounded-full bg-white/10 transition-all cursor-pointer hover:bg-white/20"
+              :class="currentSlide === index ? 'w-8 bg-indigo-500' : 'w-2.5'"
               @click="currentSlide = index"
             ></button>
           </div>
@@ -188,86 +198,102 @@ const toggleFaq = (index: number) => {
       </section>
 
       <!-- Features Grid -->
-      <section class="features-grid-section">
-        <div class="container">
-          <div class="features-grid">
-            <div v-for="feature in features" :key="feature.title" class="grid-card">
-              <div class="grid-icon" :style="{ background: feature.color }">{{ feature.icon }}</div>
-              <h3>{{ feature.title }}</h3>
-              <p>{{ feature.description }}</p>
+      <section class="py-24 bg-slate-800/50">
+        <div class="max-w-[1200px] mx-auto px-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div v-for="feature in features" :key="feature.title" class="p-9 bg-slate-800/40 border border-white/10 rounded-2xl hover:-translate-y-1 hover:border-indigo-500/30 transition-all group">
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform group-hover:scale-110" :style="{ background: `${feature.color}20`, color: feature.color }">{{ feature.icon }}</div>
+              <h3 class="text-xl font-bold mb-3 text-white">{{ feature.title }}</h3>
+              <p class="text-slate-400 leading-relaxed">{{ feature.description }}</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- How It Works -->
-      <section class="how-section">
-        <div class="container">
-          <div class="section-header">
-            <h2>{{ $t('home.howItWorks.title') }} <span class="gradient-text">{{ $t('home.howItWorks.titleHighlight') }}</span> ?</h2>
-            <p>{{ $t('home.howItWorks.subtitle') }}</p>
+      <section class="py-32">
+        <div class="max-w-[1200px] mx-auto px-5">
+          <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4 text-white">
+              {{ $t('home.howItWorks.title') }} 
+              <span class="bg-gradient-to-r from-indigo-400 to-pink-400 bg-clip-text text-transparent">{{ $t('home.howItWorks.titleHighlight') }}</span> ?
+            </h2>
+            <p class="text-lg text-slate-400">{{ $t('home.howItWorks.subtitle') }}</p>
           </div>
           
-          <div class="steps">
-            <div class="step">
-              <div class="step-number">1</div>
-              <h3>{{ $t('home.howItWorks.step1Title') }}</h3>
-              <p>{{ $t('home.howItWorks.step1Desc') }}</p>
+          <div class="flex flex-col md:flex-row items-start justify-center gap-8 md:gap-12 relative">
+            <div class="flex-1 max-w-[300px] text-center relative z-10">
+              <div class="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center text-2xl font-bold text-white mb-6 shadow-lg shadow-indigo-500/30">1</div>
+              <h3 class="text-xl font-bold mb-3 text-white">{{ $t('home.howItWorks.step1Title') }}</h3>
+              <p class="text-slate-400 leading-relaxed">{{ $t('home.howItWorks.step1Desc') }}</p>
             </div>
-            <div class="step-arrow">→</div>
-            <div class="step">
-              <div class="step-number">2</div>
-              <h3>{{ $t('home.howItWorks.step2Title') }}</h3>
-              <p>{{ $t('home.howItWorks.step2Desc') }}</p>
+            
+            <div class="hidden md:block text-indigo-500 text-3xl pt-4">→</div>
+            
+            <div class="flex-1 max-w-[300px] text-center relative z-10">
+              <div class="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center text-2xl font-bold text-white mb-6 shadow-lg shadow-indigo-500/30">2</div>
+              <h3 class="text-xl font-bold mb-3 text-white">{{ $t('home.howItWorks.step2Title') }}</h3>
+              <p class="text-slate-400 leading-relaxed">{{ $t('home.howItWorks.step2Desc') }}</p>
             </div>
-            <div class="step-arrow">→</div>
-            <div class="step">
-              <div class="step-number">3</div>
-              <h3>{{ $t('home.howItWorks.step3Title') }}</h3>
-              <p>{{ $t('home.howItWorks.step3Desc') }}</p>
+            
+            <div class="hidden md:block text-indigo-500 text-3xl pt-4">→</div>
+            
+            <div class="flex-1 max-w-[300px] text-center relative z-10">
+              <div class="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-500 to-violet-600 rounded-full flex items-center justify-center text-2xl font-bold text-white mb-6 shadow-lg shadow-indigo-500/30">3</div>
+              <h3 class="text-xl font-bold mb-3 text-white">{{ $t('home.howItWorks.step3Title') }}</h3>
+              <p class="text-slate-400 leading-relaxed">{{ $t('home.howItWorks.step3Desc') }}</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Use Cases Section -->
-      <section class="usecases-section">
-        <div class="container">
-          <div class="section-header">
-            <h2>{{ $t('home.useCases.title') }} <span class="gradient-text">{{ $t('home.useCases.titleHighlight') }}</span></h2>
-            <p>{{ $t('home.useCases.subtitle') }}</p>
+      <section class="py-24 bg-slate-800/30">
+        <div class="max-w-[1200px] mx-auto px-5">
+          <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4 text-white">
+              {{ $t('home.useCases.title') }} 
+              <span class="bg-gradient-to-r from-indigo-400 to-pink-400 bg-clip-text text-transparent">{{ $t('home.useCases.titleHighlight') }}</span>
+            </h2>
+            <p class="text-lg text-slate-400">{{ $t('home.useCases.subtitle') }}</p>
           </div>
           
-          <div class="usecases-grid">
-            <div v-for="useCase in useCases" :key="useCase.title" class="usecase-card" :style="{ '--accent': useCase.color }">
-              <div class="usecase-icon">{{ useCase.icon }}</div>
-              <h3>{{ useCase.title }}</h3>
-              <p>{{ useCase.description }}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div v-for="useCase in useCases" :key="useCase.title" class="p-8 bg-slate-800/40 border border-white/5 rounded-2xl hover:bg-slate-800/60 transition-colors">
+              <div class="text-4xl mb-4">{{ useCase.icon }}</div>
+              <h3 class="text-lg font-bold mb-2 text-white">{{ useCase.title }}</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">{{ useCase.description }}</p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- FAQ Section -->
-      <section class="faq-section">
-        <div class="container">
-          <div class="section-header">
-            <h2>{{ $t('home.faq.title') }} <span class="gradient-text">{{ $t('home.faq.titleHighlight') }}</span></h2>
-            <p>{{ $t('home.faq.subtitle') }}</p>
+      <section class="py-24">
+        <div class="max-w-[800px] mx-auto px-5">
+          <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4 text-white">
+              {{ $t('home.faq.title') }} 
+              <span class="bg-gradient-to-r from-indigo-400 to-pink-400 bg-clip-text text-transparent">{{ $t('home.faq.titleHighlight') }}</span>
+            </h2>
+            <p class="text-lg text-slate-400">{{ $t('home.faq.subtitle') }}</p>
           </div>
           
-          <div class="faq-list">
+          <div class="space-y-4">
             <div 
               v-for="(faq, index) in faqsData" 
               :key="index" 
-              class="faq-item"
-              :class="{ open: openFaqs.includes(index) }"
+              class="bg-slate-800/40 border border-white/10 rounded-2xl overflow-hidden transition-all"
+              :class="{ 'bg-slate-800/60 border-indigo-500/30': openFaqs.includes(index) }"
             >
-              <button class="faq-question" @click="toggleFaq(index)">
+              <button 
+                class="w-full p-6 text-left flex justify-between items-center cursor-pointer bg-transparent border-none text-white font-semibold text-lg hover:text-indigo-400 transition-colors" 
+                @click="toggleFaq(index)"
+              >
                 <span>{{ faq.question }}</span>
-                <span class="faq-icon">{{ openFaqs.includes(index) ? '−' : '+' }}</span>
+                <span class="text-2xl font-light text-slate-400">{{ openFaqs.includes(index) ? '−' : '+' }}</span>
               </button>
-              <div class="faq-answer" v-show="openFaqs.includes(index)">
+              <div v-show="openFaqs.includes(index)" class="px-6 pb-6 text-slate-400 leading-relaxed">
                 <p>{{ faq.answer }}</p>
               </div>
             </div>
@@ -276,14 +302,16 @@ const toggleFaq = (index: number) => {
       </section>
 
       <!-- CTA Section -->
-      <section class="cta-section">
-        <div class="container">
-          <div class="cta-card">
-            <h2>{{ $t('home.cta.title') }}</h2>
-            <p>{{ $t('home.cta.subtitle') }}</p>
-            <NuxtLink to="/signup" class="btn btn-primary btn-lg">
-              {{ $t('home.cta.button') }}
-            </NuxtLink>
+      <section class="py-24">
+        <div class="max-w-[1200px] mx-auto px-5">
+          <div class="text-center py-20 px-5 rounded-[40px] bg-gradient-to-br from-indigo-500/10 to-violet-500/10 border border-indigo-500/30 relative overflow-hidden">
+            <div class="relative z-10">
+              <h2 class="text-4xl md:text-5xl font-bold mb-6 text-white">{{ $t('home.cta.title') }}</h2>
+              <p class="text-xl text-slate-400 mb-10 max-w-2xl mx-auto">{{ $t('home.cta.subtitle') }}</p>
+              <NuxtLink to="/signup" class="inline-block px-10 py-4 rounded-2xl font-bold text-lg bg-indigo-500 text-white shadow-lg shadow-indigo-500/40 hover:bg-indigo-600 hover:-translate-y-1 transition-all">
+                {{ $t('home.cta.button') }}
+              </NuxtLink>
+            </div>
           </div>
         </div>
       </section>
@@ -294,777 +322,11 @@ const toggleFaq = (index: number) => {
 </template>
 
 <style scoped>
-.page-wrapper {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Badge */
-.badge {
-  display: inline-block;
-  padding: 8px 16px;
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  border-radius: 20px;
-  font-size: 14px;
-  color: var(--primary);
-  margin-bottom: 24px;
-}
-
-/* Hero */
-.hero {
-  position: relative;
-  padding: 160px 0 100px;
-  overflow: hidden;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-}
-
-.container {
-  max-width: var(--container-width);
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.hero-content {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: center;
-  position: relative;
-  z-index: 10;
-}
-
-.hero-title {
-  font-size: 56px;
-  line-height: 1.1;
-  font-weight: 800;
-  margin-bottom: 24px;
-  letter-spacing: -2px;
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.hero-subtitle {
-  font-size: 20px;
-  color: var(--text-muted);
-  margin-bottom: 40px;
-  line-height: 1.7;
-  max-width: 520px;
-}
-
-.hero-cta {
-  display: flex;
-  gap: 20px;
-}
-
-.btn {
-  padding: 16px 32px;
-  border-radius: 14px;
-  font-weight: 600;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
-  border: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.btn-lg {
-  padding: 18px 36px;
-  font-size: 17px;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
-  color: white;
-  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(99, 102, 241, 0.6);
-}
-
-.btn-primary .arrow {
-  transition: transform 0.3s;
-}
-
-.btn-primary:hover .arrow {
-  transform: translateX(5px);
-}
-
-.btn-outline {
-  background: transparent;
-  border: 1px solid var(--glass-border);
-  color: var(--text-color);
-}
-
-.btn-outline:hover {
-  border-color: var(--text-color);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-/* Phone Mockup */
-.hero-media {
-  display: flex;
-  justify-content: center;
-}
-
-.phone-mockup {
-  width: 300px;
-  height: 600px;
-  background: linear-gradient(145deg, #1a1a2e 0%, #0a0a15 100%);
-  border-radius: 40px;
-  border: 3px solid #333;
-  padding: 10px;
-  box-shadow: 0 50px 100px rgba(0,0,0,0.5);
-  position: relative;
-}
-
-.phone-mockup::before {
-  content: '';
-  position: absolute;
-  top: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100px;
-  height: 30px;
-  background: #0a0a15;
-  border-radius: 15px;
-}
-
-.phone-screen {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(180deg, #1a1a2e 0%, #0f0f1a 100%);
-  border-radius: 30px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ar-demo {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.ar-object {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 120px;
-  height: 120px;
-  background: linear-gradient(135deg, var(--primary) 0%, #c084fc 100%);
-  border-radius: 20px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  animation: float 3s ease-in-out infinite;
-  box-shadow: 0 20px 60px rgba(99, 102, 241, 0.5);
-}
-
 @keyframes float {
   0%, 100% { transform: translate(-50%, -50%) rotate(45deg) translateY(0); }
   50% { transform: translate(-50%, -50%) rotate(45deg) translateY(-20px); }
 }
-
-.ar-grid {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 200px;
-  background: 
-    linear-gradient(90deg, rgba(99, 102, 241, 0.1) 1px, transparent 1px),
-    linear-gradient(rgba(99, 102, 241, 0.1) 1px, transparent 1px);
-  background-size: 30px 30px;
-  transform: perspective(500px) rotateX(60deg);
-  transform-origin: bottom;
-}
-
-/* Background */
-.glow {
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.15;
-  z-index: 0;
-}
-
-.glow-1 {
-  background: var(--primary);
-  top: -200px;
-  left: -200px;
-}
-
-.glow-2 {
-  background: #c084fc;
-  bottom: 0;
-  right: -100px;
-}
-
-.grid-bg {
-  position: absolute;
-  inset: 0;
-  background-image: 
-    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 60px 60px;
-  z-index: 0;
-}
-
-/* Stats Strip */
-.stats-strip {
-  background: var(--bg-secondary);
-  padding: 60px 0;
-  border-top: 1px solid var(--glass-border);
-  border-bottom: 1px solid var(--glass-border);
-}
-
-.stats-row {
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 40px;
-}
-
-.stat-item {
-  text-align: center;
-}
-
-.stat-item .stat-value {
-  font-size: 48px;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--primary), #c084fc);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.stat-item .stat-label {
-  color: var(--text-muted);
-  margin-top: 8px;
-}
-
-/* Section Header */
-.section-header {
-  text-align: center;
-  margin-bottom: 60px;
-}
-
-.section-header h2 {
-  font-size: 42px;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-
-.section-header p {
-  color: var(--text-muted);
-  font-size: 18px;
-}
-
-/* Features Carousel */
-.features-section {
-  padding: 120px 0;
-  overflow: hidden;
-}
-
-.carousel-container {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  position: relative;
-}
-
-.carousel-btn {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  color: white;
-  font-size: 24px;
-  cursor: pointer;
-  transition: all 0.3s;
-  flex-shrink: 0;
-  z-index: 10;
-}
-
-.carousel-btn:hover {
-  background: var(--primary);
-  border-color: var(--primary);
-}
-
-.carousel-track-wrapper {
-  flex: 1;
-  overflow: hidden;
-}
-
-.carousel-track {
-  display: flex;
-  gap: 20px;
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.feature-card {
-  flex: 0 0 300px;
-  padding: 40px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  text-align: center;
-  opacity: 0.5;
-  transform: scale(0.9);
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.feature-card.active {
-  opacity: 1;
-  transform: scale(1);
-  border-color: var(--feature-color);
-  box-shadow: 0 0 40px rgba(99, 102, 241, 0.2);
-}
-
-.feature-icon {
-  font-size: 48px;
-  margin-bottom: 20px;
-}
-
-.feature-card h3 {
-  font-size: 22px;
-  margin-bottom: 12px;
-}
-
-.feature-card p {
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-
-.carousel-dots {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 40px;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: none;
-  background: var(--glass-border);
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.dot.active {
-  background: var(--primary);
-  width: 30px;
-  border-radius: 5px;
-}
-
-/* Features Grid */
-.features-grid-section {
-  padding: 100px 0;
-  background: var(--bg-secondary);
-}
-
-.features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
-}
-
-.grid-card {
-  padding: 35px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  transition: all 0.3s;
-}
-
-.grid-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(99, 102, 241, 0.5);
-}
-
-.grid-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  margin-bottom: 20px;
-}
-
-.grid-card h3 {
-  font-size: 20px;
-  margin-bottom: 12px;
-}
-
-.grid-card p {
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-
-/* How Section */
-.how-section {
-  padding: 120px 0;
-}
-
-.steps {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 30px;
-}
-
-.step {
-  flex: 1;
-  max-width: 300px;
-  text-align: center;
-}
-
-.step-number {
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0 auto 24px;
-}
-
-.step h3 {
-  font-size: 20px;
-  margin-bottom: 12px;
-}
-
-.step p {
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-
-.step-arrow {
-  font-size: 32px;
-  color: var(--primary);
-  margin-top: 30px;
-}
-
-/* CTA Section */
-.cta-section {
-  padding: 100px 0;
-}
-
-.cta-card {
-  text-align: center;
-  padding: 80px 40px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  border-radius: 30px;
-}
-
-.cta-card h2 {
-  font-size: 36px;
-  margin-bottom: 16px;
-}
-
-.cta-card p {
-  color: var(--text-muted);
-  font-size: 18px;
-  margin-bottom: 32px;
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-  .hero-content {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-  
-  .hero-subtitle {
-    margin: 0 auto 40px;
-  }
-  
-  .hero-cta {
-    justify-content: center;
-  }
-  
-  .features-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  
-  .steps {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .step-arrow {
-    transform: rotate(90deg);
-  }
-}
-
-@media (max-width: 768px) {
-  .hero-title {
-    font-size: 36px;
-  }
-  
-  .features-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .section-header h2 {
-    font-size: 28px;
-  }
-  
-  .hero-cta {
-    flex-direction: column;
-  }
-  
-  .phone-mockup {
-    width: 240px;
-    height: 480px;
-  }
-}
-
-/* ========== USE CASES SECTION ========== */
-.usecases-section {
-  padding: 100px 0;
-  background: linear-gradient(180deg, transparent, rgba(99, 102, 241, 0.03));
-}
-
-.usecases-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-}
-
-.usecase-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  padding: 32px 24px;
-  text-align: center;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.usecase-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--accent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.usecase-card:hover {
-  transform: translateY(-8px);
-  border-color: var(--accent);
-}
-
-.usecase-card:hover::before {
-  opacity: 1;
-}
-
-.usecase-icon {
-  font-size: 48px;
-  margin-bottom: 16px;
-}
-
-.usecase-card h3 {
-  font-size: 18px;
-  margin: 0 0 12px;
-}
-
-.usecase-card p {
-  font-size: 14px;
-  color: var(--text-muted);
-  margin: 0;
-  line-height: 1.6;
-}
-
-/* ========== TESTIMONIALS SECTION ========== */
-.testimonials-section {
-  padding: 100px 0;
-}
-
-.testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.testimonial-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  padding: 28px;
-  transition: all 0.3s ease;
-}
-
-.testimonial-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(99, 102, 241, 0.5);
-}
-
-.testimonial-stars {
-  margin-bottom: 16px;
-  font-size: 14px;
-}
-
-.testimonial-text {
-  font-size: 15px;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.9);
-  margin: 0 0 20px;
-  font-style: italic;
-}
-
-.testimonial-author {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.author-avatar {
-  width: 48px;
-  height: 48px;
-  background: rgba(99, 102, 241, 0.2);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-}
-
-.author-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.author-info strong {
-  font-size: 14px;
-}
-
-.author-info span {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-/* ========== FAQ SECTION ========== */
-.faq-section {
-  padding: 100px 0;
-  background: linear-gradient(180deg, transparent, rgba(99, 102, 241, 0.03));
-}
-
-.faq-list {
-  max-width: 700px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.faq-item {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.faq-item.open {
-  border-color: rgba(99, 102, 241, 0.5);
-}
-
-.faq-question {
-  width: 100%;
-  padding: 20px 24px;
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 16px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-}
-
-.faq-question:hover {
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.faq-icon {
-  font-size: 24px;
-  color: var(--primary);
-  flex-shrink: 0;
-}
-
-.faq-answer {
-  padding: 0 24px 20px;
-}
-
-.faq-answer p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text-muted);
-}
-
-/* Responsive for new sections */
-@media (max-width: 900px) {
-  .usecases-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  
-  .testimonials-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .usecases-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .usecases-section,
-  .testimonials-section,
-  .faq-section {
-    padding: 60px 0;
-  }
-  
-  .faq-question {
-    font-size: 14px;
-    padding: 16px 20px;
-  }
-  
-  .faq-answer {
-    padding: 0 20px 16px;
-  }
+.animate-float {
+  animation: float 3s ease-in-out infinite;
 }
 </style>

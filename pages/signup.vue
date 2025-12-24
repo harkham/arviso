@@ -1,130 +1,132 @@
 <template>
-  <div class="auth-page">
+  <div class="min-h-screen pt-[120px] pb-16 relative overflow-hidden bg-slate-900 flex flex-col items-center">
     <AppHeader />
     
-    <div class="signup-container">
-      <div class="signup-card">
-        <h1>{{ $t('auth.signup.title') }}</h1>
-        <p class="signup-subtitle">{{ $t('auth.signup.subtitle') }}</p>
+    <div class="max-w-[900px] w-full mx-auto px-5 relative z-10">
+      <div class="bg-slate-800/50 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl">
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-2 bg-gradient-to-br from-white to-slate-400 bg-clip-text text-transparent">{{ $t('auth.signup.title') }}</h1>
+        <p class="text-center text-slate-400 mb-10 text-lg">{{ $t('auth.signup.subtitle') }}</p>
         
-        <form @submit.prevent="handleSignup" class="signup-form">
+        <form @submit.prevent="handleSignup" class="max-w-4xl mx-auto">
           <!-- Form Fields (Only if not logged in) -->
-          <div v-if="!token" class="form-section">
-            <div class="form-group">
-              <label for="name">{{ $t('auth.signup.nameLabel') }}</label>
+          <div v-if="!token" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+            <div class="flex flex-col gap-2">
+              <label for="name" class="text-sm font-medium text-slate-200">{{ $t('auth.signup.nameLabel') }}</label>
               <input 
                 type="text" 
                 id="name" 
                 v-model="form.name"
                 placeholder="Jean Dupont" 
                 required
+                class="w-full px-4 py-3.5 bg-slate-900/50 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
               >
             </div>
             
-            <div class="form-group">
-              <label for="email">{{ $t('auth.signup.emailLabel') }}</label>
+            <div class="flex flex-col gap-2">
+              <label for="email" class="text-sm font-medium text-slate-200">{{ $t('auth.signup.emailLabel') }}</label>
               <input 
                 type="email" 
                 id="email" 
                 v-model="form.email"
                 placeholder="vous@entreprise.com" 
                 required
+                class="w-full px-4 py-3.5 bg-slate-900/50 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
               >
             </div>
             
-            <div class="form-group">
-              <label for="password">{{ $t('auth.signup.passwordLabel') }}</label>
+            <div class="flex flex-col gap-2">
+              <label for="password" class="text-sm font-medium text-slate-200">{{ $t('auth.signup.passwordLabel') }}</label>
               <input 
                 type="password" 
                 id="password" 
                 v-model="form.password"
-                placeholder="Minimum 8 caractères" 
+                placeholder="DlRjhf7&5" 
                 required
                 minlength="8"
+                class="w-full px-4 py-3.5 bg-slate-900/50 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all"
               >
             </div>
           </div>
 
           <!-- Already Logged In Message -->
-          <!-- Already Logged In Message -->
-          <div v-else class="logged-in-message">
-            <p>👋 {{ $t('dashboard.welcome') }} !</p>
-            <p class="email-display">{{ $t('auth.signup.hasAccount') }}</p>
+          <div v-else class="text-center mb-8 p-5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl">
+            <p class="text-lg font-bold text-emerald-500 mb-2">👋 {{ $t('dashboard.welcome') }} !</p>
+            <p class="text-slate-300 text-sm">{{ $t('auth.signup.hasAccount') }}</p>
           </div>
 
           <!-- Plan Selection -->
-          <div class="plan-section">
-            <h3>{{ token ? 'Confirmez votre choix' : 'Choisissez votre plan' }}</h3>
-            <div class="plan-cards">
+          <div class="mb-8">
+            <h3 class="text-center text-xl font-medium text-slate-400 mb-6">{{ token ? 'Confirmez votre choix' : 'Choisissez votre plan' }}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
               <!-- Free Plan -->
               <div 
-                class="plan-card free" 
-                :class="{ selected: form.plan === 'free' }"
+                class="relative bg-white/5 border-2 border-white/10 rounded-2xl p-6 cursor-pointer hover:bg-white/10 hover:border-white/20 transition-all" 
+                :class="{ 'border-emerald-500 bg-emerald-500/10': form.plan === 'free' }"
                 @click="form.plan = 'free'"
               >
-                <div class="plan-header">
-                  <span class="plan-name">{{ $t('pricing.free') }}</span>
-                  <span class="plan-price">0€</span>
+                <div class="text-center mb-5 pt-2">
+                  <span class="block text-lg font-bold mb-2 text-white">{{ $t('pricing.free') }}</span>
+                  <span class="text-3xl font-bold text-white">0€</span>
                 </div>
-                <ul class="plan-features">
-                  <li>3 {{ $t('pricing.features.models') }}</li>
-                  <li>1 {{ $t('pricing.features.collections') }}</li>
-                  <li>500 {{ $t('pricing.features.arViews') }}</li>
-                  <li>{{ $t('pricing.features.basicShowroom') }}</li>
+                <ul class="space-y-2 mb-0">
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">3 {{ $t('pricing.features.models') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">1 {{ $t('pricing.features.collections') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">500 {{ $t('pricing.features.arViews') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.basicShowroom') }}</li>
                 </ul>
-                <div class="plan-check" v-if="form.plan === 'free'">✓</div>
+                <div v-if="form.plan === 'free'" class="absolute top-3 right-3 w-7 h-7 bg-emerald-500 rounded-full flex items-center justify-center text-white font-bold">✓</div>
               </div>
 
               <!-- Pro Plan -->
               <div 
-                class="plan-card pro" 
-                :class="{ selected: form.plan === 'pro' }"
+                class="relative bg-white/5 border-2 border-white/10 rounded-2xl p-6 cursor-pointer hover:bg-white/10 hover:border-white/20 transition-all" 
+                :class="{ 'border-indigo-500 bg-indigo-500/10': form.plan === 'pro' }"
                 @click="form.plan = 'pro'"
               >
-                <div class="plan-badge">{{ $t('pricing.popular') }}</div>
-                <div class="plan-header">
-                  <span class="plan-name">{{ $t('pricing.pro') }}</span>
-                  <span class="plan-price">29€<small>{{ $t('pricing.perMonth') }}</small></span>
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-xs font-bold uppercase py-1 px-4 rounded-full shadow-lg">{{ $t('pricing.popular') }}</div>
+                <div class="text-center mb-5 pt-2">
+                  <span class="block text-lg font-bold mb-2 text-white">{{ $t('pricing.pro') }}</span>
+                  <span class="text-3xl font-bold text-white">29€<small class="text-sm font-normal text-slate-400">{{ $t('pricing.perMonth') }}</small></span>
                 </div>
-                <ul class="plan-features">
-                  <li>25 {{ $t('pricing.features.models') }}</li>
-                  <li>10 {{ $t('pricing.features.collections') }}</li>
-                  <li>10K {{ $t('pricing.features.arViews') }}</li>
-                  <li>{{ $t('pricing.features.fullAnalytics') }}</li>
-                  <li>{{ $t('pricing.features.customBanner') }}</li>
+                <ul class="space-y-2 mb-0">
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">25 {{ $t('pricing.features.models') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">10 {{ $t('pricing.features.collections') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">10K {{ $t('pricing.features.arViews') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.fullAnalytics') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.customBanner') }}</li>
                 </ul>
-                <div class="plan-check" v-if="form.plan === 'pro'">✓</div>
+                <div v-if="form.plan === 'pro'" class="absolute top-3 right-3 w-7 h-7 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold">✓</div>
               </div>
 
               <!-- Enterprise Plan -->
               <div 
-                class="plan-card enterprise" 
-                :class="{ selected: form.plan === 'enterprise' }"
+                class="relative bg-white/5 border-2 border-white/10 rounded-2xl p-6 cursor-pointer hover:bg-white/10 hover:border-white/20 transition-all" 
+                :class="{ 'border-amber-500 bg-amber-500/10': form.plan === 'enterprise' }"
                 @click="form.plan = 'enterprise'"
               >
-                <div class="plan-header">
-                  <span class="plan-name">{{ $t('pricing.enterprise') }}</span>
-                  <span class="plan-price">99€<small>{{ $t('pricing.perMonth') }}</small></span>
+                <div class="text-center mb-5 pt-2">
+                  <span class="block text-lg font-bold mb-2 text-white">{{ $t('pricing.enterprise') }}</span>
+                  <span class="text-3xl font-bold text-white">99€<small class="text-sm font-normal text-slate-400">{{ $t('pricing.perMonth') }}</small></span>
                 </div>
-                <ul class="plan-features">
-                  <li>{{ $t('pricing.features.models') }} {{ $t('pricing.features.unlimited') }}</li>
-                  <li>{{ $t('pricing.features.collections') }} {{ $t('pricing.features.unlimited') }}</li>
-                  <li>{{ $t('pricing.features.arViews') }} {{ $t('pricing.features.unlimited') }}</li>
-                  <li>{{ $t('pricing.features.exportCSV') }}</li>
-                  <li>{{ $t('pricing.features.prioritySupport') }}</li>
+                <ul class="space-y-2 mb-0">
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.models') }} {{ $t('pricing.features.unlimited') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.collections') }} {{ $t('pricing.features.unlimited') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.arViews') }} {{ $t('pricing.features.unlimited') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.exportCSV') }}</li>
+                  <li class="p-2 text-sm text-slate-400 border-b border-white/5 last:border-0">{{ $t('pricing.features.prioritySupport') }}</li>
                 </ul>
-                <div class="plan-check" v-if="form.plan === 'enterprise'">✓</div>
+                <div v-if="form.plan === 'enterprise'" class="absolute top-3 right-3 w-7 h-7 bg-amber-500 rounded-full flex items-center justify-center text-white font-bold">✓</div>
               </div>
             </div>
           </div>
 
           <!-- Error Message -->
-          <div v-if="error" class="error-message">
+          <div v-if="error" class="bg-red-500/10 border border-red-500/30 rounded-xl p-3 mb-5 text-red-400 text-center text-sm">
             {{ error }}
           </div>
 
           <!-- Submit Button -->
-          <button type="submit" class="btn-signup" :disabled="loading">
+          <button type="submit" class="w-full py-4 bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl font-bold text-lg hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/30 transition-all disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none" :disabled="loading">
             <span v-if="loading">{{ $t('common.loading') }}</span>
             <span v-else-if="token && form.plan !== 'free'">Procéder au paiement</span>
             <span v-else-if="token">{{ $t('common.dashboard') }}</span>
@@ -132,14 +134,14 @@
           </button>
         </form>
         
-        <p class="signup-footer" v-if="!token">
-          {{ $t('auth.signup.hasAccount') }} <NuxtLink to="/login">{{ $t('auth.signup.loginLink') }}</NuxtLink>
+        <p class="mt-6 text-center text-sm text-slate-400" v-if="!token">
+          {{ $t('auth.signup.hasAccount') }} <NuxtLink to="/login" class="text-indigo-400 font-semibold hover:text-indigo-300 transition-colors">{{ $t('auth.signup.loginLink') }}</NuxtLink>
         </p>
       </div>
     </div>
     
-    <div class="glow glow-1"></div>
-    <div class="glow glow-2"></div>
+    <div class="absolute top-[10%] -right-[200px] w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute bottom-[10%] -left-[200px] w-[600px] h-[600px] bg-pink-500/10 rounded-full blur-[100px] pointer-events-none"></div>
   </div>
 </template>
 
@@ -240,340 +242,3 @@ const handleSignup = async () => {
   }
 }
 </script>
-
-<style scoped>
-.auth-page {
-  min-height: 100vh;
-  padding-top: calc(var(--header-height) + 40px);
-  padding-bottom: 60px;
-  position: relative;
-  overflow: hidden;
-}
-
-.signup-container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 0 20px;
-  position: relative;
-  z-index: 10;
-}
-
-.signup-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 48px;
-}
-
-h1 {
-  font-size: 36px;
-  margin: 0 0 8px;
-  text-align: center;
-  background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.signup-subtitle {
-  text-align: center;
-  color: var(--text-muted);
-  margin-bottom: 40px;
-  font-size: 18px;
-}
-
-.form-section {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-}
-
-.form-group label {
-  margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-color);
-}
-
-.form-group input {
-  padding: 14px 16px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  color: white;
-  font-size: 16px;
-  transition: all 0.2s;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--primary);
-  background: rgba(0, 0, 0, 0.4);
-}
-
-/* Logged In Message */
-.logged-in-message {
-  text-align: center;
-  margin-bottom: 30px;
-  padding: 20px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  border-radius: 12px;
-}
-
-.logged-in-message p:first-child {
-  font-size: 18px;
-  font-weight: 600;
-  color: #10b981;
-  margin-bottom: 8px;
-}
-
-.email-display {
-  color: var(--text-color);
-  font-size: 14px;
-  opacity: 0.8;
-}
-
-/* Plan Section */
-.plan-section {
-  margin-bottom: 32px;
-}
-
-.plan-section h3 {
-  text-align: center;
-  font-size: 20px;
-  margin-bottom: 24px;
-  color: var(--text-muted);
-}
-
-.plan-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.plan-card {
-  position: relative;
-  background: rgba(255, 255, 255, 0.03);
-  border: 2px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 24px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.plan-card:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-/* Free (Green) */
-.plan-card.free.selected {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
-}
-
-.plan-card.free .plan-check {
-  background: #10b981;
-}
-
-/* Pro (Purple) */
-.plan-card.pro {
-  border-color: rgba(139, 92, 246, 0.3);
-}
-
-.plan-card.pro.selected {
-  border-color: #8b5cf6;
-  background: rgba(139, 92, 246, 0.1);
-}
-
-/* Enterprise (Orange) */
-.plan-card.enterprise {
-  border-color: rgba(245, 158, 11, 0.3);
-}
-
-.plan-card.enterprise.selected {
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.1);
-}
-
-.plan-badge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #8b5cf6, #6366f1);
-  color: white;
-  font-size: 12px;
-  font-weight: 700;
-  border-radius: 20px;
-  text-transform: uppercase;
-  padding: 4px 16px;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-}
-
-.plan-header {
-  text-align: center;
-  margin-bottom: 20px;
-  padding-top: 8px;
-}
-
-.plan-name {
-  display: block;
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.plan-price {
-  font-size: 32px;
-  font-weight: 700;
-}
-
-.plan-price small {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.plan-features {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.plan-features li {
-  padding: 8px 0;
-  font-size: 14px;
-  color: var(--text-muted);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.plan-features li:last-child {
-  border-bottom: none;
-}
-
-.plan-check {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 28px;
-  height: 28px;
-  background: var(--primary);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: 700;
-}
-
-.plan-card.pro .plan-check {
-  background: #8b5cf6;
-}
-
-.plan-card.enterprise .plan-check {
-  background: #f59e0b;
-}
-
-/* Error Message */
-.error-message {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 12px;
-  padding: 12px 16px;
-  color: #f87171;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-/* Submit Button */
-.btn-signup {
-  width: 100%;
-  padding: 18px;
-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
-  color: white;
-  border: none;
-  border-radius: 14px;
-  font-weight: 600;
-  font-size: 18px;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.btn-signup:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
-}
-
-.btn-signup:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.signup-footer {
-  margin-top: 24px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.signup-footer a {
-  color: var(--primary);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-/* Glows */
-.glow {
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.1;
-  pointer-events: none;
-}
-
-.glow-1 {
-  background: var(--primary);
-  top: 10%;
-  right: -200px;
-}
-
-.glow-2 {
-  background: var(--secondary);
-  bottom: 10%;
-  left: -200px;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .signup-card {
-    padding: 32px 24px;
-  }
-  
-  h1 {
-    font-size: 28px;
-  }
-  
-  .plan-cards {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  
-  .plan-card.popular {
-    order: -1;
-  }
-  
-  .form-section {
-    grid-template-columns: 1fr;
-  }
-}
-</style>

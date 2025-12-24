@@ -1,79 +1,79 @@
 <template>
-  <div class="settings-page">
+  <div class="flex flex-col gap-8">
     <!-- Page Header -->
-    <div class="settings-header">
-      <div class="header-content">
-        <h1>⚙️ {{ $t('dashboard.settings.title') }}</h1>
-        <p class="header-subtitle">{{ $t('dashboard.settings.subtitle') }}</p>
+    <div class="mb-2">
+      <div class="mb-2">
+        <h1 class="text-3xl font-bold mb-2 bg-gradient-to-br from-white to-slate-300 bg-clip-text text-transparent">⚙️ {{ $t('dashboard.settings.title') }}</h1>
+        <p class="text-slate-400 text-sm">{{ $t('dashboard.settings.subtitle') }}</p>
       </div>
     </div>
 
     <!-- Settings Grid -->
-    <div class="settings-grid">
+    <div class="flex flex-col gap-7">
       
       <!-- Company Profile Card -->
-      <section class="settings-card profile-card">
-        <div class="card-header">
-          <div class="card-icon gradient-blue">🏢</div>
+      <section class="bg-slate-800/50 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden transition-all hover:border-white/20 hover:shadow-2xl">
+        <div class="flex flex-wrap items-center gap-4 p-6 border-b border-white/10 bg-black/10">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 bg-gradient-to-br from-indigo-500 to-indigo-600 shadow-lg shadow-indigo-500/30 text-white">🏢</div>
           <div>
-            <h2>{{ $t('dashboard.settings.profile.title') }}</h2>
-            <p>{{ $t('dashboard.settings.profile.subtitle') }}</p>
+            <h2 class="text-lg font-semibold text-white">{{ $t('dashboard.settings.profile.title') }}</h2>
+            <p class="text-xs text-slate-400 mt-1">{{ $t('dashboard.settings.profile.subtitle') }}</p>
           </div>
         </div>
         
-        <form @submit.prevent="updateProfile" class="card-body">
-          <div class="profile-layout">
+        <form @submit.prevent="updateProfile" class="p-7">
+          <div class="flex flex-col md:flex-row gap-10 items-start">
             <!-- Logo Upload -->
-            <div class="logo-upload-area">
-              <div class="logo-frame" :class="{ 'has-logo': localCompanyForm.company_logo }">
+            <div class="flex flex-col items-center gap-3 w-full md:w-auto">
+              <div class="relative w-[140px] h-[140px] rounded-3xl overflow-hidden bg-white/5 border-2 border-dashed border-white/20 group hover:border-indigo-500 hover:border-solid transition-all cursor-pointer" :class="{ 'border-solid border-white/10': localCompanyForm.company_logo }">
                 <img 
                   v-if="localCompanyForm.company_logo" 
                   :src="`/storage/${localCompanyForm.company_logo}`" 
                   alt="Logo"
-                  class="logo-image"
+                  class="w-full h-full object-cover"
                 />
-                <div v-else class="logo-empty">
-                  <span class="empty-icon">📷</span>
-                  <span class="empty-text">{{ $t('dashboard.settings.profile.yourLogo') }}</span>
+                <div v-else class="flex flex-col items-center justify-center h-full gap-2 opacity-50">
+                  <span class="text-3xl">📷</span>
+                  <span class="text-xs text-slate-400">{{ $t('dashboard.settings.profile.yourLogo') }}</span>
                 </div>
-                <label class="logo-overlay">
+                <label class="absolute inset-0 bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                   <input type="file" @change="handleLogoChange" accept="image/*" hidden />
-                  <span class="overlay-content">
-                    <span class="overlay-icon">📷</span>
-                    <span>{{ logoFile ? logoFile.name : $t('dashboard.settings.profile.logoChange') }}</span>
+                  <span class="text-white text-center flex flex-col items-center gap-1">
+                    <span class="text-2xl">📷</span>
+                    <span class="text-xs">{{ logoFile ? logoFile.name : $t('dashboard.settings.profile.logoChange') }}</span>
                   </span>
                 </label>
               </div>
-              <p class="upload-hint">{{ $t('dashboard.settings.profile.logoHint') }}</p>
+              <p class="text-[11px] text-slate-500 text-center">{{ $t('dashboard.settings.profile.logoHint') }}</p>
             </div>
 
             <!-- Form Fields -->
-            <div class="profile-fields">
-              <div class="input-group">
-                <label>{{ $t('dashboard.settings.profile.companyName') }}</label>
+            <div class="flex-1 w-full space-y-6">
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.profile.companyName') }}</label>
                 <input 
                   v-model="localCompanyForm.company_name" 
                   type="text"
                   :placeholder="$t('dashboard.settings.profile.companyNamePlaceholder')"
-                  class="input-modern"
+                  class="w-full px-4 py-3.5 bg-slate-900/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 transition-all placeholder-slate-600"
                 />
               </div>
               
-              <div class="input-group">
-                <label>{{ $t('dashboard.settings.profile.description') }} <span class="optional">({{ $t('dashboard.settings.profile.optional') }})</span></label>
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.profile.description') }} <span class="text-xs font-normal text-slate-500">({{ $t('dashboard.settings.profile.optional') }})</span></label>
                 <textarea 
                   v-model="localCompanyForm.company_description" 
                   rows="4"
                   :placeholder="$t('dashboard.settings.profile.descriptionPlaceholder')"
-                  class="input-modern textarea"
+                  class="w-full px-4 py-3.5 bg-slate-900/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 transition-all placeholder-slate-600 min-h-[100px] resize-y"
                 ></textarea>
               </div>
             </div>
           </div>
           
-          <div class="card-actions">
-            <button type="submit" class="btn-save">
-              <span class="btn-icon">💾</span>
+          <div class="mt-8 flex justify-end pt-5 border-t border-white/10">
+            <button type="submit" class="flex items-center gap-2.5 px-7 py-3.5 bg-gradient-to-br from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white rounded-xl font-semibold shadow-lg shadow-indigo-500/30 hover:-translate-y-0.5 transition-all">
+              <span class="text-base">💾</span>
               {{ $t('dashboard.settings.profile.saveProfile') }}
             </button>
           </div>
@@ -81,27 +81,29 @@
       </section>
 
       <!-- Showroom Configuration Card -->
-      <section class="settings-card showroom-card">
-        <div class="card-header">
-          <div class="card-icon gradient-purple">🎨</div>
+      <section class="bg-slate-800/50 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden transition-all hover:border-white/20 hover:shadow-2xl">
+        <div class="flex flex-wrap items-center gap-4 p-6 border-b border-white/10 bg-black/10">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 bg-gradient-to-br from-violet-500 to-purple-600 shadow-lg shadow-violet-500/30 text-white">🎨</div>
           <div>
-            <h2>{{ $t('dashboard.settings.showroom.title') }}</h2>
-            <p>{{ $t('dashboard.settings.showroom.subtitle') }}</p>
+            <h2 class="text-lg font-semibold text-white">{{ $t('dashboard.settings.showroom.title') }}</h2>
+            <p class="text-xs text-slate-400 mt-1">{{ $t('dashboard.settings.showroom.subtitle') }}</p>
           </div>
-          <div class="toggle-wrapper">
-            <span class="toggle-label">{{ localShowroomForm.showroom_enabled ? $t('dashboard.settings.showroom.active') : $t('dashboard.settings.showroom.inactive') }}</span>
-            <label class="modern-toggle">
-              <input type="checkbox" v-model="localShowroomForm.showroom_enabled" />
-              <span class="toggle-track"></span>
+          <div class="ml-auto flex items-center gap-3">
+            <span class="text-xs font-medium text-slate-400">{{ localShowroomForm.showroom_enabled ? $t('dashboard.settings.showroom.active') : $t('dashboard.settings.showroom.inactive') }}</span>
+            <label class="relative inline-block w-[52px] h-[28px] cursor-pointer">
+              <input type="checkbox" v-model="localShowroomForm.showroom_enabled" class="peer sr-only" />
+              <span class="absolute inset-0 bg-white/10 rounded-full transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-emerald-500 peer-checked:to-emerald-600"></span>
+              <span class="absolute top-[3px] left-[3px] bg-white w-[22px] h-[22px] rounded-full shadow-md transition-all duration-300 peer-checked:translate-x-[24px]"></span>
             </label>
           </div>
         </div>
         
-        <div class="card-body" :class="{ 'disabled-section': !localShowroomForm.showroom_enabled }">
+        <div class="p-7 transition-opacity duration-300" :class="{ 'opacity-50 pointer-events-none': !localShowroomForm.showroom_enabled }">
           <!-- Status Banner -->
-          <div class="status-banner" :class="localShowroomForm.showroom_enabled ? 'active' : 'inactive'">
-            <span class="status-icon">{{ localShowroomForm.showroom_enabled ? '✅' : '🌙' }}</span>
-            <span class="status-text">
+          <div class="flex items-center gap-3 px-5 py-4 rounded-xl mb-7 text-sm border" 
+            :class="localShowroomForm.showroom_enabled ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-white/5 border-white/10 text-slate-400'">
+            <span class="text-lg">{{ localShowroomForm.showroom_enabled ? '✅' : '🌙' }}</span>
+            <span>
               {{ localShowroomForm.showroom_enabled 
                 ? $t('dashboard.settings.showroom.statusActive') 
                 : $t('dashboard.settings.showroom.statusInactive') }}
@@ -109,81 +111,81 @@
           </div>
 
           <!-- URL & Visibility Section -->
-          <div class="config-section">
-            <h3 class="section-title">🔗 {{ $t('dashboard.settings.showroom.accessSection') }}</h3>
+          <div class="mb-8">
+            <h3 class="text-base font-semibold text-white mb-5 pb-3 border-b border-white/10">🔗 {{ $t('dashboard.settings.showroom.accessSection') }}</h3>
             
-            <div class="config-row">
-              <div class="input-group">
-                <label>{{ $t('dashboard.settings.showroom.visibility') }}</label>
-                <div class="visibility-selector">
+            <div class="mb-6">
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.showroom.visibility') }}</label>
+                <div class="flex flex-col md:flex-row gap-3">
                   <button 
                     type="button"
-                    class="visibility-option"
-                    :class="{ active: localShowroomForm.showroom_visibility === 'public' }"
+                    class="flex-1 flex flex-col items-center gap-2 p-5 bg-slate-900/40 border-2 rounded-2xl cursor-pointer transition-all hover:bg-white/5"
+                    :class="localShowroomForm.showroom_visibility === 'public' ? 'border-indigo-500 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.2)]' : 'border-white/10 text-slate-400'"
                     @click="localShowroomForm.showroom_visibility = 'public'"
                   >
-                    <span class="vis-icon">🌍</span>
-                    <span class="vis-label">{{ $t('dashboard.settings.showroom.public') }}</span>
+                    <span class="text-2xl">🌍</span>
+                    <span class="text-sm font-semibold text-white">{{ $t('dashboard.settings.showroom.public') }}</span>
                   </button>
                   <button 
                     type="button"
-                    class="visibility-option"
-                    :class="{ active: localShowroomForm.showroom_visibility === 'private' }"
+                    class="flex-1 flex flex-col items-center gap-2 p-5 bg-slate-900/40 border-2 rounded-2xl cursor-pointer transition-all hover:bg-white/5"
+                    :class="localShowroomForm.showroom_visibility === 'private' ? 'border-indigo-500 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.2)]' : 'border-white/10 text-slate-400'"
                     @click="localShowroomForm.showroom_visibility = 'private'"
                   >
-                    <span class="vis-icon">🔒</span>
-                    <span class="vis-label">{{ $t('dashboard.settings.showroom.private') }}</span>
+                    <span class="text-2xl">🔒</span>
+                    <span class="text-sm font-semibold text-white">{{ $t('dashboard.settings.showroom.private') }}</span>
                   </button>
                   <button 
                     type="button"
-                    class="visibility-option"
-                    :class="{ active: localShowroomForm.showroom_visibility === 'password' }"
+                    class="flex-1 flex flex-col items-center gap-2 p-5 bg-slate-900/40 border-2 rounded-2xl cursor-pointer transition-all hover:bg-white/5"
+                    :class="localShowroomForm.showroom_visibility === 'password' ? 'border-indigo-500 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.2)]' : 'border-white/10 text-slate-400'"
                     @click="localShowroomForm.showroom_visibility = 'password'"
                   >
-                    <span class="vis-icon">🔑</span>
-                    <span class="vis-label">{{ $t('dashboard.settings.showroom.password') }}</span>
+                    <span class="text-2xl">🔑</span>
+                    <span class="text-sm font-semibold text-white">{{ $t('dashboard.settings.showroom.password') }}</span>
                   </button>
                 </div>
               </div>
             </div>
 
             <!-- Public URL Input -->
-            <div v-if="localShowroomForm.showroom_visibility === 'public'" class="url-section">
-              <div class="input-group">
-                <label>{{ $t('dashboard.settings.showroom.urlLabel') }}</label>
-                <div class="url-input-wrapper">
-                  <span class="url-prefix">{{ origin }}/showroom/</span>
+            <div v-if="localShowroomForm.showroom_visibility === 'public'" class="mt-6">
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.showroom.urlLabel') }}</label>
+                <div class="flex items-center bg-slate-900/50 border rounded-xl px-4 transition-all focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500" :class="slugStatus === 'taken' ? 'border-red-500/50' : 'border-white/10'">
+                  <span class="text-slate-500 text-sm whitespace-nowrap">{{ origin }}/showroom/</span>
                   <input 
                     v-model="localShowroomForm.showroom_slug" 
                     type="text"
                     :placeholder="$t('dashboard.settings.showroom.urlPlaceholder')"
-                    class="slug-field"
+                    class="flex-1 px-2 py-3.5 bg-transparent border-none text-white text-sm focus:outline-none"
                     @input="checkSlugAvailability"
                   />
-                  <div class="slug-status" v-if="slugStatus !== 'idle'">
-                    <span v-if="slugStatus === 'checking'" class="status-checking">Checking...</span>
-                    <span v-else-if="slugStatus === 'available'" class="status-ok">✅ Available</span>
-                    <span v-else-if="slugStatus === 'taken'" class="status-error">❌ Taken</span>
+                  <div class="flex items-center text-sm font-medium ml-2">
+                    <span v-if="slugStatus === 'checking'" class="text-amber-500">checking...</span>
+                    <span v-else-if="slugStatus === 'available'" class="text-emerald-500">✅ Available</span>
+                    <span v-else-if="slugStatus === 'taken'" class="text-red-500">❌ Taken</span>
                   </div>
                 </div>
-                <p v-if="slugStatus === 'taken'" class="input-error-msg">
+                <p v-if="slugStatus === 'taken'" class="text-red-500 text-xs mt-1 ml-1">
                   Ce lien est déjà utilisé. Essayez-en un autre.
                 </p>
               </div>
               
-              <div v-if="showroomUrl" class="url-preview-card">
-                <div class="preview-header">
-                  <span class="preview-badge">🌍 {{ $t('dashboard.settings.showroom.publicUrl') }}</span>
-                  <a :href="showroomUrl" target="_blank" class="preview-link">{{ showroomUrl }}</a>
+              <div v-if="showroomUrl" class="mt-5 p-5 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl">
+                <div class="flex flex-wrap items-center gap-3 mb-4">
+                  <span class="bg-indigo-500/20 text-indigo-400 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase">🌍 {{ $t('dashboard.settings.showroom.publicUrl') }}</span>
+                  <a :href="showroomUrl" target="_blank" class="text-white text-sm hover:underline break-all">{{ showroomUrl }}</a>
                 </div>
-                <div class="preview-actions">
-                  <button type="button" @click="copyShowroomUrl" class="action-btn">
+                <div class="flex flex-wrap gap-2.5">
+                  <button type="button" @click="copyShowroomUrl" class="px-4 py-2.5 bg-white/10 border border-white/10 rounded-xl text-white text-xs hover:bg-white/15 transition-colors flex items-center gap-1.5">
                     📋 {{ $t('dashboard.settings.showroom.copy') }}
                   </button>
-                  <button type="button" @click="openShowroomQR" class="action-btn">
+                  <button type="button" @click="openShowroomQR" class="px-4 py-2.5 bg-white/10 border border-white/10 rounded-xl text-white text-xs hover:bg-white/15 transition-colors flex items-center gap-1.5">
                     📱 {{ $t('dashboard.settings.showroom.qrCode') }}
                   </button>
-                  <a :href="showroomUrl" target="_blank" class="action-btn primary">
+                  <a :href="showroomUrl" target="_blank" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 rounded-xl text-white text-xs font-semibold transition-colors flex items-center gap-1.5 no-underline shadow-lg shadow-indigo-500/20">
                     🔗 {{ $t('dashboard.settings.showroom.open') }}
                   </a>
                 </div>
@@ -191,104 +193,106 @@
             </div>
 
             <!-- Private Link Section -->
-            <div v-if="localShowroomForm.showroom_visibility !== 'public'" class="private-section">
-              <div class="private-link-card">
-                <div class="private-header">
-                  <span class="private-badge">🔒 {{ $t('dashboard.settings.showroom.privateLink') }}</span>
-                  <span class="private-hint">{{ $t('dashboard.settings.showroom.privateLinkHint') }}</span>
+            <div v-if="localShowroomForm.showroom_visibility !== 'public'" class="mt-6">
+              <div class="p-5 bg-amber-500/10 border border-amber-500/20 rounded-2xl mb-5">
+                <div class="flex items-center gap-3 mb-4">
+                  <span class="bg-amber-500/20 text-amber-500 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase">🔒 {{ $t('dashboard.settings.showroom.privateLink') }}</span>
+                  <span class="text-slate-400 text-xs">{{ $t('dashboard.settings.showroom.privateLinkHint') }}</span>
                 </div>
-                <div v-if="privateShowroomUrl" class="private-url-row">
-                  <input type="text" :value="privateShowroomUrl" readonly class="private-url-input" />
-                  <button type="button" @click="copyPrivateLink" class="copy-btn">
+                <div v-if="privateShowroomUrl" class="flex gap-2.5">
+                  <input type="text" :value="privateShowroomUrl" readonly class="flex-1 px-4 py-3 bg-black/20 border border-amber-500/20 rounded-xl text-slate-300 text-xs font-mono" />
+                  <button type="button" @click="copyPrivateLink" class="px-5 py-3 bg-amber-500/20 text-amber-500 rounded-xl text-xs font-bold hover:bg-amber-500/30 transition-colors">
                     📋 {{ $t('dashboard.settings.showroom.copy') }}
                   </button>
                 </div>
-                <p v-else class="pending-notice">
+                <p v-else class="text-slate-400 text-sm m-0">
                   💡 {{ $t('dashboard.settings.showroom.savePending') }}
                 </p>
               </div>
 
               <!-- Password Field -->
-              <div v-if="localShowroomForm.showroom_visibility === 'password'" class="input-group password-group">
-                <label>{{ $t('dashboard.settings.showroom.passwordLabel') }}</label>
+              <div v-if="localShowroomForm.showroom_visibility === 'password'" class="mt-5 space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.showroom.passwordLabel') }}</label>
                 <input 
                   type="password"
                   v-model="newShowroomPassword" 
                   :placeholder="$t('dashboard.settings.showroom.passwordPlaceholder')"
-                  class="input-modern"
+                  class="w-full px-4 py-3.5 bg-slate-900/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 transition-all placeholder-slate-600"
                 />
-                <p class="input-hint">{{ $t('dashboard.settings.showroom.passwordHint') }}</p>
+                <p class="text-xs text-slate-500 mt-2">{{ $t('dashboard.settings.showroom.passwordHint') }}</p>
               </div>
             </div>
           </div>
 
           <!-- Appearance Section -->
-          <div class="config-section">
-            <h3 class="section-title">🎨 {{ $t('dashboard.settings.showroom.appearanceSection') }}</h3>
+          <div class="mb-8">
+            <h3 class="text-base font-semibold text-white mb-5 pb-3 border-b border-white/10">🎨 {{ $t('dashboard.settings.showroom.appearanceSection') }}</h3>
             
-            <div class="appearance-grid">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
               <!-- Theme Color -->
-              <div class="input-group color-group">
-                <label>{{ $t('dashboard.settings.showroom.themeColor') }}</label>
-                <div class="color-selector">
-                  <input type="color" v-model="localShowroomForm.theme_color" class="color-picker" />
-                  <span class="color-hex">{{ localShowroomForm.theme_color }}</span>
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.showroom.themeColor') }}</label>
+                <div class="flex items-center gap-4 p-3 bg-slate-900/50 border border-white/10 rounded-xl text-white">
+                  <input type="color" v-model="localShowroomForm.theme_color" class="w-12 h-12 rounded-xl border-none cursor-pointer bg-transparent" />
+                  <span class="font-mono text-sm text-slate-400">{{ localShowroomForm.theme_color }}</span>
                 </div>
               </div>
 
               <!-- Banner Upload -->
-              <div class="input-group banner-group">
-                <label>{{ $t('dashboard.settings.showroom.bannerLabel') }} <span class="optional">({{ $t('dashboard.settings.profile.optional') }})</span></label>
-                <div class="banner-upload-zone">
-                  <div v-if="localShowroomForm.showroom_banner" class="banner-preview">
-                    <img :src="`/storage/${localShowroomForm.showroom_banner}`" alt="Banner" />
-                    <button type="button" @click="removeBanner" class="banner-remove">✕</button>
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.showroom.bannerLabel') }} <span class="text-xs font-normal text-slate-500">({{ $t('dashboard.settings.profile.optional') }})</span></label>
+                <div class="border-2 border-dashed border-white/10 rounded-2xl overflow-hidden hover:border-indigo-500 transition-colors bg-white/[0.02]">
+                  <div v-if="localShowroomForm.showroom_banner" class="relative group">
+                    <img :src="`/storage/${localShowroomForm.showroom_banner}`" alt="Banner" class="w-full h-[120px] object-cover" />
+                    <button type="button" @click="removeBanner" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 backdrop-blur text-white hover:bg-red-500 transition-colors flex items-center justify-center text-sm">✕</button>
                   </div>
-                  <label v-else class="banner-dropzone">
+                  <label v-else class="flex flex-col items-center justify-center p-8 cursor-pointer hover:bg-white/5 transition-colors">
                     <input type="file" @change="handleBannerChange" accept="image/*" hidden />
-                    <span class="dropzone-icon">🖼️</span>
-                    <span class="dropzone-text">{{ bannerFile ? bannerFile.name : $t('dashboard.settings.showroom.addBanner') }}</span>
-                    <span class="dropzone-hint">{{ $t('dashboard.settings.showroom.bannerRecommended') }}</span>
+                    <span class="text-2xl mb-2">🖼️</span>
+                    <span class="text-sm text-white mb-1">{{ bannerFile ? bannerFile.name : $t('dashboard.settings.showroom.addBanner') }}</span>
+                    <span class="text-xs text-slate-500">{{ $t('dashboard.settings.showroom.bannerRecommended') }}</span>
                   </label>
                 </div>
               </div>
             </div>
 
             <!-- Theme Selector -->
-            <div class="input-group theme-group">
-              <label>{{ $t('dashboard.settings.showroom.themeLabel') }}</label>
-              <div class="themes-grid">
+            <div class="space-y-2.5">
+              <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.showroom.themeLabel') }}</label>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                 <div 
                   v-for="theme in themes"
                   :key="theme.id"
-                  class="theme-card"
-                  :class="{ 
-                    active: localShowroomForm.showroom_theme === theme.id,
-                    locked: isThemeLocked(theme.id)
-                  }"
+                  class="flex flex-col items-center gap-2 p-5 bg-slate-900/40 border-2 rounded-2xl cursor-pointer transition-all hover:bg-white/5 hover:-translate-y-0.5"
+                  :class="[
+                    localShowroomForm.showroom_theme === theme.id 
+                      ? 'border-indigo-500 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.2)]' 
+                      : 'border-white/10 hover:border-white/20',
+                    isThemeLocked(theme.id) ? 'opacity-60 grayscale cursor-not-allowed hover:transform-none hover:shadow-none hover:border-amber-500/30' : ''
+                  ]"
                   @click="selectTheme(theme.id)"
                 >
-                  <div v-if="isThemeLocked(theme.id)" class="pro-badge">PRO</div>
-                  <span class="theme-emoji">{{ theme.icon }}</span>
-                  <span class="theme-title">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
-                  <span class="theme-subtitle">{{ $t(`dashboard.settings.themes.${theme.id}.desc`) }}</span>
+                  <div v-if="isThemeLocked(theme.id)" class="absolute top-2 right-2 bg-gradient-to-br from-indigo-500 to-indigo-600 text-white text-[10px] font-extrabold px-2 py-1 rounded shadow-lg shadow-indigo-500/40 z-10">PRO</div>
+                  <span class="text-3xl drop-shadow-md pb-1">{{ theme.icon }}</span>
+                  <span class="text-sm font-semibold text-white">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
+                  <span class="text-[10px] text-slate-400 uppercase font-medium tracking-wide">{{ $t(`dashboard.settings.themes.${theme.id}.desc`) }}</span>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Embed Section (Pro & Enterprise) -->
-          <div v-if="['pro', 'enterprise'].includes(user?.plan)" class="config-section">
-            <h3 class="section-title">🔌 {{ $t('dashboard.settings.showroom.embedSection') }}</h3>
+          <div v-if="['pro', 'enterprise'].includes(user?.plan)" class="mb-8">
+            <h3 class="text-base font-semibold text-white mb-5 pb-3 border-b border-white/10">🔌 {{ $t('dashboard.settings.showroom.embedSection') }}</h3>
             
-            <div class="embed-card">
-              <div class="embed-header">
-                <strong>{{ $t('dashboard.settings.showroom.embedTitle') }}</strong>
-                <p>{{ $t('dashboard.settings.showroom.embedDesc') }}</p>
+            <div class="bg-black/20 border border-white/10 rounded-2xl p-5">
+              <div class="mb-4">
+                <strong class="block text-sm text-white mb-1">{{ $t('dashboard.settings.showroom.embedTitle') }}</strong>
+                <p class="text-xs text-slate-400 m-0">{{ $t('dashboard.settings.showroom.embedDesc') }}</p>
               </div>
               
-              <div class="embed-code-area">
-                <code class="embed-code">
+              <div class="relative bg-black/40 border border-white/5 rounded-xl p-4 mb-3">
+                <code class="block font-mono text-xs text-indigo-300 whitespace-pre-wrap break-all mb-3 leading-relaxed">
                   &lt;iframe 
                     src="{{ showroomUrl }}?embed=true" 
                     width="100%" 
@@ -298,18 +302,20 @@
                     allowfullscreen
                   &gt;&lt;/iframe&gt;
                 </code>
-                <button type="button" @click="copyEmbedCode" class="copy-embed-btn">
-                  📋 {{ $t('dashboard.settings.showroom.embedCopy') }}
-                </button>
+                <div class="flex justify-end">
+                   <button type="button" @click="copyEmbedCode" class="flex items-center gap-2 text-xs font-semibold text-white bg-white/10 border border-white/10 px-4 py-2 rounded-lg hover:bg-white/15 transition-colors">
+                    📋 {{ $t('dashboard.settings.showroom.embedCopy') }}
+                  </button>
+                </div>
               </div>
-              <p class="embed-help">💡 {{ $t('dashboard.settings.showroom.embedHelp') }}</p>
+              <p class="text-xs text-slate-400 m-0">💡 {{ $t('dashboard.settings.showroom.embedHelp') }}</p>
             </div>
           </div>
         </div>
         
-        <div class="card-actions">
-          <button @click="updateShowroom" class="btn-save" :disabled="showroomLoading">
-            <span class="btn-icon">{{ showroomLoading ? '⏳' : '💾' }}</span>
+        <div class="p-5 border-t border-white/10 bg-black/10 flex justify-end">
+          <button @click="updateShowroom" class="flex items-center gap-2.5 px-7 py-3.5 bg-gradient-to-br from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white rounded-xl font-semibold shadow-lg shadow-indigo-500/30 hover:-translate-y-0.5 transition-all disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none" :disabled="showroomLoading">
+            <span class="text-base">{{ showroomLoading ? '⏳' : '💾' }}</span>
             {{ showroomLoading ? $t('dashboard.settings.showroom.saving') : $t('dashboard.settings.showroom.saveShowroom') }}
           </button>
         </div>
@@ -317,51 +323,61 @@
 
       <!-- Enterprise Section (Teaser for non-Enterprise) -->
       <section 
-        class="settings-card enterprise-card"
-        :class="{ locked: user?.plan !== 'enterprise' }"
+        class="bg-gradient-to-br from-amber-500/5 to-transparent border border-amber-500/20 rounded-3xl overflow-hidden backdrop-blur-xl relative"
+        :class="{ 'border-amber-500/30': user?.plan !== 'enterprise' }"
       >
-        <div class="card-header">
-          <div class="card-icon gradient-gold">🌐</div>
+        <div class="flex flex-wrap items-center gap-4 p-6 border-b border-white/10 bg-black/10">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 bg-gradient-to-br from-amber-500 to-amber-600 shadow-lg shadow-amber-500/30 text-white">🌐</div>
           <div>
-            <h2>{{ $t('dashboard.customDomain.title') }}</h2>
-            <p>{{ $t('dashboard.customDomain.description') }}</p>
+            <h2 class="text-lg font-semibold text-white">{{ $t('dashboard.customDomain.title') }}</h2>
+            <p class="text-xs text-slate-400 mt-1">{{ $t('dashboard.customDomain.description') }}</p>
           </div>
-          <span class="enterprise-badge">Enterprise</span>
+          <span class="ml-auto px-4 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 text-white rounded-full text-[11px] font-bold uppercase tracking-wide shadow-lg shadow-amber-500/30">Enterprise</span>
         </div>
         
-        <div class="card-body">
+        <div class="p-7 relative">
           <!-- Locked Overlay -->
-          <div v-if="user?.plan !== 'enterprise'" class="enterprise-overlay">
-            <p>{{ $t('dashboard.customDomain.upgradePrompt') }}</p>
+          <div v-if="user?.plan !== 'enterprise'" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] text-center">
+             <div class="inline-block bg-slate-900/90 backdrop-blur-md px-6 py-4 rounded-xl border border-amber-500/30 text-white font-semibold shadow-2xl">
+               {{ $t('dashboard.customDomain.upgradePrompt') }}
+             </div>
           </div>
 
-          <div class="enterprise-content">
+          <div :class="{ 'blur-sm pointer-events-none opacity-50 select-none': user?.plan !== 'enterprise' }">
             <!-- DNS Instructions -->
-            <div class="dns-info-card">
-              <div class="dns-icon">📋</div>
-              <div class="dns-content">
-                <strong>{{ $t('dashboard.customDomain.dnsTitle') }}</strong>
-                <code>CNAME → arviso.com</code>
-                <p>{{ $t('dashboard.customDomain.dnsHint') }}</p>
+            <div class="flex items-start gap-4 p-5 bg-blue-500/10 border border-blue-500/20 rounded-2xl mb-6">
+              <span class="text-2xl">📋</span>
+              <div>
+                <strong class="block text-sm text-white mb-2">{{ $t('dashboard.customDomain.dnsTitle') }}</strong>
+                <code class="inline-block px-3 py-1.5 bg-black/30 rounded-lg font-mono text-sm text-blue-400 mb-2">CNAME → arviso.com</code>
+                <p class="text-[13px] text-slate-400 m-0">{{ $t('dashboard.customDomain.dnsHint') }}</p>
               </div>
             </div>
 
             <!-- Current Status -->
-            <div v-if="customDomain.request" class="domain-status-section">
-              <div class="domain-status-card" :class="customDomain.request.status">
-                <div class="domain-main">
-                  <span class="domain-name">{{ customDomain.request.domain }}</span>
-                  <span class="domain-badge" :class="customDomain.request.status">
+            <div v-if="customDomain.request" class="mb-5">
+              <div class="p-5 rounded-2xl border bg-white/5" :class="{
+                'border-amber-500/30 bg-amber-500/5': customDomain.request.status === 'pending',
+                'border-emerald-500/30 bg-emerald-500/5': customDomain.request.status === 'active',
+                'border-red-500/30 bg-red-500/5': customDomain.request.status === 'rejected'
+              }">
+                <div class="flex justify-between items-center mb-0">
+                  <span class="font-mono text-lg font-semibold text-white">{{ customDomain.request.domain }}</span>
+                  <span class="px-3 py-1.5 rounded-full text-xs font-bold" :class="{
+                    'bg-amber-500/20 text-amber-500': customDomain.request.status === 'pending',
+                    'bg-emerald-500/20 text-emerald-500': customDomain.request.status === 'active',
+                    'bg-red-500/20 text-red-500': customDomain.request.status === 'rejected'
+                  }">
                     {{ customDomain.request.status === 'pending' ? '⏳ ' + $t('dashboard.customDomain.pending') : 
                        customDomain.request.status === 'active' ? '✅ ' + $t('dashboard.customDomain.active') : '❌ ' + $t('dashboard.customDomain.rejected') }}
                   </span>
                 </div>
-                <p v-if="customDomain.request.message" class="domain-note">
+                <p v-if="customDomain.request.message" class="mt-4 text-sm text-slate-400">
                   💬 {{ customDomain.request.message }}
                 </p>
                 
-                <div class="domain-actions-footer">
-                  <button @click="resetDomainRequest" class="btn-change-domain">
+                <div class="mt-4 pt-4 border-t border-white/10 flex justify-end">
+                  <button @click="resetDomainRequest" class="bg-transparent border border-white/20 text-white px-4 py-2 rounded-lg text-xs cursor-pointer hover:bg-white/10 hover:border-white/30 transition-all flex items-center gap-1.5">
                     🔄 {{ $t('dashboard.customDomain.change') }}
                   </button>
                 </div>
@@ -369,23 +385,23 @@
             </div>
 
             <!-- Request Form -->
-            <div v-else class="domain-request-form">
-              <div class="input-group">
-                <label>{{ $t('dashboard.customDomain.label') }}</label>
-                <div class="domain-input-row">
-                  <div class="domain-input-wrapper">
-                    <span class="domain-prefix">https://</span>
+            <div v-else>
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">{{ $t('dashboard.customDomain.label') }}</label>
+                <div class="flex gap-3 flex-col md:flex-row">
+                  <div class="flex-1 flex items-center bg-slate-900/50 border border-white/10 rounded-xl px-4 transition-all focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500">
+                    <span class="text-slate-500 text-sm">https://</span>
                     <input 
                       v-model="customDomain.newDomain" 
                       type="text"
                       :placeholder="$t('dashboard.customDomain.placeholder')"
-                      class="domain-input"
+                      class="flex-1 px-2 py-3.5 bg-transparent border-none text-white text-sm focus:outline-none"
                       :disabled="customDomain.loading"
                     />
                   </div>
                   <button 
                     @click="submitDomainRequest" 
-                    class="btn-request"
+                    class="px-6 py-3.5 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl text-white text-sm font-semibold hover:-translate-y-0.5 shadow-lg shadow-amber-500/30 hover:shadow-amber-500/40 transition-all flex items-center gap-2 justify-center whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
                     :disabled="customDomain.loading || !customDomain.newDomain"
                   >
                     {{ customDomain.loading ? '⏳' : '🚀' }}
@@ -701,1259 +717,3 @@ const resetDomainRequest = () => {
   customDomain.value.newDomain = ''
 }
 </script>
-
-<style scoped>
-/* ============================================
-   SETTINGS PAGE - PREMIUM DESIGN
-   ============================================ */
-
-.settings-page {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-/* Page Header */
-.settings-header {
-  margin-bottom: 8px;
-}
-
-.header-content h1 {
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.header-subtitle {
-  color: var(--text-muted);
-  font-size: 15px;
-  margin: 0;
-}
-
-/* Settings Grid */
-.settings-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-/* ============================================
-   CARDS BASE STYLING
-   ============================================ */
-
-.settings-card {
-  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 24px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.settings-card:hover {
-  border-color: rgba(255,255,255,0.15);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-}
-
-/* Card Header */
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px 28px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  background: rgba(0,0,0,0.1);
-}
-
-.card-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  flex-shrink: 0;
-}
-
-.gradient-blue {
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-}
-
-.gradient-purple {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-}
-
-.gradient-gold {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-}
-
-.card-header h2 {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0;
-  color: white;
-}
-
-.card-header p {
-  font-size: 13px;
-  color: var(--text-muted);
-  margin: 4px 0 0 0;
-}
-
-/* Card Body */
-.card-body {
-  padding: 28px;
-  transition: opacity 0.3s;
-}
-
-.card-body.disabled-section {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-/* Card Actions */
-.card-actions {
-  padding: 20px 28px;
-  background: rgba(0,0,0,0.1);
-  border-top: 1px solid rgba(255,255,255,0.08);
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* ============================================
-   FORM ELEMENTS
-   ============================================ */
-
-.input-group {
-  margin-bottom: 24px;
-}
-
-.input-group:last-child {
-  margin-bottom: 0;
-}
-
-.input-group label {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-  color: white;
-  margin-bottom: 10px;
-}
-
-.optional {
-  font-weight: 400;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.input-modern {
-  width: 100%;
-  padding: 14px 18px;
-  background: rgba(0,0,0,0.3);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 12px;
-  color: white;
-  font-size: 14px;
-  font-family: inherit;
-  transition: all 0.2s ease;
-}
-
-.input-modern:focus {
-  outline: none;
-  border-color: var(--primary);
-  background: rgba(0,0,0,0.4);
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-}
-
-.input-modern::placeholder {
-  color: rgba(255,255,255,0.3);
-}
-
-.textarea {
-  resize: vertical;
-  min-height: 100px;
-  line-height: 1.5;
-}
-
-.input-hint {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 8px;
-}
-
-/* ============================================
-   PROFILE CARD SPECIFIC
-   ============================================ */
-
-.profile-layout {
-  display: flex;
-  gap: 40px;
-  align-items: flex-start;
-}
-
-.logo-upload-area {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.logo-frame {
-  width: 140px;
-  height: 140px;
-  border-radius: 24px;
-  overflow: hidden;
-  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-  border: 2px dashed rgba(255,255,255,0.2);
-  position: relative;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.logo-frame:hover {
-  border-color: var(--primary);
-  border-style: solid;
-}
-
-.logo-frame.has-logo {
-  border-style: solid;
-  border-color: rgba(255,255,255,0.1);
-}
-
-.logo-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.logo-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  gap: 8px;
-}
-
-.empty-icon {
-  font-size: 32px;
-  opacity: 0.5;
-}
-
-.empty-text {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.logo-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,0.7);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.2s;
-  cursor: pointer;
-}
-
-.logo-frame:hover .logo-overlay {
-  opacity: 1;
-}
-
-.overlay-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  color: white;
-  font-size: 13px;
-}
-
-.overlay-icon {
-  font-size: 24px;
-}
-
-.upload-hint {
-  font-size: 11px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.profile-fields {
-  flex: 1;
-}
-
-/* ============================================
-   SHOWROOM CARD SPECIFIC
-   ============================================ */
-
-.toggle-wrapper {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.toggle-label {
-  font-size: 13px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.modern-toggle {
-  position: relative;
-  display: inline-block;
-}
-
-.modern-toggle input {
-  display: none;
-}
-
-.toggle-track {
-  display: block;
-  width: 52px;
-  height: 28px;
-  background: rgba(255,255,255,0.1);
-  border-radius: 28px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.toggle-track::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  background: white;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-}
-
-.modern-toggle input:checked + .toggle-track {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-}
-
-.modern-toggle input:checked + .toggle-track::after {
-  transform: translateX(24px);
-}
-
-/* Status Banner */
-.status-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
-  border-radius: 12px;
-  margin-bottom: 28px;
-  font-size: 14px;
-}
-
-.status-banner.active {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #34d399;
-}
-
-.status-banner.inactive {
-  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-  border: 1px solid rgba(255,255,255,0.1);
-  color: var(--text-muted);
-}
-
-.status-icon {
-  font-size: 18px;
-}
-
-/* Config Sections */
-.config-section {
-  margin-bottom: 32px;
-}
-
-.config-section:last-child {
-  margin-bottom: 0;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: white;
-  margin: 0 0 20px 0;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-
-/* Visibility Selector */
-.visibility-selector {
-  display: flex;
-  gap: 12px;
-}
-
-.visibility-option {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 20px 16px;
-  background: rgba(0,0,0,0.2);
-  border: 2px solid rgba(255,255,255,0.1);
-  border-radius: 16px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  color: white;
-}
-
-.visibility-option:hover {
-  background: rgba(255,255,255,0.05);
-  border-color: rgba(255,255,255,0.2);
-}
-
-.visibility-option.active {
-  background: rgba(99, 102, 241, 0.15);
-  border-color: var(--primary);
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
-}
-
-.vis-icon {
-  font-size: 28px;
-}
-
-.vis-label {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* URL Section */
-.url-section {
-  margin-top: 24px;
-}
-
-.url-input-wrapper {
-  display: flex;
-  align-items: center;
-  background: rgba(0,0,0,0.3);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 12px;
-  padding: 0 18px;
-  transition: all 0.2s ease;
-}
-
-.url-input-wrapper:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-}
-
-.url-prefix {
-  color: var(--text-muted);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.slug-field {
-  flex: 1;
-  padding: 14px 8px;
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 14px;
-}
-
-.slug-field:focus {
-  outline: none;
-}
-
-/* URL Preview Card */
-.url-preview-card {
-  margin-top: 20px;
-  padding: 20px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
-  border: 1px solid rgba(99, 102, 241, 0.2);
-  border-radius: 16px;
-}
-
-.preview-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.preview-badge {
-  background: rgba(99, 102, 241, 0.2);
-  color: var(--primary);
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.preview-link {
-  color: white;
-  text-decoration: none;
-  font-size: 14px;
-  word-break: break-all;
-}
-
-.preview-link:hover {
-  text-decoration: underline;
-}
-
-.preview-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.action-btn {
-  padding: 10px 16px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 10px;
-  color: white;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.action-btn:hover {
-  background: rgba(255,255,255,0.12);
-  border-color: rgba(255,255,255,0.2);
-}
-
-.action-btn.primary {
-  background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
-  border-color: transparent;
-}
-
-.action-btn.primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-}
-
-/* Private Section */
-.private-section {
-  margin-top: 24px;
-}
-
-.private-link-card {
-  padding: 20px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-  border-radius: 16px;
-  margin-bottom: 20px;
-}
-
-/* Slug Validation */
-.slug-status {
-  position: absolute;
-  right: 12px;
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-}
-
-.status-checking { color: #f59e0b; }
-.status-ok { color: #10b981; }
-.status-error { color: #ef4444; }
-
-.input-error-msg {
-  color: #ef4444;
-  font-size: 13px;
-  margin-top: 6px;
-  margin-left: 4px;
-}
-
-/* User Card */
-.user-card-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.private-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.private-badge {
-  background: rgba(245, 158, 11, 0.2);
-  color: #f59e0b;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.private-hint {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.private-url-row {
-  display: flex;
-  gap: 10px;
-}
-
-.private-url-input {
-  flex: 1;
-  padding: 12px 16px;
-  background: rgba(0,0,0,0.2);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-  border-radius: 10px;
-  color: var(--text-muted);
-  font-size: 13px;
-  font-family: monospace;
-}
-
-.copy-btn {
-  padding: 12px 20px;
-  background: rgba(245, 158, 11, 0.2);
-  border: none;
-  border-radius: 10px;
-  color: #f59e0b;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-weight: 500;
-}
-
-.copy-btn:hover {
-  background: rgba(245, 158, 11, 0.3);
-}
-
-.pending-notice {
-  color: var(--text-muted);
-  font-size: 14px;
-  margin: 0;
-}
-
-.password-group {
-  margin-top: 20px;
-}
-
-/* Appearance Grid */
-.appearance-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 28px;
-}
-
-/* Color Selector */
-.color-group {
-  margin-bottom: 0;
-}
-
-.color-selector {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-  background: rgba(0,0,0,0.2);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 12px;
-}
-
-.color-picker {
-  width: 48px;
-  height: 48px;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  background: transparent;
-}
-
-.color-hex {
-  font-family: monospace;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-/* Banner Upload */
-.banner-group {
-  margin-bottom: 0;
-}
-
-.banner-upload-zone {
-  border: 2px dashed rgba(255,255,255,0.15);
-  border-radius: 16px;
-  overflow: hidden;
-  transition: all 0.2s;
-}
-
-.banner-upload-zone:hover {
-  border-color: var(--primary);
-}
-
-.banner-preview {
-  position: relative;
-}
-
-.banner-preview img {
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-}
-
-.banner-remove {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 32px;
-  height: 32px;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  cursor: pointer;
-  font-size: 16px;
-  transition: all 0.2s;
-}
-
-.banner-remove:hover {
-  background: #ef4444;
-}
-
-.banner-dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.banner-dropzone:hover {
-  background: rgba(255,255,255,0.02);
-}
-
-.dropzone-icon {
-  font-size: 32px;
-  margin-bottom: 8px;
-}
-
-.dropzone-text {
-  font-size: 14px;
-  color: white;
-  margin-bottom: 4px;
-}
-
-.dropzone-hint {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-/* Themes Grid */
-.theme-group {
-  margin-bottom: 0;
-}
-
-.themes-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-}
-
-.theme-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 20px 12px;
-  background: rgba(0,0,0,0.2);
-  border: 2px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.theme-card:hover {
-  background: rgba(255,255,255,0.05);
-  border-color: rgba(255,255,255,0.15);
-  transform: translateY(-2px);
-}
-
-.theme-card.active {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.08) 100%);
-  border-color: var(--primary);
-  box-shadow: 0 0 24px rgba(99, 102, 241, 0.2);
-}
-
-.theme-card.locked {
-  opacity: 0.6;
-  cursor: not-allowed;
-  filter: grayscale(0.5);
-  border-color: rgba(255,255,255,0.05);
-}
-
-.theme-card.locked:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: rgba(245, 158, 11, 0.3);
-}
-
-.pro-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-  color: white;
-  font-size: 10px;
-  font-weight: 800;
-  padding: 4px 8px;
-  border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
-  z-index: 2;
-  letter-spacing: 0.5px;
-}
-
-.theme-emoji {
-  font-size: 32px;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-}
-
-.theme-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: white;
-}
-
-.theme-subtitle {
-  font-size: 11px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* ============================================
-   ENTERPRISE CARD SPECIFIC
-   ============================================ */
-
-.enterprise-card {
-  border-color: rgba(245, 158, 11, 0.3);
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(255,255,255,0.02) 100%);
-}
-
-.enterprise-badge {
-  margin-left: auto;
-  padding: 6px 14px;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: white;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-}
-
-/* DNS Info Card */
-.dns-info-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 20px 24px;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  border-radius: 16px;
-  margin-bottom: 24px;
-}
-
-.dns-icon {
-  font-size: 28px;
-}
-
-.dns-content {
-  flex: 1;
-}
-
-.dns-content strong {
-  display: block;
-  font-size: 14px;
-  color: white;
-  margin-bottom: 8px;
-}
-
-.dns-content code {
-  display: inline-block;
-  padding: 6px 12px;
-  background: rgba(0,0,0,0.3);
-  border-radius: 8px;
-  font-family: monospace;
-  font-size: 14px;
-  color: #60a5fa;
-  margin-bottom: 8px;
-}
-
-.dns-content p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-/* Domain Status */
-.domain-status-section {
-  margin-bottom: 20px;
-}
-
-.domain-status-card {
-  padding: 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(255,255,255,0.03);
-}
-
-.domain-status-card.pending {
-  border-color: rgba(245, 158, 11, 0.3);
-  background: rgba(245, 158, 11, 0.05);
-}
-
-.domain-status-card.active {
-  border-color: rgba(16, 185, 129, 0.3);
-  background: rgba(16, 185, 129, 0.05);
-}
-
-.domain-status-card.rejected {
-  border-color: rgba(239, 68, 68, 0.3);
-  background: rgba(239, 68, 68, 0.05);
-}
-
-.domain-actions-footer {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.btn-change-domain {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-change-domain:hover {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.3);
-}
-
-/* Enterprise Teaser */
-.enterprise-card.locked {
-  position: relative;
-  overflow: hidden;
-}
-
-.enterprise-card.locked .enterprise-content {
-  filter: blur(4px);
-  pointer-events: none;
-  opacity: 0.5;
-  user-select: none;
-}
-
-.enterprise-overlay {
-  position: absolute;
-  top: 55%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  width: 90%;
-  text-align: center;
-}
-
-.enterprise-overlay p {
-  background: rgba(15, 23, 42, 0.9);
-  padding: 16px 24px;
-  border-radius: 12px;
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  display: inline-block;
-  backdrop-filter: blur(8px);
-}
-
-.domain-main {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.domain-name {
-  font-family: monospace;
-  font-size: 18px;
-  font-weight: 600;
-  color: white;
-}
-
-.domain-badge {
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.domain-badge.pending { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
-.domain-badge.active { background: rgba(16, 185, 129, 0.2); color: #10b981; }
-.domain-badge.rejected { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
-
-.domain-note {
-  margin: 16px 0 0 0;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-/* Domain Request Form */
-.domain-input-row {
-  display: flex;
-  gap: 12px;
-}
-
-.domain-input-wrapper {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  background: rgba(0,0,0,0.3);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 12px;
-  padding: 0 18px;
-  transition: all 0.2s;
-}
-
-.domain-input-wrapper:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-}
-
-.domain-prefix {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.domain-input {
-  flex: 1;
-  padding: 14px 8px;
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 14px;
-}
-
-.domain-input:focus {
-  outline: none;
-}
-
-.btn-request {
-  padding: 14px 24px;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  border: none;
-  border-radius: 12px;
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.btn-request:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
-}
-
-.btn-request:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Embed Card */
-.embed-card {
-  background: rgba(0,0,0,0.2);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  padding: 20px;
-}
-
-.embed-header {
-  margin-bottom: 16px;
-}
-
-.embed-header strong {
-  display: block;
-  font-size: 15px;
-  color: white;
-  margin-bottom: 4px;
-}
-
-.embed-header p {
-  color: var(--text-muted);
-  font-size: 13px;
-  margin: 0;
-}
-
-.embed-code-area {
-  position: relative;
-  background: rgba(0,0,0,0.4);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 12px;
-  border: 1px solid rgba(255,255,255,0.05);
-}
-
-.embed-code {
-  display: block;
-  font-family: monospace;
-  font-size: 12px;
-  color: #a5b4fc;
-  margin-bottom: 12px;
-  white-space: pre-wrap;
-  word-break: break-all;
-  line-height: 1.5;
-}
-
-.copy-embed-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: white;
-  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
-  border: 1px solid rgba(255,255,255,0.1);
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  margin-left: auto;
-}
-
-.copy-embed-btn:hover {
-  background: rgba(255,255,255,0.15);
-  border-color: rgba(255,255,255,0.2);
-}
-
-.embed-help {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-/* ============================================
-   BUTTONS
-   ============================================ */
-
-.btn-save {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 28px;
-  background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
-  border: none;
-  border-radius: 14px;
-  color: white;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
-}
-
-.btn-save:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
-}
-
-.btn-save:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.btn-icon {
-  font-size: 16px;
-}
-
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-
-@media (max-width: 900px) {
-  .themes-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  
-  .appearance-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .profile-layout {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .logo-upload-area {
-    margin-bottom: 24px;
-  }
-  
-  .visibility-selector {
-    flex-direction: column;
-  }
-  
-  .card-header {
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  
-  .toggle-wrapper {
-    width: 100%;
-    justify-content: flex-end;
-    margin-top: 8px;
-  }
-  
-  .domain-input-row {
-    flex-direction: column;
-  }
-  
-  .btn-request {
-    width: 100%;
-    justify-content: center;
-  }
-}
-</style>

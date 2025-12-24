@@ -19,6 +19,19 @@ interface _GlobalComponents {
   'ModelViewer': typeof import("../../components/ModelViewer.vue").default
   'QRModal': typeof import("../../components/QRModal.vue").default
   'ToastNotifications': typeof import("../../components/ToastNotifications.vue").default
+  'DashboardModels': typeof import("../../components/dashboard/DashboardModels.vue").default
+  'DashboardSettings': typeof import("../../components/dashboard/DashboardSettings.vue").default
+  'DashboardStats': typeof import("../../components/dashboard/DashboardStats.vue").default
+  'DashboardModelEditModal': typeof import("../../components/dashboard/ModelEditModal.vue").default
+  'IconsIconAR': typeof import("../../components/icons/IconAR.vue").default
+  'ShowroomCarousel': typeof import("../../components/showroom/ShowroomCarousel.vue").default
+  'ShowroomGrid': typeof import("../../components/showroom/ShowroomGrid.vue").default
+  'ShowroomHero': typeof import("../../components/showroom/ShowroomHero.vue").default
+  'ShowroomImmersive': typeof import("../../components/showroom/ShowroomImmersive.vue").default
+  'ShowroomInsta': typeof import("../../components/showroom/ShowroomInsta.vue").default
+  'ShowroomList': typeof import("../../components/showroom/ShowroomList.vue").default
+  'ShowroomStory': typeof import("../../components/showroom/ShowroomStory.vue").default
+  'ShowroomTechnical': typeof import("../../components/showroom/ShowroomTechnical.vue").default
   'NuxtWelcome': typeof import("../../node_modules/nuxt/dist/app/components/welcome.vue").default
   'NuxtLayout': typeof import("../../node_modules/nuxt/dist/app/components/nuxt-layout").default
   'NuxtErrorBoundary': typeof import("../../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue").default
@@ -49,6 +62,19 @@ interface _GlobalComponents {
   'LazyModelViewer': LazyComponent<typeof import("../../components/ModelViewer.vue").default>
   'LazyQRModal': LazyComponent<typeof import("../../components/QRModal.vue").default>
   'LazyToastNotifications': LazyComponent<typeof import("../../components/ToastNotifications.vue").default>
+  'LazyDashboardModels': LazyComponent<typeof import("../../components/dashboard/DashboardModels.vue").default>
+  'LazyDashboardSettings': LazyComponent<typeof import("../../components/dashboard/DashboardSettings.vue").default>
+  'LazyDashboardStats': LazyComponent<typeof import("../../components/dashboard/DashboardStats.vue").default>
+  'LazyDashboardModelEditModal': LazyComponent<typeof import("../../components/dashboard/ModelEditModal.vue").default>
+  'LazyIconsIconAR': LazyComponent<typeof import("../../components/icons/IconAR.vue").default>
+  'LazyShowroomCarousel': LazyComponent<typeof import("../../components/showroom/ShowroomCarousel.vue").default>
+  'LazyShowroomGrid': LazyComponent<typeof import("../../components/showroom/ShowroomGrid.vue").default>
+  'LazyShowroomHero': LazyComponent<typeof import("../../components/showroom/ShowroomHero.vue").default>
+  'LazyShowroomImmersive': LazyComponent<typeof import("../../components/showroom/ShowroomImmersive.vue").default>
+  'LazyShowroomInsta': LazyComponent<typeof import("../../components/showroom/ShowroomInsta.vue").default>
+  'LazyShowroomList': LazyComponent<typeof import("../../components/showroom/ShowroomList.vue").default>
+  'LazyShowroomStory': LazyComponent<typeof import("../../components/showroom/ShowroomStory.vue").default>
+  'LazyShowroomTechnical': LazyComponent<typeof import("../../components/showroom/ShowroomTechnical.vue").default>
   'LazyNuxtWelcome': LazyComponent<typeof import("../../node_modules/nuxt/dist/app/components/welcome.vue").default>
   'LazyNuxtLayout': LazyComponent<typeof import("../../node_modules/nuxt/dist/app/components/nuxt-layout").default>
   'LazyNuxtErrorBoundary': LazyComponent<typeof import("../../node_modules/nuxt/dist/app/components/nuxt-error-boundary.vue").default>

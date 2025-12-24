@@ -102,42 +102,53 @@ const selectPlan = async (plan: string) => {
 </script>
 
 <template>
-  <div class="pricing-page">
+  <div class="min-h-screen bg-slate-900 flex flex-col">
     <AppHeader />
     
-    <main class="pricing-content">
-      <div class="container">
-        <div class="pricing-header">
-          <h1>{{ $t('pricing.title') }} <span class="gradient-text">{{ $t('pricing.titleHighlight') }}</span></h1>
-          <p>{{ $t('pricing.subtitle') }}</p>
+    <main class="flex-1 py-32 px-5">
+      <div class="max-w-[1200px] mx-auto">
+        <div class="text-center mb-16">
+          <h1 class="text-5xl font-bold mb-4 text-white">
+            {{ $t('pricing.title') }} 
+            <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">{{ $t('pricing.titleHighlight') }}</span>
+          </h1>
+          <p class="text-xl text-slate-400 max-w-2xl mx-auto">{{ $t('pricing.subtitle') }}</p>
         </div>
 
-        <div class="plans-grid">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20 max-w-[1100px] mx-auto">
           <div 
             v-for="plan in plans" 
             :key="plan.value" 
-            class="plan-card"
-            :class="[plan.value, { popular: plan.popular, current: currentPlan === plan.value }]"
+            class="relative p-8 rounded-3xl border transition-all duration-300 flex flex-col"
+            :class="[
+              plan.popular 
+                ? 'bg-slate-800/60 border-indigo-500 shadow-2xl shadow-indigo-500/20 scale-105 z-10' 
+                : 'bg-slate-800/30 border-white/10 hover:bg-slate-800/50 hover:-translate-y-1'
+            ]"
           >
-            <div v-if="plan.popular" class="popular-badge">{{ $t('pricing.popular') }}</div>
-            <div v-if="currentPlan === plan.value" class="current-badge">{{ $t('pricing.currentPlan') }}</div>
+            <div v-if="plan.popular" class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg">
+              {{ $t('pricing.popular') }}
+            </div>
             
-            <h2>{{ plan.name }}</h2>
-            <p class="plan-description">{{ plan.description }}</p>
+            <div v-if="currentPlan === plan.value" class="absolute top-4 right-4 px-3 py-1 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-full">
+              {{ $t('pricing.currentPlan') }}
+            </div>
             
-            <div class="price">
-              <span class="amount">{{ plan.price }}</span>
-              <span class="period">{{ plan.period }}</span>
+            <h2 class="text-2xl font-bold text-white mb-2">{{ plan.name }}</h2>
+            <p class="text-slate-400 text-sm mb-6 h-10">{{ plan.description }}</p>
+            
+            <div class="mb-8">
+              <span class="text-5xl font-bold text-white tracking-tight">{{ plan.price }}</span>
+              <span class="text-slate-400 text-lg ml-1">{{ plan.period }}</span>
             </div>
 
             <button 
-              class="btn-plan"
+              class="w-full py-3.5 rounded-xl font-bold text-sm mb-8 transition-all flex items-center justify-center gap-2"
               :class="[
-                plan.value,
-                { 
-                  'btn-outline': plan.value === 'free',
-                  'btn-primary': plan.value !== 'free' 
-                }
+                plan.value === 'free'
+                  ? 'bg-transparent border border-white/20 text-white hover:bg-white/5'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/30',
+                currentPlan === plan.value ? 'opacity-50 cursor-not-allowed' : ''
               ]"
               :disabled="currentPlan === plan.value"
               @click="selectPlan(plan.value)"
@@ -147,37 +158,39 @@ const selectPlan = async (plan: string) => {
               <span v-else>{{ plan.cta }}</span>
             </button>
 
-            <ul class="features-list">
-              <li v-for="feature in plan.features" :key="feature" class="feature-item">
-                <span class="check">✓</span>
-                {{ feature }}
-              </li>
-              <li v-for="limitation in plan.limitations" :key="limitation" class="limitation-item">
-                <span class="cross">✕</span>
-                {{ limitation }}
-              </li>
-            </ul>
+            <div class="flex-1">
+              <ul class="space-y-4">
+                <li v-for="feature in plan.features" :key="feature" class="flex items-start gap-3 text-sm text-slate-300">
+                  <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+                  <span>{{ feature }}</span>
+                </li>
+                <li v-for="limitation in plan.limitations" :key="limitation" class="flex items-start gap-3 text-sm text-slate-500">
+                  <span class="text-red-400/50 mt-0.5">✕</span>
+                  <span>{{ limitation }}</span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div class="faq-section">
-          <h2>{{ $t('pricing.faq.title') }}</h2>
-          <div class="faq-grid">
-            <div class="faq-item">
-              <h3>{{ $t('pricing.faq.q1') }}</h3>
-              <p>{{ $t('pricing.faq.a1') }}</p>
+        <div class="max-w-4xl mx-auto">
+          <h2 class="text-3xl font-bold text-center text-white mb-12">{{ $t('pricing.faq.title') }}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-800/30 border border-white/10 rounded-2xl p-6 hover:bg-slate-800/50 transition-colors">
+              <h3 class="text-lg font-bold text-white mb-3">{{ $t('pricing.faq.q1') }}</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">{{ $t('pricing.faq.a1') }}</p>
             </div>
-            <div class="faq-item">
-              <h3>{{ $t('pricing.faq.q2') }}</h3>
-              <p>{{ $t('pricing.faq.a2') }}</p>
+            <div class="bg-slate-800/30 border border-white/10 rounded-2xl p-6 hover:bg-slate-800/50 transition-colors">
+              <h3 class="text-lg font-bold text-white mb-3">{{ $t('pricing.faq.q2') }}</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">{{ $t('pricing.faq.a2') }}</p>
             </div>
-            <div class="faq-item">
-              <h3>{{ $t('pricing.faq.q3') }}</h3>
-              <p>{{ $t('pricing.faq.a3') }}</p>
+            <div class="bg-slate-800/30 border border-white/10 rounded-2xl p-6 hover:bg-slate-800/50 transition-colors">
+              <h3 class="text-lg font-bold text-white mb-3">{{ $t('pricing.faq.q3') }}</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">{{ $t('pricing.faq.a3') }}</p>
             </div>
-            <div class="faq-item">
-              <h3>{{ $t('pricing.faq.q4') }}</h3>
-              <p>{{ $t('pricing.faq.a4') }}</p>
+            <div class="bg-slate-800/30 border border-white/10 rounded-2xl p-6 hover:bg-slate-800/50 transition-colors">
+              <h3 class="text-lg font-bold text-white mb-3">{{ $t('pricing.faq.q4') }}</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">{{ $t('pricing.faq.a4') }}</p>
             </div>
           </div>
         </div>
@@ -187,256 +200,3 @@ const selectPlan = async (plan: string) => {
     <AppFooter />
   </div>
 </template>
-
-<style scoped>
-.pricing-page {
-  min-height: 100vh;
-  background: var(--bg-color);
-}
-
-.pricing-content {
-  padding: 120px 0 80px;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.pricing-header {
-  text-align: center;
-  margin-bottom: 60px;
-}
-
-.pricing-header h1 {
-  font-size: 48px;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-
-.gradient-text {
-  background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.pricing-header p {
-  font-size: 18px;
-  color: var(--text-muted);
-}
-
-.plans-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
-  margin-bottom: 80px;
-}
-
-.plan-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  padding: 40px 30px;
-  position: relative;
-  transition: all 0.3s;
-}
-
-.plan-card:hover {
-  transform: translateY(-5px);
-}
-
-.plan-card.popular {
-  /* Pro Card Style */
-}
-
-/* Specific Plan Colors */
-.plan-card.pro {
-  border-color: #8b5cf6;
-  background: linear-gradient(180deg, rgba(139, 92, 246, 0.1) 0%, transparent 100%);
-  box-shadow: 0 10px 40px rgba(139, 92, 246, 0.15);
-}
-
-.plan-card.enterprise {
-  border-color: #f59e0b;
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, transparent 100%);
-  box-shadow: 0 10px 40px rgba(245, 158, 11, 0.15);
-}
-
-.plan-card.current {
-  border-color: #10b981;
-}
-
-.popular-badge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #8b5cf6, #6366f1);
-  color: white;
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-}
-
-/* Specific Badge for Enterprise maybe? Or just keep "Populaire" only for Pro */
-
-.current-badge {
-  position: absolute;
-  top: -12px;
-  right: 20px;
-  background: #10b981;
-  color: white;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.plan-card h2 {
-  font-size: 24px;
-  margin-bottom: 8px;
-}
-
-.plan-description {
-  color: var(--text-muted);
-  font-size: 14px;
-  margin-bottom: 24px;
-}
-
-.price {
-  margin-bottom: 24px;
-}
-
-.price .amount {
-  font-size: 48px;
-  font-weight: 700;
-}
-
-.price .period {
-  color: var(--text-muted);
-  font-size: 16px;
-}
-
-.btn-plan {
-  width: 100%;
-  padding: 14px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 15px;
-  cursor: pointer;
-  transition: all 0.3s;
-  margin-bottom: 30px;
-  border: none;
-}
-
-.btn-plan.btn-primary {
-  /* Default primary fallback */
-  background: var(--primary);
-  color: white;
-}
-
-.btn-plan.pro {
-  background: linear-gradient(135deg, #8b5cf6, #6366f1);
-  color: white;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
-}
-
-.btn-plan.enterprise {
-  background: linear-gradient(135deg, #f59e0b, #f97316);
-  color: white;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
-}
-
-.btn-plan.btn-outline {
-  background: transparent;
-  border: 1px solid var(--glass-border);
-  color: white;
-}
-
-.btn-plan:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.features-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.feature-item,
-.limitation-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  font-size: 14px;
-}
-
-.check {
-  color: #10b981;
-  font-weight: bold;
-}
-
-.cross {
-  color: #ef4444;
-}
-
-.limitation-item {
-  color: var(--text-muted);
-}
-
-/* FAQ */
-.faq-section {
-  text-align: center;
-}
-
-.faq-section h2 {
-  font-size: 32px;
-  margin-bottom: 40px;
-}
-
-.faq-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 30px;
-  text-align: left;
-}
-
-.faq-item {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 25px;
-}
-
-.faq-item h3 {
-  font-size: 16px;
-  margin-bottom: 10px;
-}
-
-.faq-item p {
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-@media (max-width: 900px) {
-  .plans-grid {
-    grid-template-columns: 1fr;
-    max-width: 400px;
-    margin: 0 auto 80px;
-  }
-  
-  .faq-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .pricing-header h1 {
-    font-size: 32px;
-  }
-}
-</style>

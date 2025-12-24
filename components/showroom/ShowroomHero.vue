@@ -1,26 +1,26 @@
 <template>
-  <div class="showroom-wrapper" :style="{ '--theme-color': themeColor }">
+  <div class="min-h-screen bg-slate-900 text-white font-sans" :style="{ '--theme-color': themeColor }">
     <!-- Header -->
-    <header class="showroom-header minimal">
-      <div class="header-content">
-        <div class="logo-area">
+    <header class="absolute top-0 left-0 right-0 z-50 px-10 py-5 flex justify-between items-center bg-slate-900/80 backdrop-blur-md border-b border-white/5">
+      <div class="flex items-center gap-4">
+        <div class="text-white">
            <img 
             v-if="showroom.company.logo" 
             :src="`/storage/${showroom.company.logo}`" 
-            class="company-logo-small" 
+            class="h-10 w-auto rounded-lg" 
             alt="Logo"
           />
-          <span v-else class="company-name-text">{{ showroom.company.name }}</span>
+          <span v-else class="font-bold text-xl tracking-tight">{{ showroom.company.name }}</span>
         </div>
-        <div class="header-actions">
-           <!-- Links or contact could go here -->
-        </div>
+      </div>
+      <div class="header-actions">
+         <!-- Links or contact could go here -->
       </div>
     </header>
 
     <!-- Hero Section -->
-    <section v-if="featuredModel" class="hero-section">
-      <div class="hero-viewer">
+    <section v-if="featuredModel" class="h-[85vh] min-h-[600px] flex flex-col md:flex-row items-center justify-center relative overflow-hidden bg-[radial-gradient(circle_at_70%_50%,rgba(var(--theme-rgb),0.15),#0f172a_70%)] pt-20">
+      <div class="absolute inset-0 z-[1] w-full h-full">
         <ClientOnly>
           <model-viewer 
             :src="`/storage/${featuredModel.file_path}`"
@@ -30,30 +30,32 @@
             camera-controls
             disable-zoom
             shadow-intensity="1"
-            class="hero-model-viewer"
+            class="w-full h-full"
           ></model-viewer>
         </ClientOnly>
       </div>
-      <div class="hero-info">
-        <span class="hero-badge">Featured</span>
-        <h1>{{ featuredModel.name }}</h1>
-        <p>{{ featuredModel.description }}</p>
-        <div class="hero-price" v-if="featuredModel.price">{{ formatPrice(featuredModel.price, featuredModel.currency) }}</div>
-        <button class="btn-hero-action" @click="openDetail(featuredModel)">
-          🔍 {{ $t('showroom.public.details') || 'Voir les détails' }}
-        </button>
+      <div class="relative z-[2] max-w-2xl px-5 md:pl-[10%] w-full pointer-events-none mt-auto mb-10 md:mt-0 md:mb-0 md:absolute md:left-0 md:top-1/2 md:-translate-y-1/2">
+        <div class="pointer-events-auto">
+          <span class="inline-block px-4 py-1.5 bg-[var(--theme-color)] text-white text-sm font-bold uppercase rounded-full shadow-[0_4px_20px_rgba(var(--theme-rgb),0.4)] mb-6">Featured</span>
+          <h1 class="text-5xl md:text-7xl font-black mb-5 leading-[0.95] tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400 drop-shadow-sm">{{ featuredModel.name }}</h1>
+          <p class="text-xl text-slate-300 mb-8 leading-relaxed max-w-[90%] drop-shadow-md">{{ featuredModel.description }}</p>
+          <div class="text-3xl font-bold text-white mb-8" v-if="featuredModel.price">{{ formatPrice(featuredModel.price, featuredModel.currency) }}</div>
+          <button class="px-10 py-4 bg-white text-black rounded-full font-bold text-base shadow-[0_10px_40px_-10px_rgba(255,255,255,0.5)] transition-all hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_20px_50px_-10px_rgba(255,255,255,0.6)]" @click="openDetail(featuredModel)">
+            🔍 {{ $t('showroom.public.details') || 'Voir les détails' }}
+          </button>
+        </div>
       </div>
     </section>
 
     <!-- Models Main -->
-    <main class="showroom-main">
-      <h2 class="section-title">{{ $t('dashboard.tabs.products') }}</h2>
+    <main class="max-w-[1600px] mx-auto px-5 md:px-10 py-20">
+      <h2 class="text-center mb-16 text-3xl font-extralight uppercase tracking-[8px] text-slate-500 relative after:content-[''] after:block after:w-[60px] after:h-[2px] after:bg-[var(--theme-color)] after:mx-auto after:mt-5">{{ $t('dashboard.tabs.products') }}</h2>
       
       <!-- Collection Filter Tabs -->
-      <div v-if="showroom.collections && showroom.collections.length > 0" class="collection-tabs">
+      <div v-if="showroom.collections && showroom.collections.length > 0" class="flex flex-wrap gap-3 justify-center mb-16 px-5">
         <button 
-          class="tab-btn" 
-          :class="{ active: selectedCollection === null }" 
+          class="px-7 py-3 rounded-full border border-white/10 bg-transparent text-slate-400 text-sm font-medium transition-all hover:border-white/30 hover:text-white" 
+          :class="{ '!bg-[var(--theme-color)] !border-[var(--theme-color)] !text-white': selectedCollection === null }" 
           @click="selectedCollection = null"
         >
           {{ $t('common.all') }}
@@ -61,8 +63,8 @@
         <button 
           v-for="col in showroom.collections" 
           :key="col.id"
-          class="tab-btn"
-          :class="{ active: selectedCollection === col.id }"
+          class="px-7 py-3 rounded-full border border-white/10 bg-transparent text-slate-400 text-sm font-medium transition-all hover:border-white/30 hover:text-white"
+          :class="{ '!bg-[var(--theme-color)] !border-[var(--theme-color)] !text-white': selectedCollection === col.id }"
           :style="{ '--tab-color': col.color }"
           @click="selectedCollection = col.id"
         >
@@ -70,29 +72,28 @@
         </button>
       </div>
 
-      <div v-if="filteredModels.length === 0" class="empty-state">
+      <div v-if="filteredModels.length === 0" class="text-center text-slate-400">
         <p>{{ $t('showroom.public.models.empty') }}</p>
       </div>
 
-      <div v-else class="models-grid">
-        <!-- Exclude featured from grid if shown in hero? Maybe. Let's keep duplicate for now or filter out -->
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
         <div 
           v-for="model in filteredModels" 
           :key="model.id" 
-          class="model-card"
+          class="group bg-transparent rounded-3xl overflow-hidden cursor-pointer transition-all duration-400 hover:-translate-y-2.5"
           @click="openDetail(model)"
         >
-          <div class="model-preview">
+          <div class="h-[320px] bg-slate-800 rounded-3xl mb-5 overflow-hidden border border-white/5 transition-all duration-400 group-hover:bg-slate-700 group-hover:border-white/10 group-hover:shadow-2xl relative">
             <img 
                v-if="model.images && model.images.find((i:any) => i.is_thumbnail)" 
                :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`" 
-               class="grid-image"
+               class="w-full h-full object-cover"
                alt="" 
             />
             <img 
                v-else-if="model.images && model.images.length > 0" 
                :src="`/storage/${model.images[0].file_path}`" 
-               class="grid-image"
+               class="w-full h-full object-cover"
                alt="" 
             />
             <ClientOnly v-else>
@@ -101,14 +102,14 @@
                 camera-orbit="45deg 55deg 2.5m"
                 disable-zoom
                 loading="lazy"
-                class="grid-viewer"
+                class="w-full h-full"
               ></model-viewer>
             </ClientOnly>
           </div>
-          <div class="model-info">
-            <h3>{{ model.name }}</h3>
-             <div class="model-meta">
-              <span v-if="model.price" class="price-tag">{{ formatPrice(model.price, model.currency) }}</span>
+          <div class="px-2">
+            <h3 class="text-lg font-semibold mb-2 group-hover:text-[var(--theme-color)] transition-colors">{{ model.name }}</h3>
+             <div class="flex items-center gap-2">
+              <span v-if="model.price" class="text-slate-400 font-medium">{{ formatPrice(model.price, model.currency) }}</span>
             </div>
           </div>
         </div>
@@ -116,18 +117,18 @@
     </main>
 
     <!-- Product Detail Modal (Same as Grid) -->
-    <div v-if="selectedModel" class="modal-overlay" @click.self="closeDetail">
-      <div class="detail-modal">
-        <button class="btn-close" @click="closeDetail">✕</button>
+    <div v-if="selectedModel" class="fixed inset-0 bg-slate-900/95 backdrop-blur-xl z-[100] flex items-center justify-center p-5 md:p-10 animate-fade-in" @click.self="closeDetail">
+      <div class="bg-slate-800 rounded-[32px] w-full max-w-[1200px] h-[85vh] grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] overflow-hidden shadow-2xl border border-white/10 relative">
+        <button class="absolute top-7 right-7 w-12 h-12 rounded-full border border-white/10 bg-black/30 text-white text-2xl cursor-pointer z-20 transition-all flex items-center justify-center backdrop-blur-md hover:bg-white hover:text-black hover:rotate-90" @click="closeDetail">✕</button>
         
-        <div class="detail-viewer">
-          <div v-if="hasMedia" class="media-carousel">
-            <button v-if="mediaList.length > 1" class="nav-btn prev" @click="prevSlide">‹</button>
-            <button v-if="mediaList.length > 1" class="nav-btn next" @click="nextSlide">›</button>
+        <div class="bg-[radial-gradient(circle_at_center,#334155_0%,#0f172a_100%)] relative h-[40vh] md:h-full">
+          <div v-if="hasMedia" class="relative w-full h-full">
+            <button v-if="mediaList.length > 1" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center cursor-pointer hover:bg-white/20 z-10" @click="prevSlide">‹</button>
+            <button v-if="mediaList.length > 1" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center cursor-pointer hover:bg-white/20 z-10" @click="nextSlide">›</button>
             
-            <div class="slide-container" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-              <div v-for="(item, idx) in mediaList" :key="idx" class="slide-item">
-                <img v-if="item.type === 'image'" :src="item.url" class="slide-image" />
+            <div class="flex w-full h-full transition-transform duration-300 ease-in-out" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
+              <div v-for="(item, idx) in mediaList" :key="idx" class="min-w-full h-full flex items-center justify-center">
+                <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain" />
                 <ClientOnly v-else-if="item.type === '3d'">
                    <model-viewer 
                     :src="`/storage/${selectedModel.file_path}`"
@@ -137,9 +138,10 @@
                     :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
                     interaction-prompt="auto"
                     camera-orbit="30deg 75deg 150%"
+                    class="w-full h-full"
                   >
-                    <button slot="ar-button" class="ar-button-premium">
-                      <IconAR class="ar-icon" />
+                    <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 bg-white text-slate-800 border-none rounded-full text-base font-bold cursor-pointer shadow-xl transition-all flex items-center gap-2.5 hover:-translate-x-1/2 hover:scale-110">
+                      <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
                       {{ $t('showroom.public.viewAR') }}
                     </button>
                   </model-viewer>
@@ -147,8 +149,8 @@
               </div>
             </div>
             
-            <div class="carousel-dots" v-if="mediaList.length > 1">
-              <span v-for="(item, idx) in mediaList" :key="idx" class="dot" :class="{ active: currentSlide === idx }" @click="currentSlide = idx"></span>
+            <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2 z-10" v-if="mediaList.length > 1">
+              <span v-for="(item, idx) in mediaList" :key="idx" class="w-2 h-2 rounded-full cursor-pointer transition-all" :class="currentSlide === idx ? 'bg-white w-4' : 'bg-white/40 hover:bg-white/60'" @click="currentSlide = idx"></span>
             </div>
           </div>
 
@@ -161,27 +163,33 @@
               :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
               interaction-prompt="auto"
               camera-orbit="30deg 75deg 150%"
+              class="w-full h-full"
             >
-              <button slot="ar-button" class="ar-button-premium">
-                <IconAR class="ar-icon" />
+              <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 bg-white text-slate-800 border-none rounded-full text-base font-bold cursor-pointer shadow-xl transition-all flex items-center gap-2.5 hover:-translate-x-1/2 hover:scale-110">
+                <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
                 {{ $t('showroom.public.viewAR') }}
               </button>
             </model-viewer>
           </ClientOnly>
         </div>
         
-        <div class="detail-content">
-          <div class="detail-header">
-            <h2>{{ selectedModel.name }}</h2>
-            <div v-if="selectedModel.price" class="price-big">{{ formatPrice(selectedModel.price, selectedModel.currency) }}</div>
+        <div class="p-[30px] md:p-[60px] overflow-y-auto flex flex-col bg-slate-800/50">
+          <div class="mb-8">
+            <h2 class="text-4xl font-extrabold mb-2.5 tracking-tight text-white">{{ selectedModel.name }}</h2>
+            <div v-if="selectedModel.price" class="text-3xl font-light text-emerald-400">{{ formatPrice(selectedModel.price, selectedModel.currency) }}</div>
           </div>
-          <p v-if="selectedModel.description" class="detail-desc">{{ selectedModel.description }}</p>
-          <button v-if="!showContactForm" @click="showContactForm = true" class="btn-contact">
+          <p v-if="selectedModel.description" class="text-lg leading-relaxed text-slate-300 mb-10">{{ selectedModel.description }}</p>
+          <button v-if="!showContactForm" @click="showContactForm = true" class="w-full py-4 bg-[var(--theme-color)] text-white border-none rounded-2xl font-bold text-base cursor-pointer mt-auto hover:opacity-90">
             {{ $t('showroom.public.askQuestion') }}
           </button>
-          <div v-else class="contact-form">
-            <!-- Simplified for brevity -->
-            <button type="button" @click="showContactForm = false" class="btn-cancel">Annuler</button>
+          <div v-else class="bg-white/5 p-8 rounded-3xl mt-auto border border-white/5">
+             <div class="flex flex-col gap-4">
+                <div class="flex gap-4">
+                  <input v-model="contactForm.name" :placeholder="$t('showroom.public.contact.name')" required class="w-full bg-black/20 border border-white/10 p-3.5 rounded-xl text-white outline-none focus:border-[var(--theme-color)] focus:bg-black/40" />
+                   <input v-model="contactForm.email" type="email" :placeholder="$t('showroom.public.contact.email')" required class="w-full bg-black/20 border border-white/10 p-3.5 rounded-xl text-white outline-none focus:border-[var(--theme-color)] focus:bg-black/40" />
+                </div>
+                <button type="button" @click="showContactForm = false" class="text-slate-400 py-3 hover:text-white">Annuler</button>
+             </div>
           </div>
         </div>
       </div>
@@ -206,6 +214,7 @@ const selectedModel = ref<any>(null)
 const selectedCollection = ref<number | null>(null)
 const showContactForm = ref(false)
 const currentSlide = ref(0)
+const contactForm = ref({ name: '', email: '' }) // Added for form
 
 const hasMedia = computed(() => {
   return selectedModel.value && (selectedModel.value.images?.length > 0)
@@ -264,574 +273,3 @@ const openDetail = (model: any) => {
 }
 const closeDetail = () => { selectedModel.value = null }
 </script>
-
-<style scoped>
-.showroom-wrapper {
-  min-height: 100vh;
-  background: #0f172a;
-  color: white;
-  font-family: 'Inter', system-ui, sans-serif;
-}
-
-.showroom-header.minimal {
-  padding: 20px 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-  background: rgba(15, 23, 42, 0.8);
-  backdrop-filter: blur(10px);
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-}
-
-.company-logo-small {
-  height: 40px;
-  width: auto;
-  border-radius: 8px;
-}
-
-.company-name-text {
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: -0.5px;
-}
-
-/* Hero Section */
-.hero-section {
-  height: 85vh; /* Taller hero */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 70% 50%, rgba(var(--theme-rgb), 0.15), #0f172a 70%);
-}
-
-.hero-viewer {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-}
-
-.hero-model-viewer {
-  width: 100%;
-  height: 100%;
-}
-
-.hero-info {
-  position: absolute;
-  left: 10%;
-  z-index: 2;
-  max-width: 600px;
-  pointer-events: none;
-}
-
-.hero-info > * {
-  pointer-events: auto;
-}
-
-.hero-badge {
-  background: var(--theme-color);
-  padding: 6px 16px;
-  border-radius: 50px;
-  font-size: 13px;
-  text-transform: uppercase;
-  font-weight: 700;
-  margin-bottom: 24px;
-  display: inline-block;
-  box-shadow: 0 4px 20px rgba(var(--theme-rgb), 0.4);
-}
-
-.hero-info h1 {
-  font-size: 80px;
-  font-weight: 900;
-  margin: 0 0 20px 0;
-  line-height: 0.95;
-  letter-spacing: -2px;
-  background: linear-gradient(to bottom right, #ffffff, #94a3b8);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-info p {
-  font-size: 20px;
-  color: #cbd5e1;
-  margin-bottom: 32px;
-  line-height: 1.6;
-  max-width: 90%;
-  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-}
-
-.hero-price {
-  font-size: 32px;
-  font-weight: 700;
-  color: white;
-  margin-bottom: 30px;
-}
-
-.btn-hero-action {
-  padding: 18px 40px;
-  background: white;
-  color: black;
-  border: none;
-  border-radius: 50px;
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 10px 40px -10px rgba(255,255,255,0.5);
-}
-
-.btn-hero-action:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 20px 50px -10px rgba(255,255,255,0.6);
-}
-
-/* Main Layout */
-.showroom-main {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 80px 40px;
-}
-
-.section-title {
-  text-align: center;
-  margin: 0 0 60px;
-  font-weight: 200;
-  font-size: 32px;
-  text-transform: uppercase;
-  letter-spacing: 8px;
-  color: #64748b;
-  position: relative;
-}
-
-.section-title::after {
-  content: '';
-  display: block;
-  width: 60px;
-  height: 2px;
-  background: var(--theme-color);
-  margin: 20px auto 0;
-}
-
-/* Tabs */
-.collection-tabs {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 60px;
-}
-
-.tab-btn {
-  padding: 12px 28px;
-  border-radius: 50px;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: transparent;
-  color: #94a3b8;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.tab-btn:hover {
-  border-color: rgba(255,255,255,0.3);
-  color: white;
-}
-
-.tab-btn.active {
-  background: var(--theme-color);
-  border-color: var(--theme-color);
-  color: white;
-}
-
-/* Grid Override */
-.models-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 40px;
-}
-
-.model-card {
-  background: transparent;
-  border-radius: 20px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.model-card:hover {
-  transform: translateY(-10px);
-}
-
-.model-preview {
-  height: 320px;
-  background: #1e293b;
-  border-radius: 20px;
-  margin-bottom: 20px;
-  transition: all 0.4s;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.05);
-}
-
-.model-card:hover .model-preview {
-  background: #283648;
-  border-color: rgba(255,255,255,0.1);
-  box-shadow: 0 20px 40px -5px rgba(0,0,0,0.3);
-}
-
-.grid-viewer {
-  width: 100%;
-  height: 100%;
-}
-
-.grid-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.model-info h3 {
-  margin: 0 0 8px 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.price-tag {
-  color: #94a3b8;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-/* Modal - Premium Styles */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.95);
-  backdrop-filter: blur(20px);
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; backdrop-filter: blur(0); }
-  to { opacity: 1; backdrop-filter: blur(20px); }
-}
-
-.detail-modal {
-  background: #1e293b;
-  border-radius: 32px;
-  width: 100%;
-  max-width: 1200px;
-  height: 85vh;
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  overflow: hidden;
-  box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255,255,255,0.1);
-  position: relative;
-}
-
-.btn-close {
-  position: absolute;
-  top: 30px;
-  right: 30px;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.1);
-  background: rgba(0,0,0,0.3);
-  color: white;
-  font-size: 24px;
-  cursor: pointer;
-  z-index: 20;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(10px);
-}
-
-.btn-close:hover {
-  transform: rotate(90deg);
-  background: white;
-  color: black;
-}
-
-.detail-viewer {
-  background: radial-gradient(circle at center, #334155 0%, #0f172a 100%);
-  position: relative;
-  height: 100%;
-}
-
-.detail-viewer model-viewer {
-  width: 100%;
-  height: 100%;
-}
-
-.detail-content {
-  padding: 60px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  background: rgba(30, 41, 59, 0.5);
-}
-
-.detail-header {
-  margin-bottom: 30px;
-}
-
-.detail-header h2 {
-  font-size: 42px;
-  margin: 0 0 10px 0;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-
-.price-big {
-  font-size: 32px;
-  font-weight: 300;
-  color: #34d399;
-}
-
-.detail-meta {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 40px;
-}
-
-.category-tag, .status-badge {
-  padding: 6px 14px;
-  border-radius: 8px;
-  background: rgba(255,255,255,0.05);
-  font-size: 13px;
-  color: #94a3b8;
-}
-
-.detail-desc {
-  font-size: 18px;
-  line-height: 1.7;
-  color: #cbd5e1;
-  margin-bottom: 40px;
-}
-
-.ar-button-premium {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 16px 32px;
-  background: white;
-  color: #1e293b;
-  border: none;
-  border-radius: 50px;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ar-button-premium:hover {
-  transform: translateX(-50%) scale(1.1);
-}
-
-.ar-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--theme-color);
-}
-
-/* Contact Form */
-.contact-form {
-  background: rgba(255,255,255,0.03);
-  padding: 30px;
-  border-radius: 24px;
-  margin-top: auto;
-  border: 1px solid rgba(255,255,255,0.05);
-}
-
-.contact-form h3 { margin-top: 0; }
-
-.form-row { display: flex; gap: 16px; margin-bottom: 16px; }
-.form-row input { flex: 1; }
-
-.contact-form input, .contact-form textarea {
-  width: 100%;
-  background: rgba(0,0,0,0.2);
-  border: 1px solid rgba(255,255,255,0.1);
-  padding: 14px;
-  border-radius: 12px;
-  color: white;
-  font-family: inherit;
-  margin-bottom: 16px;
-}
-
-.contact-form input:focus, .contact-form textarea:focus {
-  outline: none;
-  border-color: var(--theme-color);
-  background: rgba(0,0,0,0.4);
-}
-
-.btn-contact, .btn-submit {
-  width: 100%;
-  padding: 16px;
-  background: var(--theme-color);
-  color: white;
-  border: none;
-  border-radius: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-cancel {
-  background: transparent;
-  width: 100%;
-  padding: 12px;
-  color: #94a3b8;
-  border: none;
-  cursor: pointer;
-}
-
-/* Responsive */
-@media (max-width: 900px) {
-  .hero-section {
-    flex-direction: column;
-    height: auto;
-    min-height: 100vh;
-    padding-top: 80px;
-  }
-
-  .hero-viewer {
-    position: relative;
-    height: 60vh;
-  }
-
-  .hero-info {
-    position: relative;
-    left: 0;
-    width: 100%;
-    max-width: 100%;
-    padding: 40px 20px;
-    background: linear-gradient(to top, #0f172a 20%, transparent);
-    margin-top: -150px;
-    z-index: 10;
-  }
-
-  .hero-info h1 {
-    font-size: 48px;
-  }
-  
-  .detail-modal {
-    grid-template-columns: 1fr;
-    grid-template-rows: 40vh 1fr;
-    height: 100vh;
-    border-radius: 0;
-  }
-  
-  .detail-content {
-    padding: 30px 20px;
-  }
-  
-  .modal-overlay {
-    padding: 0;
-  }
-}
-
-/* Carousel Styles */
-.media-carousel {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  position: relative;
-}
-
-.slide-container {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.3s ease;
-}
-
-.slide-item {
-  min-width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.slide-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.nav-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
-  color: white;
-  font-size: 24px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-  backdrop-filter: blur(4px);
-  transition: all 0.2s;
-}
-
-.nav-btn:hover {
-  background: white;
-  color: black;
-}
-
-.nav-btn.prev { left: 20px; }
-.nav-btn.next { right: 20px; }
-
-.carousel-dots {
-  position: absolute;
-  bottom: 20px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  z-index: 10;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.3);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.dot.active {
-  background: var(--theme-color);
-  transform: scale(1.2);
-}
-</style>

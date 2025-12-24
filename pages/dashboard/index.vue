@@ -1,77 +1,82 @@
 <template>
-  <div class="dashboard-page">
+  <div class="min-h-screen pt-24 pb-10 bg-slate-900">
     <AppHeader />
-    <div class="dashboard-container">
+    <div class="max-w-[1400px] mx-auto px-5">
       
       <!-- Header & Usage -->
-      <div class="dashboard-header">
+      <div class="flex flex-wrap justify-between items-center mb-8 gap-5">
         <div>
-          <h1>📊 {{ $t('dashboard.title') }}</h1>
-          <p class="dashboard-subtitle">{{ $t('dashboard.welcome') }}, {{ user?.name }} 👋</p>
+          <h1 class="text-3xl font-bold bg-gradient-to-br from-white to-slate-400 bg-clip-text text-transparent mb-2">📊 {{ $t('dashboard.title') }}</h1>
+          <p class="text-slate-400">{{ $t('dashboard.welcome') }}, {{ user?.name }} 👋</p>
         </div>
         
         <!-- Usage Bar -->
-        <div v-if="usage" class="usage-bar">
-          <div class="usage-item">
-            <div class="usage-label">
+        <div v-if="usage" class="flex flex-wrap gap-4 bg-slate-800/50 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 items-center w-full md:w-auto justify-between md:justify-start">
+          <div class="min-w-[140px] flex-1 md:flex-none">
+            <div class="flex justify-between text-xs mb-1.5 text-slate-400">
               <span>📦 {{ $t('dashboard.stats.models') }}</span>
-              <strong>{{ usage.models.used }} / {{ usage.models.limit === -1 ? '∞' : usage.models.limit }}</strong>
+              <strong class="text-white">{{ usage.models.used }} / {{ usage.models.limit === -1 ? '∞' : usage.models.limit }}</strong>
             </div>
-            <div class="usage-progress">
+            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
               <div 
-                class="usage-fill"
+                class="h-full bg-indigo-500 rounded-full transition-all duration-300"
                 :style="{ width: usage.models.limit === -1 ? '10%' : `${(usage.models.used / usage.models.limit) * 100}%` }"
-                :class="{ 'at-limit': usage.models.limit !== -1 && usage.models.used >= usage.models.limit }"
+                :class="{ 'bg-red-500': usage.models.limit !== -1 && usage.models.used >= usage.models.limit }"
               ></div>
             </div>
           </div>
-          <div class="usage-item">
-            <div class="usage-label">
+          <div class="min-w-[140px] flex-1 md:flex-none">
+            <div class="flex justify-between text-xs mb-1.5 text-slate-400">
               <span>📁 {{ $t('dashboard.stats.collections') }}</span>
-              <strong>{{ usage.collections.used }} / {{ usage.collections.limit === -1 ? '∞' : usage.collections.limit }}</strong>
+              <strong class="text-white">{{ usage.collections.used }} / {{ usage.collections.limit === -1 ? '∞' : usage.collections.limit }}</strong>
             </div>
-            <div class="usage-progress">
+            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
               <div 
-                class="usage-fill"
+                class="h-full bg-indigo-500 rounded-full transition-all duration-300"
                 :style="{ width: usage.collections.limit === -1 ? '10%' : `${(usage.collections.used / usage.collections.limit) * 100}%` }"
-                :class="{ 'at-limit': usage.collections.limit !== -1 && usage.collections.used >= usage.collections.limit }"
+                :class="{ 'bg-red-500': usage.collections.limit !== -1 && usage.collections.used >= usage.collections.limit }"
               ></div>
             </div>
           </div>
-          <div class="plan-badge" :class="usage.plan">
+          <div class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase text-white" 
+            :class="{
+              'bg-emerald-500': usage.plan === 'free',
+              'bg-indigo-500': usage.plan === 'pro',
+              'bg-amber-500': usage.plan === 'enterprise'
+            }">
             {{ usage.plan_name }}
           </div>
         </div>
       </div>
 
       <!-- Tabs Navigation -->
-      <div class="tabs-nav">
+      <div class="flex gap-2.5 mb-8 border-b border-white/10 pb-4 overflow-x-auto no-scrollbar">
         <button 
           @click="activeTab = 'products'" 
-          class="tab-btn" 
-          :class="{ active: activeTab === 'products' }"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all whitespace-nowrap" 
+          :class="activeTab === 'products' ? 'bg-white/10 text-indigo-400 shadow-lg shadow-black/20' : 'text-slate-400 hover:bg-white/5 hover:text-white'"
         >
           📦 {{ $t('dashboard.tabs.products') }}
         </button>
         <button 
           @click="activeTab = 'stats'" 
-          class="tab-btn" 
-          :class="{ active: activeTab === 'stats' }"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all whitespace-nowrap" 
+          :class="activeTab === 'stats' ? 'bg-white/10 text-indigo-400 shadow-lg shadow-black/20' : 'text-slate-400 hover:bg-white/5 hover:text-white'"
         >
           📊 {{ $t('dashboard.tabs.stats') }}
-          <span v-if="user?.plan === 'free'" class="tab-badge pro">PRO</span>
+          <span v-if="user?.plan === 'free'" class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500 text-white font-extrabold">PRO</span>
         </button>
         <button 
           @click="activeTab = 'settings'" 
-          class="tab-btn" 
-          :class="{ active: activeTab === 'settings' }"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all whitespace-nowrap" 
+          :class="activeTab === 'settings' ? 'bg-white/10 text-indigo-400 shadow-lg shadow-black/20' : 'text-slate-400 hover:bg-white/5 hover:text-white'"
         >
           ⚙️ {{ $t('dashboard.tabs.settings') }}
         </button>
       </div>
 
       <!-- Tab Content -->
-      <div class="tab-content-wrapper">
+      <div class="animate-fade-in">
         
         <!-- Products Tab -->
         <DashboardModels 
@@ -83,19 +88,22 @@
         />
 
         <!-- Stats Tab -->
-        <!-- Stats Tab -->
-        <div v-if="activeTab === 'stats'" class="stats-container" :class="{ locked: user?.plan === 'free' }">
-          <div v-if="user?.plan === 'free'" class="locked-overlay">
-             <p>{{ $t('dashboard.stats.statsUpgrade') }}</p>
+        <div v-if="activeTab === 'stats'" class="relative" :class="{ 'min-h-[400px]': user?.plan === 'free' }">
+          <div v-if="user?.plan === 'free'" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-[90%] text-center">
+             <div class="inline-block bg-slate-900/90 backdrop-blur-md px-6 py-4 rounded-xl border border-indigo-500/30 text-white font-semibold shadow-2xl">
+               {{ $t('dashboard.stats.statsUpgrade') }}
+             </div>
           </div>
           
-          <DashboardStats 
-            :analytics="displayAnalytics"
-            :analyticsPeriod="analyticsPeriod"
-            :modelsCount="models.length"
-            :collectionsCount="collections.length"
-            @change-period="changeAnalyticsPeriod"
-          />
+          <div :class="{ 'blur-md opacity-60 pointer-events-none select-none': user?.plan === 'free' }">
+            <DashboardStats 
+              :analytics="displayAnalytics"
+              :analyticsPeriod="analyticsPeriod"
+              :modelsCount="models.length"
+              :collectionsCount="collections.length"
+              @change-period="changeAnalyticsPeriod"
+            />
+          </div>
         </div>
 
         <!-- Settings Tab -->
@@ -272,205 +280,11 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.dashboard-page {
-  min-height: 100vh;
-  padding-top: calc(var(--header-height) + 20px);
-  padding-bottom: 40px;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-.dashboard-container {
-  max-width: var(--container-width); /* 1400px usually */
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.dashboard-header h1 {
-  font-size: 32px;
-  margin: 0;
-  background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.dashboard-subtitle {
-  color: var(--text-muted);
-  margin-top: 8px;
-}
-
-/* Usage Bar */
-.usage-bar {
-  display: flex;
-  gap: 16px;
-  background: var(--glass-bg);
-  padding: 12px 20px;
-  border-radius: 16px;
-  border: 1px solid var(--glass-border);
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.usage-item {
-  min-width: 140px;
-}
-
-.usage-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  margin-bottom: 6px;
-  color: var(--text-muted);
-}
-
-.usage-label strong {
-  color: white;
-}
-
-.usage-progress {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.usage-fill {
-  height: 100%;
-  background: var(--primary);
-  border-radius: 3px;
-  transition: width 0.3s;
-}
-
-.usage-fill.at-limit {
-  background: #ef4444;
-}
-
-.plan-badge {
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: white;
-}
-
-.plan-badge.free { background: #10b981; }
-.plan-badge.pro { background: #8b5cf6; }
-.plan-badge.enterprise { background: #f59e0b; }
-
-/* Tabs */
-.tabs-nav {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 30px;
-  border-bottom: 1px solid var(--glass-border);
-  padding-bottom: 15px;
-  overflow-x: auto;
-}
-
-.tab-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  padding: 10px 20px;
-  border-radius: 12px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 15px;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.tab-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: white;
-}
-
-.tab-btn.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--primary);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-}
-
-.tab-content-wrapper {
-  /* Minimal styles, specialized in components */
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 768px) {
-  .dashboard-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  
-  .usage-bar {
-    width: 100%;
-    justify-content: space-between;
-  }
-  
-  .usage-item {
-    flex: 1;
-  }
-}
-
-.tab-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tab-badge {
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 800;
-  color: white;
-}
-.tab-badge.pro { background: #6366f1; }
-
-.stats-container.locked {
-  position: relative;
-  min-height: 400px;
-}
-
-.stats-container.locked .dashboard-card {
-  filter: blur(8px);
-  opacity: 0.6;
-  pointer-events: none;
-  user-select: none;
-}
-
-.locked-overlay {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  width: 90%;
-  text-align: center;
-}
-
-.locked-overlay p {
-  background: rgba(15, 23, 42, 0.9);
-  padding: 16px 24px;
-  border-radius: 12px;
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  display: inline-block;
-  backdrop-filter: blur(8px);
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 </style>

@@ -5,8 +5,15 @@ export default defineNuxtConfig({
   },
   compatibilityDate: '2024-04-03',
   modules: [
-    '@nuxtjs/i18n'
+    '@nuxtjs/i18n',
+    '@nuxtjs/tailwindcss'
   ],
+  tailwindcss: {
+    cssPath: '~/assets/css/tailwind.css',
+    configPath: 'tailwind.config',
+    exposeConfig: false,
+    viewer: true,
+  },
   i18n: {
     locales: [
       { code: 'en', language: 'en-US', file: 'en.json', name: 'English' },
@@ -34,6 +41,9 @@ export default defineNuxtConfig({
         ignored: ['**/api/**']
       }
     }
+  },
+  nitro: {
+    ignore: ['api/**']
   },
   app: {
     head: {

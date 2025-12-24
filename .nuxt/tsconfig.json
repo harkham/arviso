@@ -135,7 +135,7 @@
         "./imports"
       ],
       "#app-manifest": [
-        "./manifest/meta/25ec3ae3-fe50-48a3-b8bb-f5d1470f998e.json"
+        "./manifest/meta/794c3d54-bb83-49dd-847c-179c6562c53f"
       ],
       "#components": [
         "./components"
@@ -206,6 +206,7 @@
     "../node_modules",
     "../node_modules/nuxt/node_modules",
     "../node_modules/@nuxtjs/i18n/node_modules",
+    "../node_modules/@nuxtjs/tailwindcss/node_modules",
     "../node_modules/@nuxt/devtools/node_modules",
     "../node_modules/@nuxt/telemetry/node_modules",
     "../dist",
