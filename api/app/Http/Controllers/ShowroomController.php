@@ -112,6 +112,7 @@ class ShowroomController extends Controller
                 'plan' => $user->plan ?? 'free',
                 'banner' => $user->showroom_banner,
                 'showroom_theme' => $user->showroom_theme ?? 'grid',
+                'showroom_intro_enabled' => $user->showroom_intro_enabled ?? false,
             ],
             'models' => $models,
             'collections' => $collections,

@@ -10,6 +10,8 @@ import ShowroomImmersive from '~/components/showroom/ShowroomImmersive.vue'
 import ShowroomTechnical from '~/components/showroom/ShowroomTechnical.vue'
 import ShowroomStory from '~/components/showroom/ShowroomStory.vue'
 import ShowroomInsta from '~/components/showroom/ShowroomInsta.vue'
+import ShowroomCinematic from '~/components/showroom/ShowroomCinematic.vue'
+import ShowroomIntro from '~/components/showroom/ShowroomIntro.vue'
 
 const route = useRoute()
 const slug = route.params.slug as string
@@ -18,11 +20,18 @@ const { t } = useI18n()
 const showroom = ref<any>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
+const showIntro = ref(false)
 
 onMounted(async () => {
   try {
     const data = await $fetch(`/api/showroom/${slug}`)
     showroom.value = data
+    console.log('Current Showroom Theme:', showroom.value?.company?.showroom_theme)
+
+    // Check for intro
+    if (showroom.value?.company?.showroom_intro_enabled) {
+      showIntro.value = true
+    }
   } catch (e: any) {
     error.value = e.statusCode === 404 ? t('showroom.public.notFound') : 'An error occurred'
   } finally {
@@ -41,6 +50,7 @@ const themeComponent = computed(() => {
     case 'technical': return ShowroomTechnical
     case 'storytelling': return ShowroomStory
     case 'instagram': return ShowroomInsta
+    case 'cinematic': return ShowroomCinematic
     case 'grid':
     default: return ShowroomGrid
   }
@@ -65,6 +75,12 @@ const themeColor = computed(() => showroom.value?.company?.theme_color || '#6366
     </div>
 
     <!-- Dynamic Theme Content -->
+    <ShowroomIntro 
+      v-if="showIntro && showroom" 
+      :showroom="showroom" 
+      @complete="showIntro = false" 
+    />
+
     <component 
       v-else-if="showroom" 
       :is="themeComponent" 

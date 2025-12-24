@@ -62,14 +62,18 @@ class UserProfileController extends Controller
             'showroom_enabled' => 'required',
             'showroom_slug' => 'nullable|string|max:50|regex:/^[a-z0-9-]+$/|unique:users,showroom_slug,' . $user->id,
             'theme_color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
+            'showroom_intro_enabled' => 'nullable',
             'showroom_banner' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'showroom_visibility' => 'nullable|in:public,private,password',
             'showroom_password' => 'nullable|string|min:4',
-            'showroom_theme' => 'nullable|in:grid,hero,list,carousel,immersive,technical,storytelling,instagram',
+            'showroom_theme' => 'nullable|in:grid,hero,list,carousel,immersive,technical,storytelling,instagram,cinematic',
         ]);
 
         // Convert string "1"/"0" to boolean
         $validated['showroom_enabled'] = filter_var($validated['showroom_enabled'], FILTER_VALIDATE_BOOLEAN);
+        if (isset($validated['showroom_intro_enabled'])) {
+            $validated['showroom_intro_enabled'] = filter_var($validated['showroom_intro_enabled'], FILTER_VALIDATE_BOOLEAN);
+        }
 
         // Handle banner file upload
         if ($request->hasFile('showroom_banner')) {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ShowroomIntro from '~/components/showroom/ShowroomIntro.vue'
+
 const route = useRoute()
 const token = route.params.token as string
 const toast = useToast()
@@ -10,6 +12,7 @@ const requiresPassword = ref(false)
 const passwordInput = ref('')
 const verifying = ref(false)
 const companyPreview = ref<any>(null)
+const showIntro = ref(false)
 
 // State for actual showroom (same as [slug].vue)
 const selectedModel = ref<any>(null)
@@ -27,12 +30,16 @@ const contactForm = ref({
 onMounted(async () => {
   try {
     const data = await $fetch(`/api/showroom/private/${token}`)
-    
+
     if ((data as any).requires_password) {
       requiresPassword.value = true
       companyPreview.value = (data as any).company
     } else {
       showroom.value = data
+      // Check for intro
+      if (showroom.value?.company?.showroom_intro_enabled) {
+        showIntro.value = true
+      }
     }
   } catch (e: any) {
     error.value = e.statusCode === 404 ? 'Showroom not found' : 'An error occurred'
@@ -70,17 +77,22 @@ const verifyPassword = async () => {
     toast.warning('Veuillez entrer le mot de passe')
     return
   }
-  
+
   verifying.value = true
   try {
     const data = await $fetch(`/api/showroom/private/${token}/verify`, {
       method: 'POST',
       body: { password: passwordInput.value }
     })
-    
+
     showroom.value = data
     requiresPassword.value = false
-    
+
+    // Check for intro after password verification
+    if ((data as any)?.company?.showroom_intro_enabled) {
+      showIntro.value = true
+    }
+
     // Store access in sessionStorage
     sessionStorage.setItem(`showroom_access_${token}`, 'true')
   } catch (e: any) {
@@ -182,6 +194,13 @@ const submitContact = async () => {
         </p>
       </div>
     </div>
+
+    <!-- Intro Animation -->
+    <ShowroomIntro
+      v-if="showIntro && showroom"
+      :showroom="showroom"
+      @complete="showIntro = false"
+    />
 
     <!-- Showroom Content (same as [slug].vue but with private token) -->
     <div v-else-if="showroom" class="showroom-content">

@@ -38,6 +38,7 @@ class User extends Authenticatable implements JWTSubject
         'custom_domain',
         'domain_verified',
         'showroom_theme',
+        'showroom_intro_enabled',
     ];
 
     /**
@@ -62,6 +63,7 @@ class User extends Authenticatable implements JWTSubject
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'showroom_enabled' => 'boolean',
+            'showroom_intro_enabled' => 'boolean',
         ];
     }
 

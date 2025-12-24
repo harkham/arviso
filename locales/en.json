@@ -315,6 +315,10 @@
                     "name": "Social",
                     "desc": "Instagram Style"
                 },
+                "cinematic": {
+                    "name": "Cinematic",
+                    "desc": "Premium 3D"
+                },
                 "locked": "Upgrade to PRO to unlock this theme! ✨"
             }
         },

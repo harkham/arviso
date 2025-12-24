@@ -237,7 +237,24 @@
                   <span class="font-mono text-sm text-slate-400">{{ localShowroomForm.theme_color }}</span>
                 </div>
               </div>
-
+              <!-- Intro Configuration -->
+              <div class="space-y-2.5">
+                <label class="block text-sm font-medium text-white">Intro Cinématique</label>
+                <div class="flex items-center gap-4 p-3 bg-slate-900/50 border border-white/10 rounded-xl text-white">
+                  <div class="flex items-center gap-3 w-full">
+                    <span class="p-2 bg-indigo-500/10 rounded-lg text-lg">🎬</span>
+                    <div class="flex-1">
+                      <div class="text-sm font-semibold">Activer l'intro</div>
+                      <div class="text-xs text-slate-400">Joue une animation before-show avec logo & icon AR</div>
+                    </div>
+                    <label class="relative inline-block w-[42px] h-[24px] cursor-pointer">
+                      <input type="checkbox" v-model="localShowroomForm.showroom_intro_enabled" class="peer sr-only" />
+                      <span class="absolute inset-0 bg-white/10 rounded-full transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-indigo-500 peer-checked:to-indigo-600"></span>
+                      <span class="absolute top-[2px] left-[2px] bg-white w-[20px] h-[20px] rounded-full shadow-md transition-all duration-300 peer-checked:translate-x-[18px]"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
               <!-- Banner Upload -->
               <div class="space-y-2.5">
                 <label class="block text-sm font-medium text-white">{{ $t('dashboard.settings.showroom.bannerLabel') }} <span class="text-xs font-normal text-slate-500">({{ $t('dashboard.settings.profile.optional') }})</span></label>
@@ -444,7 +461,8 @@ const themes = [
   { id: 'immersive', icon: '🏛️' },
   { id: 'technical', icon: '🔬' },
   { id: 'storytelling', icon: '📚' },
-  { id: 'instagram', icon: '📱' }
+  { id: 'instagram', icon: '📱' },
+  { id: 'cinematic', icon: '🎬' }
 ]
 
 // State
@@ -461,6 +479,7 @@ const localShowroomForm = ref({
   showroom_private_token: '',
   showroom_password: '',
   showroom_theme: 'grid',
+  showroom_intro_enabled: false,
   theme_color: '#6366f1',
   showroom_banner: ''
 })
@@ -510,7 +529,8 @@ const syncLocalForms = () => {
     showroom_password: '',
     theme_color: props.user.theme_color || '#6366f1',
     showroom_banner: props.user.showroom_banner || '',
-    showroom_theme: props.user.showroom_theme || 'grid'
+    showroom_theme: props.user.showroom_theme || 'grid',
+    showroom_intro_enabled: Boolean(props.user.showroom_intro_enabled)
   }
 }
 
@@ -585,6 +605,7 @@ const updateShowroom = async () => {
     formData.append('showroom_visibility', localShowroomForm.value.showroom_visibility)
     formData.append('theme_color', localShowroomForm.value.theme_color)
     formData.append('showroom_theme', localShowroomForm.value.showroom_theme)
+    formData.append('showroom_intro_enabled', localShowroomForm.value.showroom_intro_enabled ? '1' : '0')
     
     if (newShowroomPassword.value) {
       formData.append('showroom_password', newShowroomPassword.value)
