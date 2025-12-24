@@ -138,7 +138,10 @@
                     interaction-prompt="auto"
                     camera-orbit="30deg 75deg 150%"
                   >
-                    <button slot="ar-button" class="ar-button">🧊 {{ $t('showroom.public.viewAR') }}</button>
+                    <button slot="ar-button" class="ar-button-premium">
+                      <IconAR class="ar-icon" />
+                      {{ $t('showroom.public.viewAR') }}
+                    </button>
                   </model-viewer>
                 </ClientOnly>
               </div>
@@ -159,7 +162,10 @@
               interaction-prompt="auto"
               camera-orbit="30deg 75deg 150%"
             >
-              <button slot="ar-button" class="ar-button">🧊 {{ $t('showroom.public.viewAR') }}</button>
+              <button slot="ar-button" class="ar-button-premium">
+                <IconAR class="ar-icon" />
+                {{ $t('showroom.public.viewAR') }}
+              </button>
             </model-viewer>
           </ClientOnly>
         </div>
@@ -186,6 +192,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IconAR from '~/components/icons/IconAR.vue'
 
 const props = defineProps<{
   showroom: any
@@ -620,14 +627,14 @@ const closeDetail = () => { selectedModel.value = null }
   margin-bottom: 40px;
 }
 
-.ar-button {
+.ar-button-premium {
   position: absolute;
   bottom: 40px;
   left: 50%;
   transform: translateX(-50%);
   padding: 16px 32px;
   background: white;
-  color: black;
+  color: #1e293b;
   border: none;
   border-radius: 50px;
   font-size: 16px;
@@ -640,8 +647,14 @@ const closeDetail = () => { selectedModel.value = null }
   gap: 10px;
 }
 
-.ar-button:hover {
+.ar-button-premium:hover {
   transform: translateX(-50%) scale(1.1);
+}
+
+.ar-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--theme-color);
 }
 
 /* Contact Form */

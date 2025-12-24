@@ -19,7 +19,8 @@
         "email": "Email",
         "password": "Mot de passe",
         "name": "Nom",
-        "confirmPassword": "Confirmer le mot de passe"
+        "confirmPassword": "Confirmer le mot de passe",
+        "all": "Tout"
     },
     "header": {
         "profile": "Mon Profil",

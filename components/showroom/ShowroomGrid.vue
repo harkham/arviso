@@ -152,8 +152,9 @@
                     shadow-intensity="0.8"
                     exposure="1"
                   >
-                    <button slot="ar-button" class="ar-button">
-                      🧊 {{ $t('showroom.public.viewAR') }}
+                    <button slot="ar-button" class="ar-button-premium">
+                      <IconAR class="ar-icon" />
+                      {{ $t('showroom.public.viewAR') }}
                     </button>
                   </model-viewer>
                 </ClientOnly>
@@ -185,8 +186,9 @@
               shadow-intensity="0.8"
               exposure="1"
             >
-              <button slot="ar-button" class="ar-button">
-                🧊 {{ $t('showroom.public.viewAR') }}
+              <button slot="ar-button" class="ar-button-premium">
+                <IconAR class="ar-icon" />
+                {{ $t('showroom.public.viewAR') }}
               </button>
             </model-viewer>
           </ClientOnly>
@@ -260,6 +262,7 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
+import IconAR from '~/components/icons/IconAR.vue'
 
 const props = defineProps<{
   showroom: any
@@ -692,30 +695,39 @@ const submitContact = async () => {
   font-weight: 700;
 }
 
-.ar-button {
+.ar-button-premium {
   position: absolute;
-  bottom: 20px;
+  bottom: 25px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 16px 32px;
-  background: var(--theme-color);
-  color: white;
+  padding: 14px 28px;
+  background: white;
+  color: #1e293b;
   border: none;
-  border-radius: 16px;
-  font-size: 16px;
+  border-radius: 12px;
   font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-  transition: transform 0.2s;
+  font-size: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.05);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   z-index: 10;
-  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.ar-button:hover {
-  transform: translateX(-50%) scale(1.05);
+.ar-button-premium:hover {
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05);
+}
+
+.ar-button-premium:active {
+  transform: translateX(-50%) translateY(0);
+}
+
+.ar-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--theme-color);
 }
 
 .specs-table {
@@ -784,31 +796,58 @@ const submitContact = async () => {
 @media (max-width: 900px) {
   .modal-overlay {
     padding: 0;
-    align-items: flex-end; /* Sheet-like behavior or full screen */
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
   }
 
   .detail-modal {
-    grid-template-columns: 1fr;
-    grid-template-rows: 45vh 1fr; /* Split screen logic */
-    height: 100vh;
-    max-height: 100vh;
-    border-radius: 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(85vh - env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+    animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    min-height: auto;
+    background: white;
+    margin-bottom: 0;
   }
-  
+
   .detail-viewer {
-    height: 100%; /* Fill the 45vh grid row */
-    min-height: unset;
+    width: 100%;
+    height: 35vh;
+    min-height: 250px;
+    flex-shrink: 0;
+    background: #475569;
+    position: relative;
   }
   
   .detail-content {
-    padding: 24px;
-    padding-bottom: 100px; /* Space for scroll */
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 24px 24px 40px;
+    background: white;
   }
   
-  .ar-button {
+  .btn-close {
+    top: 15px;
+    right: 15px;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    width: 36px;
+    height: 36px;
+  }
+
+  .ar-button-premium {
     bottom: 20px;
     width: auto;
-    padding: 16px 32px;
+    padding: 12px 24px;
+    font-size: 14px;
   }
 }
 

@@ -20,7 +20,7 @@
         v-for="(model, index) in filteredModels" 
         :key="model.id" 
         class="story-section"
-        :class="{ 'reverse': index % 2 !== 0 }"
+        :class="{ 'reverse': Number(index) % 2 !== 0 }"
       >
         <div class="story-text" data-aos="fade-up">
           <span class="story-chapter">Chapter 0{{ Number(index) + 1 }}</span>
@@ -99,7 +99,10 @@
                        auto-rotate
                        class="modal-viewer"
                      >
-                       <button slot="ar-button" class="ar-button">📱 View in AR</button>
+                       <button slot="ar-button" class="ar-button-premium">
+                         <IconAR class="ar-icon" />
+                         View in AR
+                       </button>
                      </model-viewer>
                   </ClientOnly>
                 </div>
@@ -119,7 +122,10 @@
                  auto-rotate
                  class="modal-viewer"
                >
-                 <button slot="ar-button" class="ar-button">📱 View in AR</button>
+                 <button slot="ar-button" class="ar-button-premium">
+                   <IconAR class="ar-icon" />
+                   View in AR
+                 </button>
                </model-viewer>
              </ClientOnly>
           </div>
@@ -145,6 +151,7 @@
 import { ref, computed, onMounted } from 'vue'
 import AOS from 'aos'
 import 'aos/dist/aos.css'
+import IconAR from '~/components/icons/IconAR.vue'
 
 const props = defineProps<{ showroom: any, slug: string }>()
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
@@ -278,7 +285,7 @@ const formatPrice = (price: any, currency: string) => {
 .modal-text { width: 400px; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
 
 /* AR Button Customization */
-.ar-button {
+.ar-button-premium {
   position: absolute;
   bottom: 30px;
   left: 50%;
@@ -299,6 +306,17 @@ const formatPrice = (price: any, currency: string) => {
   gap: 8px;
   text-transform: uppercase;
   letter-spacing: 1px;
+}
+
+.ar-button-premium:hover {
+  transform: translateX(-50%) scale(1.05);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+.ar-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--theme-color);
 }
 
 .ar-button:hover {

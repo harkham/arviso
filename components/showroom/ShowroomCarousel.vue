@@ -93,7 +93,11 @@
                        auto-rotate
                        class="modal-viewer"
                      >
-                       <button slot="ar-button" class="ar-button">🧊 AR View</button>
+                     >
+                       <button slot="ar-button" class="ar-button-premium">
+                         <IconAR class="ar-icon" />
+                         AR View
+                       </button>
                      </model-viewer>
                    </ClientOnly>
                  </div>
@@ -116,7 +120,11 @@
                  auto-rotate
                  class="modal-viewer"
                >
-                 <button slot="ar-button" class="ar-button">🧊 AR View</button>
+               >
+                 <button slot="ar-button" class="ar-button-premium">
+                   <IconAR class="ar-icon" />
+                   AR View
+                 </button>
                </model-viewer>
              </ClientOnly>
            </div>
@@ -140,6 +148,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { register } from 'swiper/element/bundle'
+import IconAR from '~/components/icons/IconAR.vue'
 
 register()
 
@@ -405,4 +414,36 @@ const submitContact = async () => { /* Logic same as others */ showContactForm.v
   width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer;
 }
 .dot.active { background: var(--theme-color); transform: scale(1.2); }
+
+.ar-button-premium {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  background: white;
+  color: #1e293b;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 10;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ar-button-premium:hover {
+  transform: translateX(-50%) translateY(-2px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+.ar-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--theme-color);
+}
 </style>

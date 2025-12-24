@@ -111,7 +111,11 @@
                     auto-rotate
                     class="post-viewer"
                   >
-                    <button slot="ar-button" class="ar-button">🧊 AR View</button>
+                  >
+                    <button slot="ar-button" class="ar-button-premium">
+                      <IconAR class="ar-icon" />
+                      AR View
+                    </button>
                   </model-viewer>
                 </ClientOnly>
               </div>
@@ -138,7 +142,11 @@
               auto-rotate
               class="post-viewer"
             >
-              <button slot="ar-button" class="ar-button">🧊 AR View</button>
+            >
+              <button slot="ar-button" class="ar-button-premium">
+                <IconAR class="ar-icon" />
+                AR View
+              </button>
             </model-viewer>
           </ClientOnly>
         </div>
@@ -171,6 +179,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import IconAR from '~/components/icons/IconAR.vue'
 
 const props = defineProps<{ showroom: any, slug: string }>()
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
@@ -329,10 +338,15 @@ const openDetail = (model: any) => {
 .post-caption { margin: 0 0 8px 0; font-size: 14px; }
 .post-price { color: #aaa; font-size: 12px; margin: 0; }
 
-.ar-button {
+.ar-button-premium {
   position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-  padding: 8px 16px; background: rgba(0,0,0,0.6); color: white; border: 1px solid white; border-radius: 20px; font-weight: 600; cursor: pointer;
+  padding: 10px 20px; background: white; color: black; border: none; border-radius: 20px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
 }
+
+.ar-button-premium:hover { transform: translateX(-50%) scale(1.05); }
+
+.ar-icon { width: 18px; height: 18px; color: #e1306c; }
 
 /* Carousel Styles */
 .media-carousel {
