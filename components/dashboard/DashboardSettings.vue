@@ -244,12 +244,22 @@
                   <div class="flex items-center gap-3 w-full">
                     <span class="p-2 bg-indigo-500/10 rounded-lg text-lg">🎬</span>
                     <div class="flex-1">
-                      <div class="text-sm font-semibold">Activer l'intro</div>
-                      <div class="text-xs text-slate-400">Joue une animation before-show avec logo & icon AR</div>
+                      <div class="flex items-center gap-2">
+                        <div class="text-sm font-semibold">Activer l'intro</div>
+                        <span v-if="user?.plan === 'free'" class="px-1.5 py-0.5 bg-indigo-500 text-[10px] font-bold text-white rounded uppercase">PRO</span>
+                      </div>
+                      <div class="text-xs text-slate-400">
+                        {{ user?.plan === 'free' ? 'Inclus dans la version gratuite' : 'Joue une animation before-show avec logo & icon AR' }}
+                      </div>
                     </div>
-                    <label class="relative inline-block w-[42px] h-[24px] cursor-pointer">
-                      <input type="checkbox" v-model="localShowroomForm.showroom_intro_enabled" class="peer sr-only" />
-                      <span class="absolute inset-0 bg-white/10 rounded-full transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-indigo-500 peer-checked:to-indigo-600"></span>
+                    <label class="relative inline-block w-[42px] h-[24px]" :class="user?.plan === 'free' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'">
+                      <input 
+                        type="checkbox" 
+                        v-model="localShowroomForm.showroom_intro_enabled" 
+                        class="peer sr-only"
+                        :disabled="user?.plan === 'free'" 
+                      />
+                      <span class="absolute inset-0 bg-white/10 rounded-full transition-all duration-300 peer-checked:bg-gradient-to-r peer-checked:from-indigo-500 peer-checked:to-indigo-600 peer-disabled:bg-slate-700"></span>
                       <span class="absolute top-[2px] left-[2px] bg-white w-[20px] h-[20px] rounded-full shadow-md transition-all duration-300 peer-checked:translate-x-[18px]"></span>
                     </label>
                   </div>
@@ -280,19 +290,23 @@
                 <div 
                   v-for="theme in themes"
                   :key="theme.id"
-                  class="flex flex-col items-center gap-2 p-5 bg-slate-900/40 border-2 rounded-2xl cursor-pointer transition-all hover:bg-white/5 hover:-translate-y-0.5"
+                  class="relative flex flex-col items-center gap-2 p-5 bg-slate-900/40 border-2 rounded-2xl cursor-pointer transition-all hover:bg-white/5 hover:-translate-y-0.5"
                   :class="[
                     localShowroomForm.showroom_theme === theme.id 
                       ? 'border-indigo-500 bg-indigo-500/10 shadow-[0_0_20px_rgba(99,102,241,0.2)]' 
                       : 'border-white/10 hover:border-white/20',
-                    isThemeLocked(theme.id) ? 'opacity-60 grayscale cursor-not-allowed hover:transform-none hover:shadow-none hover:border-amber-500/30' : ''
+                    isThemeLocked(theme.id) ? 'active:transform-none cursor-not-allowed hover:transform-none hover:shadow-none hover:border-amber-500/30' : ''
                   ]"
                   @click="selectTheme(theme.id)"
                 >
                   <div v-if="isThemeLocked(theme.id)" class="absolute top-2 right-2 bg-gradient-to-br from-indigo-500 to-indigo-600 text-white text-[10px] font-extrabold px-2 py-1 rounded shadow-lg shadow-indigo-500/40 z-10">PRO</div>
-                  <span class="text-3xl drop-shadow-md pb-1">{{ theme.icon }}</span>
-                  <span class="text-sm font-semibold text-white">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
-                  <span class="text-[10px] text-slate-400 uppercase font-medium tracking-wide">{{ $t(`dashboard.settings.themes.${theme.id}.desc`) }}</span>
+                  
+                  <!-- Grayed Content Wrapper -->
+                  <div class="flex flex-col items-center gap-2 w-full" :class="{ 'opacity-60 grayscale': isThemeLocked(theme.id) }">
+                    <span class="text-3xl drop-shadow-md pb-1">{{ theme.icon }}</span>
+                    <span class="text-sm font-semibold text-white">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
+                    <span class="text-[10px] text-slate-400 uppercase font-medium tracking-wide">{{ $t(`dashboard.settings.themes.${theme.id}.desc`) }}</span>
+                  </div>
                 </div>
               </div>
             </div>

@@ -59,19 +59,19 @@
           📦 {{ $t('dashboard.tabs.products') }}
         </button>
         <button 
+          @click="activeTab = 'settings'" 
+          class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all whitespace-nowrap" 
+          :class="activeTab === 'settings' ? 'bg-white/10 text-indigo-400 shadow-lg shadow-black/20' : 'text-slate-400 hover:bg-white/5 hover:text-white'"
+        >
+          ⚙️ {{ $t('dashboard.tabs.settings') }}
+        </button>
+        <button 
           @click="activeTab = 'stats'" 
           class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all whitespace-nowrap" 
           :class="activeTab === 'stats' ? 'bg-white/10 text-indigo-400 shadow-lg shadow-black/20' : 'text-slate-400 hover:bg-white/5 hover:text-white'"
         >
           📊 {{ $t('dashboard.tabs.stats') }}
           <span v-if="user?.plan === 'free'" class="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500 text-white font-extrabold">PRO</span>
-        </button>
-        <button 
-          @click="activeTab = 'settings'" 
-          class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all whitespace-nowrap" 
-          :class="activeTab === 'settings' ? 'bg-white/10 text-indigo-400 shadow-lg shadow-black/20' : 'text-slate-400 hover:bg-white/5 hover:text-white'"
-        >
-          ⚙️ {{ $t('dashboard.tabs.settings') }}
         </button>
       </div>
 
@@ -83,6 +83,14 @@
           v-if="activeTab === 'products'"
           :models="models"
           :collections="collections"
+          @refresh="refreshData"
+          @open-qr="openQR"
+        />
+
+        <!-- Settings Tab -->
+        <DashboardSettings 
+          v-if="activeTab === 'settings'"
+          :user="user"
           @refresh="refreshData"
           @open-qr="openQR"
         />
@@ -105,14 +113,6 @@
             />
           </div>
         </div>
-
-        <!-- Settings Tab -->
-        <DashboardSettings 
-          v-if="activeTab === 'settings'"
-          :user="user"
-          @refresh="refreshData"
-          @open-qr="openQR"
-        />
         
       </div>
 

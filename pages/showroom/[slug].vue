@@ -28,8 +28,8 @@ onMounted(async () => {
     showroom.value = data
     console.log('Current Showroom Theme:', showroom.value?.company?.showroom_theme)
 
-    // Check for intro
-    if (showroom.value?.company?.showroom_intro_enabled) {
+    // Check for intro (Enabled config OR Free plan forced)
+    if (showroom.value?.company?.showroom_intro_enabled || showroom.value?.company?.plan === 'free') {
       showIntro.value = true
     }
   } catch (e: any) {

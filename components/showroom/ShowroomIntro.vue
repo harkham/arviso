@@ -30,6 +30,11 @@
         <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-[var(--theme-color)] to-transparent"></div>
         <div class="text-xs tracking-[0.8em] text-[var(--theme-color)] font-bold">IMMERSIVE EXPERIENCE</div>
       </div>
+
+      <!-- Free Plan Badge -->
+      <div v-if="showroom.company?.plan === 'free'" class="mt-4 px-3 py-1 bg-black/5 rounded-full border border-black/10">
+        <span class="text-[10px] font-bold tracking-widest text-neutral-400 uppercase">Version Gratuite</span>
+      </div>
     </div>
 
     <!-- Skip Button (Subtle) -->
@@ -95,10 +100,12 @@ const initThree = () => {
   // 4. Hypercube (Nested Cubes)
   hypercubeGroup = new THREE.Group()
   
-  // Outer Cube - Starts Invisble (Scale 0)
+  const blackColor = 0x111111 // Almost black
+
+  // Outer Cube
   const geo1 = new THREE.BoxGeometry(2, 2, 2)
   const edges1 = new THREE.EdgesGeometry(geo1)
-  const mat1 = new THREE.LineBasicMaterial({ color: themeColor.value, opacity: 0.8, transparent: true, linewidth: 2 })
+  const mat1 = new THREE.LineBasicMaterial({ color: blackColor, opacity: 0.9, transparent: true, linewidth: 2 })
   const cube1 = new THREE.LineSegments(edges1, mat1)
   cube1.scale.set(0,0,0) // Start small
   hypercubeGroup.add(cube1)
@@ -106,7 +113,7 @@ const initThree = () => {
   // Middle Cube (Rotated)
   const geo2 = new THREE.BoxGeometry(1.4, 1.4, 1.4)
   const edges2 = new THREE.EdgesGeometry(geo2)
-  const mat2 = new THREE.LineBasicMaterial({ color: 0x94a3b8, opacity: 0.5, transparent: true }) 
+  const mat2 = new THREE.LineBasicMaterial({ color: blackColor, opacity: 0.5, transparent: true }) 
   const cube2 = new THREE.LineSegments(edges2, mat2)
   cube2.rotation.set(Math.PI/4, Math.PI/4, 0)
   cube2.scale.set(0,0,0) // Start small
@@ -114,14 +121,14 @@ const initThree = () => {
 
   // Inner Core
   const geo3 = new THREE.IcosahedronGeometry(0.5, 0)
-  const mat3 = new THREE.MeshBasicMaterial({ color: themeColor.value, wireframe: true, transparent: true, opacity: 0.5 })
+  const mat3 = new THREE.MeshBasicMaterial({ color: blackColor, wireframe: true, transparent: true, opacity: 0.5 })
   const cube3 = new THREE.Mesh(geo3, mat3)
   cube3.scale.set(0,0,0) // Start small
   hypercubeGroup.add(cube3)
 
   scene.add(hypercubeGroup)
 
-  // 5. Tunnel Particles
+  // 5. Tunnel Particles - Grey/Black Dust
   const particlesGeo = new THREE.BufferGeometry()
   const pCount = 2000
   const pPos = new Float32Array(pCount * 3)
@@ -131,7 +138,7 @@ const initThree = () => {
   particlesGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3))
   const particlesMat = new THREE.PointsMaterial({
     size: 0.05,
-    color: themeColor.value, // Colored dust
+    color: 0x000000, // Black dust
     transparent: true,
     opacity: 0 // Start invisible
   })
