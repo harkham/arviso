@@ -1,1 +1,53 @@
+# Dependencies
 node_modules
+
+# Nuxt build
+.nuxt
+.output
+dist
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+server.log
+dev_server.log
+server_verified.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+
+# Testing
+coverage
+.nyc_output
+
+# Misc
+*.local
+.nitro
+.cache
+
+# Laravel API
+api/vendor
+api/node_modules
+api/.env
+api/storage/*.key
+api/storage/logs/*
+!api/storage/logs/.gitkeep
+api/bootstrap/cache/*
+!api/bootstrap/cache/.gitkeep
+api/.phpunit.result.cache
+api/Homestead.json
+api/Homestead.yaml
+
+# Docker
+docker-compose.override.yml
