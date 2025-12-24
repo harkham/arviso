@@ -20,7 +20,8 @@
         "password": "Mot de passe",
         "name": "Nom",
         "confirmPassword": "Confirmer le mot de passe",
-        "all": "Tout"
+        "all": "Tout",
+        "browse": "Parcourir"
     },
     "header": {
         "profile": "Mon Profil",
@@ -182,6 +183,7 @@
     },
     "dashboard": {
         "title": "Tableau de bord",
+        "welcome": "Bienvenue",
         "tabs": {
             "products": "Produits",
             "stats": "Statistiques",
@@ -517,8 +519,11 @@
         "titleHighlight": "plan",
         "subtitle": "Des tarifs simples et transparents pour tous les besoins",
         "free": "Gratuit",
+        "freeDesc": "Parfait pour découvrir",
         "pro": "Pro",
+        "proDesc": "Pour les professionnels",
         "enterprise": "Entreprise",
+        "enterpriseDesc": "Pour les grandes équipes",
         "currentPlan": "Plan actuel",
         "popular": "Le plus populaire",
         "choosePlan": "Choisir ce plan",

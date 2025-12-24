@@ -20,7 +20,8 @@
         "password": "Password",
         "name": "Name",
         "confirmPassword": "Confirm password",
-        "all": "All"
+        "all": "All",
+        "browse": "Browse"
     },
     "header": {
         "profile": "My Profile",
@@ -519,8 +520,11 @@
         "titleHighlight": "plan",
         "subtitle": "Simple and transparent pricing for all needs",
         "free": "Free",
+        "freeDesc": "Perfect to get started",
         "pro": "Pro",
+        "proDesc": "For professionals",
         "enterprise": "Enterprise",
+        "enterpriseDesc": "For large teams",
         "currentPlan": "Current plan",
         "popular": "Most popular",
         "choosePlan": "Choose this plan",
