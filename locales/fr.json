@@ -591,7 +591,8 @@
             },
             "footer": {
                 "poweredBy": "Propulsé par"
-            }
+            },
+            "details": "Détails"
         }
     },
     "viewer": {

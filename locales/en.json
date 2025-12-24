@@ -592,7 +592,8 @@
             },
             "footer": {
                 "poweredBy": "Powered by"
-            }
+            },
+            "details": "Details"
         }
     },
     "viewer": {
