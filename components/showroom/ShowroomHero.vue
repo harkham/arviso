@@ -140,7 +140,7 @@
                     camera-orbit="30deg 75deg 150%"
                     class="w-full h-full"
                   >
-                    <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 bg-white text-slate-800 border-none rounded-full text-base font-bold cursor-pointer shadow-xl transition-all flex items-center gap-2.5 hover:-translate-x-1/2 hover:scale-110">
+                    <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 bg-white text-slate-800 border-none rounded-full text-base font-bold cursor-pointer shadow-xl transition-all flex items-center gap-2.5 hover:-translate-x-1/2 hover:scale-110" @click="trackAR">
                       <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
                       {{ $t('showroom.public.viewAR') }}
                     </button>
@@ -165,7 +165,7 @@
               camera-orbit="30deg 75deg 150%"
               class="w-full h-full"
             >
-              <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 bg-white text-slate-800 border-none rounded-full text-base font-bold cursor-pointer shadow-xl transition-all flex items-center gap-2.5 hover:-translate-x-1/2 hover:scale-110">
+              <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-4 bg-white text-slate-800 border-none rounded-full text-base font-bold cursor-pointer shadow-xl transition-all flex items-center gap-2.5 hover:-translate-x-1/2 hover:scale-110" @click="trackAR">
                 <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
                 {{ $t('showroom.public.viewAR') }}
               </button>
@@ -272,4 +272,20 @@ const openDetail = (model: any) => {
   currentSlide.value = 0
 }
 const closeDetail = () => { selectedModel.value = null }
+
+const trackAR = async () => {
+  if (!selectedModel.value) return
+  try {
+    await useApi('/api/track/event', {
+      method: 'POST',
+      body: {
+        event_type: 'ar_activation',
+        model_id: selectedModel.value.id,
+        metadata: { theme: 'hero' }
+      } 
+    })
+  } catch (e) {
+    console.error('AR Tracking failed', e)
+  }
+}
 </script>

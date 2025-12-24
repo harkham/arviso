@@ -11,6 +11,10 @@ class ModelView extends Model
         'ip_hash',
         'user_agent',
         'referrer',
+        'country_code',
+        'city',
+        'device_type',
+        'referrer_domain',
     ];
 
     public function model()

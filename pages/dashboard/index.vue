@@ -228,7 +228,7 @@ const fetchUsage = async () => {
 const fetchAnalytics = async () => {
   if (user.value?.plan === 'free') return
   try {
-    const data = await useApi<any>(`/api/analytics/dashboard?days=${analyticsPeriod.value}`)
+    const data = await useApi<any>(`/api/analytics?days=${analyticsPeriod.value}`)
     analytics.value = data
   } catch (e) {
     console.error('Failed to fetch analytics', e)
@@ -249,6 +249,13 @@ const refreshData = async () => {
     activeTab.value === 'stats' ? fetchAnalytics() : Promise.resolve()
   ])
 }
+
+// Watchers
+watch(activeTab, (newTab) => {
+  if (newTab === 'stats') {
+    fetchAnalytics()
+  }
+})
 
 // Initialization
 onMounted(async () => {
