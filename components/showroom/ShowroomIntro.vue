@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="fixed inset-0 z-[100] bg-black text-white flex flex-col items-center justify-center overflow-hidden font-mono select-none"
+    class="fixed inset-0 z-[100] bg-white text-slate-900 flex flex-col items-center justify-center overflow-hidden font-mono select-none"
     @click="skip"
   >
     <!-- 3D Container -->
@@ -20,9 +20,9 @@
       <img 
         v-if="showroom.company.logo" 
         :src="`/storage/${showroom.company.logo}`" 
-        class="h-32 w-auto invert drop-shadow-[0_0_30px_rgba(255,255,255,0.8)]"
+        class="h-32 w-auto drop-shadow-2xl"
       />
-      <h1 v-else class="text-6xl font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-br from-white to-slate-400 drop-shadow-2xl">
+      <h1 v-else class="text-6xl font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-br from-slate-900 to-slate-500 drop-shadow-2xl">
         {{ showroom.company.name }}
       </h1>
       
@@ -66,8 +66,8 @@ let clock: THREE.Clock
 let hypercubeGroup: THREE.Group
 let tunnelParticles: THREE.Points
 
-// Timeline
-let phase = 'approach' // approach, dive, reveal
+// Timeline Control
+let phase = 'build' // build, charge, dive, reveal
 
 const skip = () => {
   emit('complete')
@@ -78,7 +78,8 @@ const initThree = () => {
 
   // 1. Scene
   scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(0x000000, 0.05)
+  scene.background = new THREE.Color(0xffffff)
+  scene.fog = new THREE.FogExp2(0xffffff, 0.05)
   clock = new THREE.Clock()
 
   // 2. Camera
@@ -86,7 +87,7 @@ const initThree = () => {
   camera.position.z = 10 
 
   // 3. Renderer
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setSize(window.innerWidth, window.innerHeight)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   canvasContainer.value.appendChild(renderer.domElement)
@@ -94,25 +95,28 @@ const initThree = () => {
   // 4. Hypercube (Nested Cubes)
   hypercubeGroup = new THREE.Group()
   
-  // Outer Cube
+  // Outer Cube - Starts Invisble (Scale 0)
   const geo1 = new THREE.BoxGeometry(2, 2, 2)
   const edges1 = new THREE.EdgesGeometry(geo1)
-  const mat1 = new THREE.LineBasicMaterial({ color: themeColor.value, opacity: 0.5, transparent: true })
+  const mat1 = new THREE.LineBasicMaterial({ color: themeColor.value, opacity: 0.8, transparent: true, linewidth: 2 })
   const cube1 = new THREE.LineSegments(edges1, mat1)
+  cube1.scale.set(0,0,0) // Start small
   hypercubeGroup.add(cube1)
 
   // Middle Cube (Rotated)
   const geo2 = new THREE.BoxGeometry(1.4, 1.4, 1.4)
   const edges2 = new THREE.EdgesGeometry(geo2)
-  const mat2 = new THREE.LineBasicMaterial({ color: 0xffffff, opacity: 0.3, transparent: true })
+  const mat2 = new THREE.LineBasicMaterial({ color: 0x94a3b8, opacity: 0.5, transparent: true }) 
   const cube2 = new THREE.LineSegments(edges2, mat2)
   cube2.rotation.set(Math.PI/4, Math.PI/4, 0)
+  cube2.scale.set(0,0,0) // Start small
   hypercubeGroup.add(cube2)
 
   // Inner Core
   const geo3 = new THREE.IcosahedronGeometry(0.5, 0)
-  const mat3 = new THREE.MeshBasicMaterial({ color: themeColor.value, wireframe: true })
+  const mat3 = new THREE.MeshBasicMaterial({ color: themeColor.value, wireframe: true, transparent: true, opacity: 0.5 })
   const cube3 = new THREE.Mesh(geo3, mat3)
+  cube3.scale.set(0,0,0) // Start small
   hypercubeGroup.add(cube3)
 
   scene.add(hypercubeGroup)
@@ -127,9 +131,9 @@ const initThree = () => {
   particlesGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3))
   const particlesMat = new THREE.PointsMaterial({
     size: 0.05,
-    color: 0xffffff,
+    color: themeColor.value, // Colored dust
     transparent: true,
-    opacity: 0.4
+    opacity: 0 // Start invisible
   })
   tunnelParticles = new THREE.Points(particlesGeo, particlesMat)
   scene.add(tunnelParticles)
@@ -142,61 +146,79 @@ const initThree = () => {
 const animate = () => {
   frameId = requestAnimationFrame(animate)
   const time = clock.getElapsedTime()
-  const delta = clock.getDelta()
-
-  // Cube Rotation
+  
   if (hypercubeGroup) {
+    // Rotation constantly happens
     hypercubeGroup.rotation.x += 0.005
     hypercubeGroup.rotation.y += 0.01
-    hypercubeGroup.children[1].rotation.x -= 0.02 // Counter rotate middle
+
+    // === Construction Animation (Lerp Scales) ===
+    if (phase === 'build') {
+      // Outer cube grows first
+      hypercubeGroup.children[0].scale.lerp(new THREE.Vector3(1,1,1), 0.05)
+      // Middle cube follows
+      if (time > 0.5) hypercubeGroup.children[1].scale.lerp(new THREE.Vector3(1,1,1), 0.05)
+      // Inner core last
+      if (time > 1.0) hypercubeGroup.children[2].scale.lerp(new THREE.Vector3(1,1,1), 0.05)
+    }
+
+    // === Dive / Zoom ===
+    if (phase === 'dive') {
+       // Expand cubes wildly as we fly through
+       hypercubeGroup.scale.lerp(new THREE.Vector3(5,5,5), 0.02)
+    }
   }
 
-  // Tunnel Effect (Particles move towards camera to simulate speed)
+  // Tunnel Particles Logic
   if (tunnelParticles) {
+    // Fade in particles during build
+    if (phase === 'build' && tunnelParticles.material instanceof THREE.PointsMaterial) {
+       tunnelParticles.material.opacity = Math.min(0.6, tunnelParticles.material.opacity + 0.01)
+    }
+
     const positions = tunnelParticles.geometry.attributes.position.array as Float32Array
+    const speed = phase === 'dive' ? 1.5 : 0.05 // Moderate dive speed
+    
     for(let i=0; i<positions.length; i+=3) {
-      positions[i+2] += 0.1 // Move +Z
+      positions[i+2] += speed 
       if (positions[i+2] > 10) {
-        positions[i+2] = -30 // Reset to far back
+        positions[i+2] = -30 
       }
     }
     tunnelParticles.geometry.attributes.position.needsUpdate = true
     tunnelParticles.rotation.z += 0.001
   }
 
-  // Camera Movements based on phase
-  if (phase === 'approach') {
-    // Gentle drift
-    camera.position.z = Math.max(3, camera.position.z - 0.01)
-  } else if (phase === 'dive') {
-    // Accelerate into the center
-    camera.position.z -= 0.3
+  // Camera Logic
+  if (phase === 'dive') {
+    // Smooth zoom in
+    camera.position.z -= 0.2
   }
 
   renderer.render(scene, camera)
 }
 
 const startTimeline = () => {
-  // Phase 1: Approach (0-2.5s)
+  // Phase 1: Build (0-2.5s) - Handled in animate loop via time check
   
   // Phase 2: Dive (2.5s)
   setTimeout(() => {
     phase = 'dive'
   }, 2500)
 
-  // Phase 3: Flash Impact (3.5s) - Camera passed through center
+  // Phase 3: Flash (3.5s)
   setTimeout(() => {
-    whiteFlash.value = true // White screen
-  }, 3300)
+    whiteFlash.value = true 
+  }, 3500)
 
-  // Phase 4: Reveal Logo (3.8s)
+  // Phase 4: Reveal (3.8s)
   setTimeout(() => {
-    whiteFlash.value = false // Fade out white
-    canvasContainer.value!.style.opacity = '0' // Hide 3D scene smoothly
-    logoVisible.value = true // Show Logo
-  }, 3600)
+    whiteFlash.value = false 
+    canvasContainer.value!.style.opacity = '0' 
+    logoVisible.value = true 
+  }, 3800)
 
-  // Phase 5: End (6s)
+  // Phase 5: End (6.5s)
   setTimeout(() => {
     emit('complete')
   }, 6500)
