@@ -30,14 +30,14 @@
         </h1>
 
         <!-- Description -->
-        <p class="font-sans text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto reveal-up animation-delay-200">
+        <p class="font-sans text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto mb-12 sm:mb-16 reveal-up animation-delay-200">
           {{ showroom.company.description }}
         </p>
 
-        <!-- Scroll Indicator -->
-        <div class="absolute bottom-8 sm:bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 opacity-60 reveal-up animation-delay-300">
+        <!-- Scroll Indicator - Below description -->
+        <div class="flex flex-col items-center gap-3 opacity-60 reveal-up animation-delay-300">
           <span class="font-sans text-[10px] uppercase tracking-[0.2em] text-slate-500">
-            {{ $t('showroom.public.scrollToDiscover') }}
+            {{ $t('showroom.story.scrollToDiscover') }}
           </span>
           <div class="text-2xl animate-scroll-bounce text-slate-400">↓</div>
         </div>
@@ -59,7 +59,7 @@
         <div class="flex-1 text-center lg:text-left w-full reveal-fade">
           <!-- Chapter Label -->
           <span class="font-sans text-xs tracking-[0.3em] uppercase text-[var(--theme-color)] font-bold block mb-4 sm:mb-6">
-            Chapter {{ String(Number(index) + 1).padStart(2, '0') }}
+            {{ $t('showroom.story.chapter') }} {{ String(Number(index) + 1).padStart(2, '0') }}
           </span>
 
           <!-- Model Name -->
@@ -103,7 +103,7 @@
               class="px-6 sm:px-8 py-3 sm:py-4 bg-slate-900 text-white border border-slate-900 rounded-sm font-sans uppercase tracking-widest text-xs font-bold hover:bg-[var(--theme-color)] hover:border-[var(--theme-color)] transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
               @click="openDetail(model)"
             >
-              {{ $t('showroom.public.viewDetails') }}
+              {{ $t('showroom.story.viewDetails') }}
             </button>
           </div>
         </div>
@@ -133,10 +133,11 @@
               <model-viewer
                 :src="`/storage/${model.file_path}`"
                 auto-rotate
+                autoplay
                 disable-zoom
                 interaction-prompt="none"
                 shadow-intensity="1"
-                camera-orbit="45deg 55deg 2.5m"
+                camera-orbit="45deg 55deg 4m"
                 class="w-full h-full"
               />
             </ClientOnly>
@@ -155,13 +156,13 @@
       <!-- Footer CTA -->
       <section class="text-center py-16 sm:py-20 lg:py-24 xl:py-32 bg-slate-900 text-white rounded-2xl sm:rounded-3xl lg:rounded-[32px] mt-12 sm:mt-16 lg:mt-24 px-4 sm:px-6 lg:px-8 reveal-up">
         <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal mb-6 sm:mb-8 lg:mb-10 leading-tight">
-          {{ $t('showroom.public.interestedInCollection') }}
+          {{ $t('showroom.story.interestedInCollection') }}
         </h2>
         <button
           class="px-8 sm:px-10 lg:px-12 py-4 sm:py-5 bg-white text-slate-900 rounded-full font-sans font-bold text-xs sm:text-sm uppercase tracking-widest hover:scale-105 transition-transform shadow-xl hover:shadow-2xl"
           @click="showContactModal = true"
         >
-          {{ $t('showroom.public.getInTouch') }}
+          {{ $t('showroom.story.getInTouch') }}
         </button>
       </section>
     </main>
@@ -183,37 +184,22 @@
               ✕
             </button>
 
-            <!-- Media Section -->
-            <div class="flex-1 bg-[#fdfbf7] relative h-[40vh] lg:h-auto">
-              <div v-if="mediaList.length > 0" class="relative w-full h-full">
-                <!-- Navigation Arrows -->
-                <template v-if="mediaList.length > 1">
-                  <button
-                    class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-slate-900 flex items-center justify-center cursor-pointer z-10 shadow-lg hover:scale-110 transition-transform"
-                    @click="prevSlide"
+            <!-- Media Section with Swiper -->
+            <div class="flex-1 bg-[#fdfbf7] relative min-h-[40vh] lg:min-h-0">
+              <div v-if="mediaList.length > 0" class="w-full h-full min-h-[40vh]">
+                <swiper-container
+                  class="w-full h-full min-h-[40vh]"
+                  slides-per-view="1"
+                  pagination="true"
+                  navigation="true"
+                  loop="true"
+                >
+                  <swiper-slide 
+                    v-for="(item, idx) in mediaList" 
+                    :key="idx" 
+                    class="!flex items-center justify-center bg-[#fdfbf7] min-h-[40vh]"
                   >
-                    ‹
-                  </button>
-                  <button
-                    class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white text-slate-900 flex items-center justify-center cursor-pointer z-10 shadow-lg hover:scale-110 transition-transform"
-                    @click="nextSlide"
-                  >
-                    ›
-                  </button>
-                </template>
-
-                <!-- Slides Container -->
-                <div class="flex w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-                  <div
-                    v-for="(item, idx) in mediaList"
-                    :key="idx"
-                    class="w-full h-full flex-shrink-0 flex items-center justify-center"
-                  >
-                    <img
-                      v-if="item.type === 'image'"
-                      :src="item.url"
-                      class="w-full h-full object-cover"
-                    />
+                    <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-4" />
                     <ClientOnly v-else-if="item.type === '3d'">
                       <model-viewer
                         :src="`/storage/${selectedModel.file_path}`"
@@ -221,56 +207,57 @@
                         ar-modes="webxr scene-viewer quick-look"
                         camera-controls
                         auto-rotate
+                        autoplay
+                        camera-orbit="0deg 75deg 105%"
                         :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
-                        class="w-full h-full"
+                        :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
+                        style="width: 100%; height: 100%; min-height: 40vh;"
                       >
-                        <button
-                          slot="ar-button"
-                          class="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 px-6 sm:px-8 py-3 sm:py-3.5 bg-white text-slate-900 border-none rounded-full font-sans font-bold text-xs uppercase tracking-wider shadow-xl flex items-center gap-2 z-10 transition-all hover:-translate-y-1 hover:shadow-2xl"
-                        >
-                          <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
-                          {{ $t('showroom.public.viewAR') }}
-                        </button>
                       </model-viewer>
                     </ClientOnly>
-                  </div>
-                </div>
+                  </swiper-slide>
+                </swiper-container>
 
-                <!-- Dots Indicator -->
-                <div
-                  v-if="mediaList.length > 1"
-                  class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex gap-2 sm:gap-3 z-10"
-                >
-                  <span
-                    v-for="(item, idx) in mediaList"
-                    :key="idx"
-                    class="w-2 h-2 rounded-full cursor-pointer transition-all border border-slate-400"
-                    :class="currentSlide === idx ? 'bg-slate-900 border-slate-900 scale-125' : 'bg-transparent hover:bg-slate-300'"
-                    @click="currentSlide = idx"
-                  />
-                </div>
-              </div>
-
-              <!-- Fallback 3D Model -->
-              <ClientOnly v-else>
-                <model-viewer
-                  :src="`/storage/${selectedModel.file_path}`"
-                  ar
-                  ar-modes="webxr scene-viewer quick-look"
-                  camera-controls
-                  auto-rotate
-                  :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
-                  class="w-full h-full"
-                >
-                  <button
-                    slot="ar-button"
-                    class="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 px-6 sm:px-8 py-3 sm:py-3.5 bg-white text-slate-900 border-none rounded-full font-sans font-bold text-xs uppercase tracking-wider shadow-xl flex items-center gap-2 z-10 transition-all hover:-translate-y-1 hover:shadow-2xl"
+                <!-- Persistent AR Button -->
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-50">
+                  <button 
+                    @click="triggerAR"
+                    class="px-6 sm:px-8 py-3 sm:py-3.5 bg-white text-slate-900 border-none rounded-full font-sans font-bold text-xs uppercase tracking-wider shadow-xl flex items-center gap-2 transition-all hover:-translate-y-1 hover:shadow-2xl"
                   >
                     <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
                     {{ $t('showroom.public.viewAR') }}
                   </button>
-                </model-viewer>
-              </ClientOnly>
+                </div>
+              </div>
+
+              <!-- Fallback 3D Model (when no images) -->
+              <div v-else class="w-full h-full min-h-[40vh] relative">
+                <ClientOnly>
+                  <model-viewer
+                    :src="`/storage/${selectedModel.file_path}`"
+                    ar
+                    ar-modes="webxr scene-viewer quick-look"
+                    camera-controls
+                    auto-rotate
+                    autoplay
+                    camera-orbit="0deg 75deg 105%"
+                    :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
+                    :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
+                    style="width: 100%; height: 100%; min-height: 40vh;"
+                  >
+                  </model-viewer>
+                </ClientOnly>
+                <!-- AR Button for fallback -->
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-50">
+                  <button 
+                    @click="triggerAR"
+                    class="px-6 sm:px-8 py-3 sm:py-3.5 bg-white text-slate-900 border-none rounded-full font-sans font-bold text-xs uppercase tracking-wider shadow-xl flex items-center gap-2 transition-all hover:-translate-y-1 hover:shadow-2xl"
+                  >
+                    <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
+                    {{ $t('showroom.public.viewAR') }}
+                  </button>
+                </div>
+              </div>
             </div>
 
             <!-- Info Section -->
@@ -350,7 +337,7 @@
                   @click="openContactFromDetail"
                   class="w-full py-3 sm:py-4 border border-slate-900 text-slate-900 font-sans font-bold text-xs uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-colors rounded-sm shadow-lg hover:shadow-xl"
                 >
-                  {{ $t('showroom.public.requestInformation') }}
+                  {{ $t('showroom.story.requestInfo') }}
                 </button>
               </div>
             </div>
@@ -381,7 +368,7 @@
               {{ $t('showroom.public.contact.title') }}
             </h3>
             <p class="text-slate-500 font-sans text-sm sm:text-base mb-6 sm:mb-8">
-              {{ $t('showroom.public.contact.subtitle') }}
+              {{ $t('showroom.story.contactSubtitle') }}
             </p>
 
             <!-- Contact Form -->
@@ -434,6 +421,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
 import IconAR from '~/components/icons/IconAR.vue'
+import { register } from 'swiper/element/bundle'
+
+register()
 
 const props = defineProps<{
   showroom: any
@@ -513,12 +503,18 @@ const closeContactModal = () => {
   showContactModal.value = false
 }
 
-const nextSlide = () => {
-  currentSlide.value = currentSlide.value < mediaList.value.length - 1 ? currentSlide.value + 1 : 0
+const nextSlide = () => {}
+const prevSlide = () => {}
+
+const onSlideChange = (e: any) => {
+  // Optional: track slide changes
 }
 
-const prevSlide = () => {
-  currentSlide.value = currentSlide.value > 0 ? currentSlide.value - 1 : mediaList.value.length - 1
+const triggerAR = () => {
+  const viewer = document.querySelector('.fixed model-viewer') as any
+  if (viewer && typeof viewer.activateAR === 'function') {
+    viewer.activateAR()
+  }
 }
 
 const submitContact = async () => {

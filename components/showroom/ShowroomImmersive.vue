@@ -60,6 +60,7 @@
                       :src="`/storage/${activeModel.file_path}`"
                       camera-controls
                       auto-rotate
+                      autoplay
                       auto-rotate-delay="1000"
                       rotation-per-second="15deg"
                       shadow-intensity="1.2"
@@ -83,7 +84,7 @@
                         <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                         </svg>
-                        <span class="hidden sm:inline">View in AR</span>
+                        <span class="hidden sm:inline">{{ $t('showroom.public.viewAR') }}</span>
                         <span class="sm:hidden">AR</span>
                       </button>
                     </model-viewer>
@@ -117,7 +118,7 @@
 
                   <!-- Description -->
                   <p class="text-gray-400 text-xs md:text-sm lg:text-base leading-relaxed font-light max-w-md mx-auto lg:mx-0 line-clamp-2 lg:line-clamp-none">
-                    {{ activeModel.description || 'Discover this exceptional piece in stunning detail.' }}
+                    {{ activeModel.description || $t('showroom.public.defaultDescription') }}
                   </p>
 
                   <!-- Price -->
@@ -170,7 +171,7 @@
                         <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                         </svg>
-                        View in AR
+                        {{ $t('showroom.public.viewAR') }}
                       </span>
                       <div class="absolute inset-0 bg-gradient-to-r from-[var(--theme-color)] to-white opacity-0 group-hover:opacity-15 transition-opacity duration-300"></div>
                     </button>
@@ -179,7 +180,7 @@
                     <button
                       class="min-h-[48px] px-6 py-3 md:px-8 md:py-4 bg-white/5 border border-white/20 text-white font-semibold rounded-full backdrop-blur-sm hover:bg-white/10 hover:border-white/40 transition-all duration-300 text-sm active:scale-95"
                     >
-                      More Details
+                      {{ $t('showroom.public.moreDetails') }}
                     </button>
                   </div>
 
@@ -270,7 +271,7 @@
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
             </svg>
-            Swipe to browse
+            {{ $t('showroom.public.swipeToBrowse') }}
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
@@ -306,6 +307,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ShowroomStudio from './ShowroomStudio.vue'
 
 const props = defineProps<{

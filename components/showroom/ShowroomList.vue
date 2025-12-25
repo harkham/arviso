@@ -203,6 +203,7 @@
                         :src="`/storage/${selectedModel.file_path}`"
                         camera-controls
                         auto-rotate
+                        autoplay
                         ar
                         ar-modes="scene-viewer quick-look webxr"
                         :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
@@ -532,14 +533,10 @@ const submitContact = async () => {
 }
 
 const triggerAR = () => {
-  // Find the model-viewer element
-  const viewer = document.querySelector('model-viewer') as any
-  if (viewer) {
-    if (viewer.canActivateAR) {
-        viewer.activateAR()
-    } else {
-        toast.info(t('showroom.public.arNotSupported'))
-    }
+  // Target the model-viewer inside the modal (not thumbnails)
+  const viewer = document.querySelector('.fixed model-viewer') as any
+  if (viewer && typeof viewer.activateAR === 'function') {
+    viewer.activateAR()
   }
 }
 
@@ -558,6 +555,11 @@ swiper-slide {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Hide native model-viewer AR button (we have a custom one) */
+model-viewer::part(default-ar-button) {
+  display: none;
 }
 
 /* Hide scrollbar for horizontal scroll */

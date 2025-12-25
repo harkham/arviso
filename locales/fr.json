@@ -609,7 +609,32 @@
             "footer": {
                 "poweredBy": "Propulsé par"
             },
-            "details": "Détails"
+            "details": "Détails",
+            "defaultDescription": "Découvrez cette pièce exceptionnelle en détail.",
+            "moreDetails": "Plus de détails",
+            "swipeToBrowse": "Glissez pour parcourir"
+        },
+        "technical": {
+            "preview": "Aperçu",
+            "product": "Produit",
+            "status": "Statut",
+            "noSpecs": "Aucune spécification",
+            "description": "Description",
+            "specSheet": "Fiche technique",
+            "getQuote": "Demander un devis",
+            "contactSales": "Contacter l'équipe commerciale",
+            "contactSubtitle": "Nous vous répondrons sous 24h",
+            "inquiryAbout": "Demande concernant",
+            "company": "Entreprise (optionnel)"
+        },
+        "story": {
+            "scrollToDiscover": "Défilez pour découvrir",
+            "chapter": "Chapitre",
+            "viewDetails": "Voir les détails",
+            "interestedInCollection": "Intéressé par notre collection ?",
+            "getInTouch": "Nous contacter",
+            "requestInfo": "Demander des informations",
+            "contactSubtitle": "Nous serions ravis d'échanger avec vous"
         }
     },
     "viewer": {

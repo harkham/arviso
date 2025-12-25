@@ -40,7 +40,7 @@
             :class="!selectedCategory ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'"
             @click="selectedCategory = null; sidebarOpen = false"
           >
-            All Products
+            {{ $t('common.all') }}
           </li>
           <li
             v-for="cat in categories"
@@ -123,11 +123,11 @@
           <table class="w-full text-left border-collapse">
             <thead class="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-20">Preview</th>
-                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Product</th>
-                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-32">Status</th>
-                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Specifications</th>
-                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right w-32">Price</th>
+                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-20">{{ $t('showroom.technical.preview') }}</th>
+                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ $t('showroom.technical.product') }}</th>
+                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-32">{{ $t('showroom.technical.status') }}</th>
+                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ $t('dashboard.models.edit.specifications') }}</th>
+                <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right w-32">{{ $t('dashboard.models.edit.price') }}</th>
                 <th class="px-4 py-3 w-16"></th>
               </tr>
             </thead>
@@ -178,7 +178,7 @@
                       'bg-amber-100 text-amber-800': model.status === 'coming_soon'
                     }"
                   >
-                    {{ model.status ? model.status.replace('_', ' ') : 'Available' }}
+                    {{ statusLabels[model.status] || $t('dashboard.models.status.available') }}
                   </span>
                 </td>
                 <td class="px-4 py-3">
@@ -187,7 +187,7 @@
                       <span class="text-gray-400 font-medium">{{ key }}:</span> {{ val }}
                     </span>
                   </div>
-                  <span v-else class="text-xs text-gray-400 italic">No specifications</span>
+                  <span v-else class="text-xs text-gray-400 italic">{{ $t('showroom.technical.noSpecs') }}</span>
                 </td>
                 <td class="px-4 py-3 text-right">
                   <span class="text-sm font-bold text-gray-900 tabular-nums">{{ formatPrice(model.price, model.currency) }}</span>
@@ -206,12 +206,12 @@
             <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
             </svg>
-            <p class="text-gray-500 text-sm">No products found</p>
+            <p class="text-gray-500 text-sm">{{ $t('showroom.public.models.empty') }}</p>
           </div>
         </div>
 
-        <!-- Mobile/Card View -->
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Mobile/Card View - Always show on mobile, or when cards mode is selected on desktop -->
+        <div :class="viewMode === 'table' ? 'md:hidden' : ''" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div
             v-for="model in filteredModels"
             :key="model.id"
@@ -251,7 +251,7 @@
                   'bg-amber-100 text-amber-800': model.status === 'coming_soon'
                 }"
               >
-                {{ model.status ? model.status.replace('_', ' ') : 'Available' }}
+                {{ statusLabels[model.status] || $t('dashboard.models.status.available') }}
               </span>
             </div>
 
@@ -283,7 +283,7 @@
             <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
             </svg>
-            <p class="text-gray-500 text-sm">No products found</p>
+            <p class="text-gray-500 text-sm">{{ $t('showroom.public.models.empty') }}</p>
           </div>
         </div>
       </div>
@@ -343,6 +343,7 @@
                      ar-modes="webxr scene-viewer quick-look"
                      camera-controls
                      auto-rotate
+                     autoplay
                      class="w-full h-full"
                    ></model-viewer>
                 </ClientOnly>
@@ -369,6 +370,7 @@
                ar-modes="webxr scene-viewer quick-look"
                camera-controls
                auto-rotate
+               autoplay
                class="w-full h-full"
              ></model-viewer>
            </ClientOnly>
@@ -392,19 +394,19 @@
                   'bg-amber-100 text-amber-800': activeModel.status === 'coming_soon'
                 }"
               >
-                {{ activeModel.status ? activeModel.status.replace('_', ' ') : 'Available' }}
+                {{ statusLabels[activeModel.status] || $t('dashboard.models.status.available') }}
               </span>
             </div>
 
             <!-- Description -->
             <div class="py-6 border-b border-gray-100" v-if="activeModel.description">
-              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Description</h3>
+              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">{{ $t('showroom.technical.description') }}</h3>
               <p class="text-sm text-gray-700 leading-relaxed">{{ activeModel.description }}</p>
             </div>
 
             <!-- Technical Specifications -->
             <div class="py-6" v-if="activeModel.specifications && Object.keys(activeModel.specifications).length > 0">
-              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">Technical Specifications</h3>
+              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-4">{{ $t('dashboard.models.edit.specifications') }}</h3>
               <div class="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
                 <table class="w-full text-sm">
                   <tr v-for="(val, key) in activeModel.specifications" :key="key" class="border-b border-gray-200 last:border-0">
@@ -423,13 +425,13 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Spec Sheet
+                {{ $t('showroom.technical.specSheet') }}
               </button>
               <button @click="openContactModal(activeModel)" class="py-3 px-4 bg-[var(--theme-color)] text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-md">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                 </svg>
-                Get Quote
+                {{ $t('showroom.technical.getQuote') }}
               </button>
             </div>
           </div>
@@ -458,8 +460,8 @@
           <!-- Modal Header -->
           <div class="bg-gradient-to-r from-gray-900 to-gray-800 px-6 py-5 flex items-center justify-between">
             <div>
-              <h3 class="text-xl font-bold text-white">Contact Sales Team</h3>
-              <p class="text-gray-300 text-sm mt-1">We'll get back to you within 24 hours</p>
+              <h3 class="text-xl font-bold text-white">{{ $t('showroom.technical.contactSales') }}</h3>
+              <p class="text-gray-300 text-sm mt-1">{{ $t('showroom.technical.contactSubtitle') }}</p>
             </div>
             <button @click="closeContactModal()" class="text-gray-300 hover:text-white transition-colors">
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -472,14 +474,14 @@
           <div class="p-6">
             <div v-if="contactModel" class="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-lg">
               <p class="text-sm text-gray-700">
-                <span class="font-semibold">Inquiry about:</span> {{ contactModel.name }}
+                <span class="font-semibold">{{ $t('showroom.technical.inquiryAbout') }}:</span> {{ contactModel.name }}
               </p>
               <p class="text-xs text-gray-500 mt-1 font-mono">REF-{{ contactModel.id.toString().substring(0,6).toUpperCase() }}</p>
             </div>
 
             <form @submit.prevent="submitContactForm" class="space-y-4">
               <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Your Name</label>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('showroom.public.contact.name') }}</label>
                 <input
                   v-model="contactForm.name"
                   type="text"
@@ -490,7 +492,7 @@
               </div>
 
               <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Your Email</label>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('showroom.public.contact.email') }}</label>
                 <input
                   v-model="contactForm.email"
                   type="email"
@@ -501,7 +503,7 @@
               </div>
 
               <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Company (Optional)</label>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('showroom.technical.company') }}</label>
                 <input
                   v-model="contactForm.company"
                   type="text"
@@ -511,7 +513,7 @@
               </div>
 
               <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Message</label>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">{{ $t('showroom.public.contact.message') }}</label>
                 <textarea
                   v-model="contactForm.message"
                   rows="4"
@@ -528,7 +530,7 @@
                   @click="closeContactModal()"
                   class="px-5 py-2.5 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-semibold text-sm transition-colors"
                 >
-                  Cancel
+                  {{ $t('showroom.public.contact.cancel') }}
                 </button>
                 <button
                   type="submit"
@@ -537,7 +539,7 @@
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                   </svg>
-                  Send Request
+                  {{ $t('showroom.public.contact.submit') }}
                 </button>
               </div>
             </form>
@@ -550,9 +552,18 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ showroom: any, slug: string }>()
+const { t } = useI18n()
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#3b82f6')
+
+const statusLabels = computed(() => ({
+  available: t('dashboard.models.status.available'),
+  out_of_stock: t('dashboard.models.status.outOfStock'),
+  coming_soon: t('dashboard.models.status.comingSoon'),
+  discontinued: t('dashboard.models.status.discontinued')
+}))
 
 // State
 const searchQuery = ref('')

@@ -604,7 +604,32 @@
             "footer": {
                 "poweredBy": "Powered by"
             },
-            "details": "Details"
+            "details": "Details",
+            "defaultDescription": "Discover this exceptional piece in stunning detail.",
+            "moreDetails": "More Details",
+            "swipeToBrowse": "Swipe to browse"
+        },
+        "technical": {
+            "preview": "Preview",
+            "product": "Product",
+            "status": "Status",
+            "noSpecs": "No specifications",
+            "description": "Description",
+            "specSheet": "Spec Sheet",
+            "getQuote": "Get Quote",
+            "contactSales": "Contact Sales Team",
+            "contactSubtitle": "We'll get back to you within 24 hours",
+            "inquiryAbout": "Inquiry about",
+            "company": "Company (Optional)"
+        },
+        "story": {
+            "scrollToDiscover": "Scroll to discover",
+            "chapter": "Chapter",
+            "viewDetails": "View Details",
+            "interestedInCollection": "Interested in our collection?",
+            "getInTouch": "Get in Touch",
+            "requestInfo": "Request Information",
+            "contactSubtitle": "We'd love to hear from you"
         }
     },
     "viewer": {
