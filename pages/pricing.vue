@@ -5,73 +5,57 @@ import { useToast } from '~/composables/useToast'
 const { user, token } = useAuth()
 const router = useRouter()
 const toast = useToast()
-
 const { t } = useI18n()
 
-const plans = computed(() => [
-  {
-    name: t('pricing.free'),
-    price: '0€',
-    period: '',
-    description: t('pricing.freeDesc'),
-    features: [
-      `3 ${t('pricing.features.models')}`,
-      `500 ${t('pricing.features.arViews')}`,
-      `1 ${t('pricing.features.collections')}`,
-      t('pricing.features.basicShowroom'),
-      t('pricing.features.analytics'),
-      t('pricing.features.communitySupport')
-    ],
-    limitations: [
-      t('pricing.features.noCustomDomain'),
-      t('pricing.features.arvisoBranding')
-    ],
-    cta: t('pricing.cta.free'),
-    popular: false,
-    value: 'free'
-  },
-  {
-    name: t('pricing.pro'),
-    price: '29€',
-    period: t('pricing.perMonth'),
-    description: t('pricing.proDesc'),
-    features: [
-      `25 ${t('pricing.features.models')}`,
-      `10 000 ${t('pricing.features.arViews')}`,
-      `10 ${t('pricing.features.collections')}`,
-      t('pricing.features.customDomain'),
-      t('pricing.features.fullAnalytics'),
-      t('pricing.features.emailSupport'),
-      t('pricing.features.noBranding'),
-      t('pricing.features.unlimitedQR')
-    ],
-    limitations: [],
-    cta: t('pricing.cta.pro'),
-    popular: true,
-    value: 'pro'
-  },
-  {
-    name: t('pricing.enterprise'),
-    price: '99€',
-    period: t('pricing.perMonth'),
-    description: t('pricing.enterpriseDesc'),
-    features: [
-      `${t('pricing.features.models')} ${t('pricing.features.unlimited')}`,
-      `${t('pricing.features.arViews')} ${t('pricing.features.unlimited')}`,
-      `${t('pricing.features.collections')} ${t('pricing.features.unlimited')}`,
-      t('pricing.features.customDomain'),
-      t('pricing.features.exportCSV'),
-      t('pricing.features.prioritySupport'),
-      t('pricing.features.apiAccess'),
-      t('pricing.features.multiUser'),
-      t('pricing.features.sla')
-    ],
-    limitations: [],
-    cta: t('pricing.cta.enterprise'),
-    popular: false,
-    value: 'enterprise'
-  }
-])
+// Billing Cycle State
+const billingInterval = ref<'month'|'year'>('month')
+
+// Fetch Plans Config
+const { data: rawPlans, pending } = await useFetch<any>('/api/config/plans')
+
+// Transform API config to UI format
+const plans = computed(() => {
+  if (!rawPlans.value) return []
+  
+  const order = ['free', 'pro', 'enterprise']
+  
+  return order.map(key => {
+    const p = rawPlans.value[key]
+    if (!p) return null
+    
+    // Map usage
+    const isYearly = billingInterval.value === 'year'
+    const price = isYearly ? p.formatted_price_yearly : p.formatted_price
+    const period = isYearly ? t('pricing.perYear') : (p.period_key ? t(p.period_key) : '')
+
+    // Map features
+    const featuresList = (p.features || []).map((f: any) => {
+      const label = t(f.key)
+      if (f.value !== undefined) {
+        let val = f.value
+        if (typeof val === 'string' && val.startsWith('pricing.')) {
+            val = t(val)
+        }
+        return `${val} ${label}`
+      }
+      return label
+    })
+
+    const limitationsList = (p.limitations || []).map((l: string) => t(l))
+
+    return {
+      value: p.id,
+      name: t(p.name_key),
+      price: price, // dynamic based on interval
+      period: period,
+      description: t(p.description_key),
+      features: featuresList,
+      limitations: limitationsList,
+      cta: t(p.cta_key),
+      popular: p.popular
+    }
+  }).filter(Boolean) as any[]
+})
 
 const currentPlan = computed(() => user.value ? (user.value.plan || 'free') : null)
 
@@ -86,7 +70,10 @@ const selectPlan = async (plan: string) => {
       const checkout = await $fetch<any>('/api/subscription/checkout', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token.value}` },
-        body: { plan }
+        body: { 
+            plan,
+            interval: billingInterval.value 
+        }
       })
       
       if (checkout.url) {
@@ -107,12 +94,37 @@ const selectPlan = async (plan: string) => {
     
     <main class="flex-1 py-32 px-5">
       <div class="max-w-[1200px] mx-auto">
-        <div class="text-center mb-16">
+        <div class="text-center mb-10">
           <h1 class="text-5xl font-bold mb-4 text-white">
             {{ $t('pricing.title') }} 
             <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">{{ $t('pricing.titleHighlight') }}</span>
           </h1>
           <p class="text-xl text-slate-400 max-w-2xl mx-auto">{{ $t('pricing.subtitle') }}</p>
+        </div>
+
+        <!-- Billing Toggle -->
+        <div class="flex justify-center mb-16">
+            <div class="bg-slate-800 p-1 rounded-full border border-white/10 flex relative">
+                <button 
+                    class="px-6 py-2 rounded-full text-sm font-bold transition-all relative z-10"
+                    :class="billingInterval === 'month' ? 'text-white' : 'text-slate-400 hover:text-white'"
+                    @click="billingInterval = 'month'"
+                >
+                    {{ $t('pricing.monthly') || 'Mensuel' }}
+                </button>
+                <button 
+                    class="px-6 py-2 rounded-full text-sm font-bold transition-all relative z-10 flex items-center gap-2"
+                    :class="billingInterval === 'year' ? 'text-white' : 'text-slate-400 hover:text-white'"
+                    @click="billingInterval = 'year'"
+                >
+                    {{ $t('pricing.yearly') || 'Annuel' }}
+                    <span class="bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full">-17%</span>
+                </button>
+                <div 
+                    class="absolute top-1 bottom-1 w-[50%] bg-indigo-600 rounded-full transition-all duration-300"
+                    :class="billingInterval === 'month' ? 'left-1' : 'left-[49%]'"
+                ></div>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20 max-w-[1100px] mx-auto">
@@ -147,6 +159,8 @@ const selectPlan = async (plan: string) => {
               :class="[
                 plan.value === 'free'
                   ? 'bg-transparent border border-white/20 text-white hover:bg-white/5'
+                  : plan.value === 'enterprise'
+                  ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-lg shadow-orange-500/30'
                   : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/30',
                 currentPlan === plan.value ? 'opacity-50 cursor-not-allowed' : ''
               ]"

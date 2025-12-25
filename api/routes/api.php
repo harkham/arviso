@@ -82,3 +82,6 @@ Route::post('showroom/private/{token}/verify', [App\Http\Controllers\ShowroomCon
 
 // Widget embed (public, for external sites)
 Route::get('widget/{id}', [App\Http\Controllers\WidgetController::class, 'show']);
+
+// Public Configuration
+Route::get('config/plans', [App\Http\Controllers\SubscriptionController::class, 'plans']);

@@ -15,46 +15,48 @@ const loading = ref(true)
 const cancelLoading = ref(false)
 const showCancelModal = ref(false)
 
-// Plan info
-const plans = computed(() => [
-  { 
-    id: 'free', 
-    name: t('pricing.free'), 
-    price: 0, 
-    features: [
-      `3 ${t('pricing.features.models')}`, 
-      `1 ${t('pricing.features.collections')}`, 
-      t('pricing.features.communitySupport')
-    ]
-  },
-  { 
-    id: 'pro', 
-    name: t('pricing.pro'), 
-    price: 29, 
-    features: [
-      `25 ${t('pricing.features.models')}`, 
-      `10 ${t('pricing.features.collections')}`, 
-      t('pricing.features.advancedAnalytics'), 
-      t('pricing.features.prioritySupport'), 
-      t('pricing.features.unlimitedQR')
-    ]
-  },
-  { 
-    id: 'enterprise', 
-    name: t('pricing.enterprise'), 
-    price: 99, 
-    features: [
-      `${t('pricing.features.models')} ${t('pricing.features.unlimited')}`, 
-      `${t('pricing.features.collections')} ${t('pricing.features.unlimited')}`, 
-      t('pricing.features.customDomain'), 
-      t('pricing.features.prioritySupport'), 
-      t('pricing.features.apiAccess'), 
-      t('pricing.features.noBranding')
-    ]
-  }
-])
+// Fetch Plans Config
+const { data: rawPlans } = await useFetch<any>('/api/config/plans')
 
-const currentPlan = computed(() => plans.value.find(p => p.id === user.value?.plan) || plans.value[0])
+// Transform API config to UI format
+const plans = computed(() => {
+  if (!rawPlans.value) return []
+  
+  const order = ['free', 'pro', 'enterprise']
+  
+  return order.map(key => {
+    const p = rawPlans.value[key]
+    if (!p) return null
+    
+    // Map features
+    const featuresList = (p.features || []).map((f: any) => {
+      const label = t(f.key)
+      if (f.value !== undefined) {
+        let val = f.value
+        if (typeof val === 'string' && val.startsWith('pricing.')) {
+            val = t(val)
+        }
+        return `${val} ${label}`
+      }
+      return label
+    })
+
+    return { 
+      id: p.id, 
+      name: t(p.name_key), 
+      price: typeof p.price === 'number' && p.price > 0 ? p.price / 100 : 0, // Convert cents to eur if needed, or use formatted_price logic from pricing.
+      // The template uses {{ plan.price }}€ so we need number or string. 
+      // Pricing page used string formatted_price '29€'. Here template appends €.
+      // Let's use logic: price in cents / 100.
+      features: featuresList
+    }
+  }).filter(Boolean) as any[]
+})
+
+const currentPlan = computed(() => {
+    if (!user.value || !plans.value.length) return null
+    return plans.value.find(p => p.id === user.value?.plan) || plans.value[0]
+})
 
 // Fetch subscription data
 const fetchSubscription = async () => {

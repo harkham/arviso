@@ -7,26 +7,44 @@ use Laravel\Cashier\Cashier;
 
 class SubscriptionController extends Controller
 {
+    /**
+     * Get available plans configuration
+     */
+    public function plans()
+    {
+        return response()->json(config('plans'));
+    }
+
     public function checkout(Request $request)
     {
         $request->validate([
-            'plan' => 'required|in:pro,enterprise'
+            'plan' => 'required|string',
+            'interval' => 'sometimes|in:month,year'
         ]);
 
         $user = $request->user();
-        $plan = $request->plan;
+        $planId = $request->plan;
+        $interval = $request->input('interval', 'month');
+        
+        $plans = config('plans');
 
-        $amount = match($plan) {
-            'pro' => 2900, // 29.00 EUR
-            'enterprise' => 9900, // 99.00 EUR
-        };
+        if (!isset($plans[$planId])) {
+            return response()->json(['error' => 'Invalid plan'], 400);
+        }
+
+        $planConfig = $plans[$planId];
+        // Determine price based on interval
+        $price = $interval === 'year' ? ($planConfig['price_yearly'] ?? 0) : $planConfig['price'];
+        
+        if ($price <= 0) {
+             return response()->json(['error' => 'Cannot checkout free plan'], 400);
+        }
 
         try {
             // Ensure customer exists in Stripe
             $stripeCustomer = $user->createOrGetStripeCustomer();
 
             // Direct Stripe usage to create session with inline price data
-            // This avoids needing pre-created Price IDs in the dashboard
             $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
             
             $session = $stripe->checkout->sessions->create([
@@ -34,23 +52,24 @@ class SubscriptionController extends Controller
                 'payment_method_types' => ['card'],
                 'line_items' => [[
                     'price_data' => [
-                        'currency' => 'eur',
+                        'currency' => $planConfig['currency'],
                         'product_data' => [
-                            'name' => ucfirst($plan) . ' Plan',
-                            'description' => 'Abonnement mensuel ARVISO ' . ucfirst($plan),
+                            'name' => 'ARVISO ' . ($planId === 'enterprise' ? 'Enterprise' : 'Pro'),
+                            'description' => 'Abonnement ' . ($interval === 'year' ? 'Annuel' : 'Mensuel') . ' ' . ucfirst($planId),
                         ],
-                        'unit_amount' => $amount,
-                        'recurring' => ['interval' => 'month'],
+                        'unit_amount' => $price,
+                        'recurring' => ['interval' => $interval],
                     ],
                     'quantity' => 1,
                 ]],
                 'mode' => 'subscription',
-                'success_url' => 'http://localhost:3000/dashboard?checkout=success&plan=' . $plan,
+                'success_url' => 'http://localhost:3000/dashboard?checkout=success&plan=' . $planId,
                 'cancel_url' => 'http://localhost:3000/pricing?checkout=cancelled',
                 'customer_update' => [
                     'name' => 'auto',
                     'address' => 'auto',
-                ]
+                ],
+                'allow_promotion_codes' => true,
             ]);
 
             return response()->json(['url' => $session->url]);
@@ -62,13 +81,11 @@ class SubscriptionController extends Controller
 
     /**
      * Verify subscription status and upgrade plan if active.
-     * Called after returning from Stripe checkout.
-     * Also syncs subscription to local database for Filament display.
      */
     public function verify(Request $request)
     {
         $user = $request->user();
-        $plan = $request->input('plan');
+        $requestedPlan = $request->input('plan');
 
         if (!$user->stripe_id) {
             return response()->json(['upgraded' => false, 'message' => 'No Stripe customer']);
@@ -89,22 +106,36 @@ class SubscriptionController extends Controller
                 $amount = $stripeSubscription->items->data[0]->price->unit_amount ?? 0;
                 $priceId = $stripeSubscription->items->data[0]->price->id ?? null;
 
-                // Determine plan from amount
+                // Determine plan from amount by checking config
                 $newPlan = 'free';
-                if ($amount >= 9900) {
-                    $newPlan = 'enterprise';
-                } elseif ($amount >= 2900) {
-                    $newPlan = 'pro';
+                $plans = config('plans');
+                
+                // Reverse lookup plan by price (check monthly AND yearly)
+                foreach ($plans as $key => $config) {
+                    // Check monthly
+                    if ($config['price'] > 0 && abs($config['price'] - $amount) < 10) { 
+                        $newPlan = $key;
+                        break;
+                    }
+                    // Check yearly
+                    if (isset($config['price_yearly']) && $config['price_yearly'] > 0 && abs($config['price_yearly'] - $amount) < 10) {
+                        $newPlan = $key;
+                        break;
+                    }
                 }
 
-                // Or use the plan from request if provided
-                if ($plan && in_array($plan, ['pro', 'enterprise'])) {
-                    $newPlan = $plan;
+                // Fallback for logic if we somehow miss the exact amount
+                if ($newPlan === 'free' && $amount >= 2900) {
+                     // Check specific thresholds
+                     if ($amount >= 99000) $newPlan = 'enterprise'; // Yearly Enterprise 990€
+                     else if ($amount >= 29000) $newPlan = 'pro'; // Yearly Pro 290€
+                     else if ($amount >= 9900) $newPlan = 'enterprise'; // Monthly Enterprise 99€
+                     else $newPlan = 'pro'; // Monthly Pro 29€
                 }
 
                 $user->update(['plan' => $newPlan]);
 
-                // Sync subscription to local database for Filament display
+                // Sync to local
                 $localSubscription = \Laravel\Cashier\Subscription::updateOrCreate(
                     [
                         'user_id' => $user->id,
