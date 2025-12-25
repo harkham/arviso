@@ -449,6 +449,8 @@ const themeColorRgb = computed(() => {
   return `${r},${g},${b}`
 })
 
+// ... (previous imports)
+
 // Refs
 const canvasContainer = ref(null)
 const arSession = ref(false)
@@ -471,8 +473,11 @@ let hitTestSource = null
 let hitTestSourceRequested = false
 let loader
 let previewModel = null
+let clock
+let mixers = [] // Array to hold active AnimationMixers
 
 // Model cache for better performance
+// Stores: { scene: THREE.Group, animations: THREE.AnimationClip[] }
 const modelCache = new Map()
 
 // Throttle for hit test updates
@@ -509,11 +514,17 @@ function cleanup() {
   if (controls) {
     controls.dispose()
   }
+  // Dispose all mixers
+  mixers.forEach(mixer => mixer.stopAllAction())
+  mixers = []
+  
   window.removeEventListener('resize', onWindowResize)
 }
 
 function initThree() {
   const container = canvasContainer.value
+  
+  clock = new THREE.Clock() // Initialize clock for animations
 
   scene = new THREE.Scene()
 
@@ -623,6 +634,13 @@ function initThree() {
 }
 
 function renderPreview() {
+  const delta = clock.getDelta()
+  
+  // Update animations
+  if (mixers.length > 0) {
+    mixers.forEach(mixer => mixer.update(delta))
+  }
+
   if (controls) {
     controls.update()
   }
@@ -671,10 +689,15 @@ async function startAR() {
     // Remove preview elements
     const ground = scene.getObjectByName('previewGround')
     if (ground) ground.visible = false
+    
+    // Clean up preview mixer and model
     if (previewModel) {
       scene.remove(previewModel)
       previewModel = null
     }
+    // Clear preview mixers
+    mixers.forEach(m => m.stopAllAction())
+    mixers = []
 
     // Setup AR controller
     controller = renderer.xr.getController(0)
@@ -702,6 +725,11 @@ async function startAR() {
       hitTestSourceRequested = false
       showARModelPicker.value = false
 
+      // Cleanup AR mixers
+      mixers.forEach(m => m.stopAllAction())
+      mixers = []
+      placedModels.value = [] // Reset placed models refs (meshes are removed in clearScene logic or handled here if we wanted persistence)
+      
       // Clean up ghost mesh
       if (ghostMesh) {
         scene.remove(ghostMesh)
@@ -747,8 +775,9 @@ function loadPendingModel() {
 
   // Check cache first
   if (modelCache.has(modelPath)) {
-    const cachedScene = modelCache.get(modelPath)
-    createGhostFromScene(cachedScene.clone())
+    const cached = modelCache.get(modelPath)
+    // For ghost, we just need the scene geometry
+    createGhostFromScene(cached.scene.clone())
     loadingModelId.value = null
     return
   }
@@ -756,8 +785,11 @@ function loadPendingModel() {
   loader.load(
     modelPath,
     (gltf) => {
-      // Cache the original scene
-      modelCache.set(modelPath, gltf.scene.clone())
+      // Cache the scene AND animations
+      modelCache.set(modelPath, {
+        scene: gltf.scene.clone(),
+        animations: gltf.animations || []
+      })
       createGhostFromScene(gltf.scene)
       loadingModelId.value = null
     },
@@ -822,25 +854,40 @@ function placeModel() {
 
   // Use cached model if available
   if (modelCache.has(modelPath)) {
-    const placedMesh = modelCache.get(modelPath).clone()
+    const cached = modelCache.get(modelPath)
+    const placedMesh = cached.scene.clone()
     placedMesh.position.copy(position)
     placedMesh.quaternion.copy(quaternion)
     placedMesh.scale.copy(scale)
+    
     scene.add(placedMesh)
+    
+    // Handle Animation
+    let mixer = null
+    if (cached.animations && cached.animations.length > 0) {
+        mixer = new THREE.AnimationMixer(placedMesh)
+        mixer.clipAction(cached.animations[0]).play()
+        mixers.push(mixer)
+    }
+
     placedModels.value.push({
       id: modelToPlace.id,
       name: modelToPlace.name,
-      mesh: placedMesh
+      mesh: placedMesh,
+      mixer: mixer
     })
     return
   }
 
-  // Load fresh if not cached
+  // Load fresh if not cached (fallback, though loadPendingModel should have cached it)
   loader.load(
     modelPath,
     (gltf) => {
       // Cache it
-      modelCache.set(modelPath, gltf.scene.clone())
+      modelCache.set(modelPath, {
+        scene: gltf.scene.clone(),
+        animations: gltf.animations || []
+      })
 
       const placedMesh = gltf.scene
       placedMesh.position.copy(position)
@@ -849,10 +896,19 @@ function placeModel() {
 
       scene.add(placedMesh)
 
+      // Handle Animation
+      let mixer = null
+      if (gltf.animations && gltf.animations.length > 0) {
+        mixer = new THREE.AnimationMixer(placedMesh)
+        mixer.clipAction(gltf.animations[0]).play()
+        mixers.push(mixer)
+      }
+
       placedModels.value.push({
         id: modelToPlace.id,
         name: modelToPlace.name,
-        mesh: placedMesh
+        mesh: placedMesh,
+        mixer: mixer
       })
     },
     undefined,
@@ -911,6 +967,10 @@ function clearScene() {
       }
     })
   })
+  
+  // Clear mixers
+  mixers.forEach(m => m.stopAllAction())
+  mixers = []
 
   placedModels.value = []
 }
@@ -955,6 +1015,10 @@ function loadPreviewModel(model) {
     scene.remove(previewModel)
     previewModel = null
   }
+  
+  // Clear any existing preview mixer
+  mixers.forEach(m => m.stopAllAction())
+  mixers = []
 
   loadingModelId.value = model.id
 
@@ -976,9 +1040,15 @@ function loadPreviewModel(model) {
       previewModel.position.y = -box.min.y * scale
       previewModel.position.z = -center.z * scale
 
-      // No shadow setup needed - shadows disabled for performance
-
       scene.add(previewModel)
+      
+      // Handle Animation
+      if (gltf.animations && gltf.animations.length > 0) {
+          const mixer = new THREE.AnimationMixer(previewModel)
+          mixer.clipAction(gltf.animations[0]).play()
+          mixers.push(mixer)
+      }
+
       loadingModelId.value = null
     },
     undefined,
@@ -990,6 +1060,13 @@ function loadPreviewModel(model) {
 }
 
 function renderAR(timestamp, frame) {
+  const delta = clock.getDelta()
+  
+  // Update animations
+  if (mixers.length > 0) {
+    mixers.forEach(mixer => mixer.update(delta))
+  }
+
   if (frame) {
     const session = renderer.xr.getSession()
 
