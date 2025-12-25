@@ -393,6 +393,7 @@
             "title": "Your 3D Models",
             "viewTable": "Table view",
             "viewGrid": "Grid view",
+            "openViewer": "Open Viewer",
             "platforms": "Platforms",
             "visibility": "Visibility",
             "convert": "Convert to",

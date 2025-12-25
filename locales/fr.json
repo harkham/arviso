@@ -393,6 +393,7 @@
             "title": "Vos Modèles 3D",
             "viewTable": "Vue tableau",
             "viewGrid": "Vue grille",
+            "openViewer": "Ouvrir le Viewer",
             "platforms": "Plateformes",
             "visibility": "Visibilité",
             "convert": "Convertir en",
