@@ -170,75 +170,67 @@
         <div v-if="selectedModel" class="fixed inset-0 z-50 flex items-end md:items-center justify-center" @click.self="closeDetail">
           <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="closeDetail" />
 
-          <div class="relative bg-white w-full md:max-w-5xl md:rounded-2xl overflow-hidden shadow-2xl max-h-[93vh] md:max-h-[90vh] flex flex-col md:grid md:grid-cols-[1.2fr_1fr] rounded-t-2xl md:rounded-2xl">
+            <!-- Modal Content -->
+            <div class="relative bg-white w-full h-full md:max-w-screen-2xl md:h-[90vh] md:rounded-2xl overflow-hidden shadow-2xl flex flex-col md:grid md:grid-cols-[1.5fr_1fr] rounded-t-2xl md:rounded-2xl">
             <!-- Swipe indicator (mobile) -->
-            <div class="md:hidden flex justify-center py-2 bg-white border-b border-slate-100">
+            <div class="md:hidden flex justify-center py-2 bg-white border-b border-slate-100 z-10">
               <div class="w-10 h-1 bg-slate-300 rounded-full"></div>
             </div>
 
             <!-- Close -->
             <button
-              class="absolute top-2 right-2 md:top-4 md:right-4 z-30 w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full bg-white/90 md:bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shadow-sm md:shadow-none"
+              class="absolute top-2 right-2 md:top-6 md:right-6 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-white/90 md:bg-white text-slate-800 hover:bg-slate-100 transition-colors shadow-lg"
               @click="closeDetail"
             >
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
 
-            <!-- Media -->
-            <div class="h-56 md:h-auto bg-slate-100 relative flex-shrink-0">
-              <div v-if="mediaList.length > 0" class="w-full h-full relative">
-                <template v-if="mediaList.length > 1">
-                  <button class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 md:w-10 md:h-10 rounded-full bg-white shadow-md text-slate-600 flex items-center justify-center z-10 hover:bg-slate-50 active:scale-95" @click.stop="prevSlide">
-                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-                  </button>
-                  <button class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 md:w-10 md:h-10 rounded-full bg-white shadow-md text-slate-600 flex items-center justify-center z-10 hover:bg-slate-50 active:scale-95" @click.stop="nextSlide">
-                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                  </button>
-                </template>
+            <!-- Media Section (Swiper) -->
+            <div class="h-[45vh] md:h-full bg-slate-50 relative flex-shrink-0 overflow-hidden group">
+              <div v-if="mediaList.length > 0" class="w-full h-full">
+                <swiper-container
+                  class="w-full h-full"
+                  :slides-per-view="1"
+                  :pagination="{ clickable: true }"
+                  :navigation="true"
+                  :loop="true"
+                  @swiperslidechange="onSlideChange"
+                >
+                  <swiper-slide v-for="(item, idx) in mediaList" :key="idx" class="w-full h-full bg-slate-100 flex items-center justify-center">
+                    <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-4 md:p-12" />
+                    <ClientOnly v-else-if="item.type === '3d'">
+                      <model-viewer
+                        :src="`/storage/${selectedModel.file_path}`"
+                        camera-controls
+                        auto-rotate
+                        ar
+                        ar-modes="scene-viewer quick-look webxr"
+                        :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
+                        :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
+                        class="w-full h-full"
+                        @load="onModelLoad"
+                      >
+                      </model-viewer>
+                    </ClientOnly>
+                  </swiper-slide>
+                </swiper-container>
 
-                <div class="flex w-full h-full overflow-hidden">
-                  <div
-                    class="flex transition-transform duration-300 ease-out h-full"
-                    :style="{ transform: `translateX(-${currentSlide * 100}%)`, width: `${mediaList.length * 100}%` }"
+                <!-- Persistent View in AR Button -->
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 w-full px-6 flex justify-center pointer-events-none">
+                  <button 
+                     @click="triggerAR"
+                     class="pointer-events-auto min-h-[50px] px-8 py-3 bg-white/90 backdrop-blur-md text-slate-900 rounded-full font-bold text-sm shadow-xl flex items-center gap-3 border border-white/50 hover:scale-105 transition-all active:scale-95"
                   >
-                    <div v-for="(item, idx) in mediaList" :key="idx" class="h-full flex items-center justify-center bg-slate-100" :style="{ width: `${100 / mediaList.length}%` }">
-                      <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-2 md:p-4" />
-                      <ClientOnly v-else-if="item.type === '3d'">
-                        <model-viewer
-                          :src="`/storage/${selectedModel.file_path}`"
-                          camera-controls
-                          auto-rotate
-                          ar
-                          ar-modes="scene-viewer quick-look webxr"
-                          :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
-                          :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
-                          class="w-full h-full"
-                          @load="onModelLoad"
-                        >
-                          <button slot="ar-button" class="absolute bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 min-h-[44px] px-5 py-3 bg-white text-slate-900 rounded-xl font-bold text-sm shadow-lg flex items-center gap-2 border border-slate-200 hover:shadow-xl transition-shadow active:scale-95">
-                            <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
-                            {{ $t('showroom.public.viewAR') }}
-                          </button>
-                        </model-viewer>
-                      </ClientOnly>
-                    </div>
-                  </div>
-                </div>
-
-                <div v-if="mediaList.length > 1" class="absolute bottom-2 md:bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-                  <button
-                    v-for="(_, idx) in mediaList"
-                    :key="idx"
-                    class="w-2 h-2 rounded-full transition-all"
-                    :class="currentSlide === idx ? 'bg-[var(--theme-color)] w-5' : 'bg-slate-300 hover:bg-slate-400'"
-                    @click="currentSlide = idx"
-                  />
+                    <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
+                    {{ $t('showroom.public.viewAR') }}
+                  </button>
                 </div>
               </div>
             </div>
 
+
             <!-- Info -->
-            <div class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col">
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 flex flex-col relative bg-white">
               <div class="mb-3 md:mb-4">
                 <div v-if="selectedModel.visibility === 'featured'" class="inline-block px-2 py-0.5 md:px-2.5 md:py-1 bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wide rounded-full mb-2">
                   {{ $t('showroom.public.models.featured') }}
@@ -302,12 +294,12 @@
                 </div>
               </div>
 
-              <!-- CTA -->
-              <div class="mt-auto pt-3 md:pt-4">
+              <!-- CTA (Sticky Bottom on Mobile) -->
+              <div class="mt-auto pt-3 md:pt-4 sticky bottom-0 bg-white/95 backdrop-blur-sm pb-2 md:pb-0 z-10 border-t border-slate-100/50 md:border-0">
                 <button
                   v-if="!showContactForm"
                   @click="showContactForm = true"
-                  class="w-full min-h-[48px] py-3 md:py-3.5 bg-[var(--theme-color)] text-white rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity shadow-sm active:scale-[0.98]"
+                  class="w-full min-h-[56px] md:min-h-[48px] py-3 md:py-3.5 bg-[var(--theme-color)] text-white rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-[var(--theme-color)]/20 active:scale-[0.98]"
                 >
                   {{ $t('showroom.public.askQuestion') }}
                 </button>
@@ -377,11 +369,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
 import IconAR from '~/components/icons/IconAR.vue'
 import ShowroomStudio from '~/components/showroom/ShowroomStudio.vue'
+import { register } from 'swiper/element/bundle'
+
+register()
 
 const props = defineProps<{
   showroom: any
@@ -535,9 +530,36 @@ const submitContact = async () => {
     submitting.value = false
   }
 }
+
+const triggerAR = () => {
+  // Find the model-viewer element
+  const viewer = document.querySelector('model-viewer') as any
+  if (viewer) {
+    if (viewer.canActivateAR) {
+        viewer.activateAR()
+    } else {
+        toast.info(t('showroom.public.arNotSupported'))
+    }
+  }
+}
+
+const onSlideChange = (e: any) => {
+    // Optional: track slide change
+}
 </script>
 
 <style scoped>
+/* Swiper Customization */
+swiper-container {
+  width: 100%;
+  height: 100%;
+}
+swiper-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Hide scrollbar for horizontal scroll */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

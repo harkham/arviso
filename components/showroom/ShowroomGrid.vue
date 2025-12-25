@@ -129,15 +129,16 @@
         <div v-if="selectedModel" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center" @click.self="closeDetail">
           <div class="absolute inset-0 bg-slate-900/90 backdrop-blur-sm" @click="closeDetail" />
 
-          <div class="relative bg-slate-800 w-full sm:max-w-4xl sm:rounded-2xl overflow-hidden shadow-2xl max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl">
+          <!-- Modal Window -->
+          <div class="relative bg-slate-800 w-full h-full sm:max-w-screen-2xl sm:h-[90vh] sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col sm:grid sm:grid-cols-[1.5fr_1fr] rounded-t-2xl sm:rounded-2xl border border-slate-700/50">
             <!-- Swipe indicator (mobile) -->
-            <div class="sm:hidden flex justify-center py-2 bg-slate-800">
+            <div class="sm:hidden flex justify-center py-2 bg-slate-800 border-b border-slate-700 z-10">
               <div class="w-10 h-1 bg-slate-600 rounded-full"></div>
             </div>
 
             <!-- Close Button -->
             <button
-              class="absolute top-2 right-2 sm:top-4 sm:right-4 z-30 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-slate-700/50 text-white hover:bg-slate-700 transition-colors"
+              class="absolute top-2 right-2 sm:top-6 sm:right-6 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-black/60 sm:bg-slate-700/50 text-white hover:bg-slate-700 transition-colors backdrop-blur-sm"
               @click="closeDetail"
             >
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -145,28 +146,19 @@
               </svg>
             </button>
 
-            <div class="flex flex-col sm:grid sm:grid-cols-2 flex-1 overflow-hidden">
-              <!-- Media Section -->
-              <div class="h-56 sm:h-auto bg-slate-700/50 relative flex-shrink-0">
-                <div v-if="mediaList.length > 0" class="w-full h-full relative">
-                  <!-- Navigation Arrows -->
-                  <template v-if="mediaList.length > 1">
-                    <button class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/50 backdrop-blur text-white flex items-center justify-center z-10 hover:bg-black/70 transition-colors active:scale-95" @click.stop="prevSlide">
-                      <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-                    </button>
-                    <button class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/50 backdrop-blur text-white flex items-center justify-center z-10 hover:bg-black/70 transition-colors active:scale-95" @click.stop="nextSlide">
-                      <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </button>
-                  </template>
-
-                  <!-- Slides -->
-                  <div class="flex w-full h-full overflow-hidden">
-                    <div
-                      class="flex transition-transform duration-300 ease-out h-full"
-                      :style="{ transform: `translateX(-${currentSlide * 100}%)`, width: `${mediaList.length * 100}%` }"
-                    >
-                      <div v-for="(item, idx) in mediaList" :key="idx" class="h-full flex items-center justify-center" :style="{ width: `${100 / mediaList.length}%` }">
-                        <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain" />
+            <!-- Media Section with Swiper -->
+            <div class="h-[45vh] sm:h-full bg-slate-900/50 relative flex-shrink-0 group overflow-hidden">
+              <div v-if="mediaList.length > 0" class="w-full h-full">
+                <swiper-container
+                  class="w-full h-full"
+                  :slides-per-view="1"
+                  :pagination="{ clickable: true }"
+                  :navigation="true"
+                  :loop="true"
+                  @swiperslidechange="onSlideChange"
+                >
+                    <swiper-slide v-for="(item, idx) in mediaList" :key="idx" class="w-full h-full bg-slate-900 flex items-center justify-center">
+                        <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-4 sm:p-12" />
                         <ClientOnly v-else-if="item.type === '3d'">
                           <model-viewer
                             :src="`/storage/${selectedModel.file_path}`"
@@ -178,135 +170,129 @@
                             :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
                             class="w-full h-full"
                             @load="onModelLoad"
-                          >
-                            <button slot="ar-button" class="absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 min-h-[44px] px-5 py-3 bg-white text-slate-900 rounded-xl font-bold text-sm shadow-lg flex items-center gap-2 hover:shadow-xl transition-shadow active:scale-95">
-                              <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
-                              {{ $t('showroom.public.viewAR') }}
-                            </button>
+                              >
                           </model-viewer>
                         </ClientOnly>
-                      </div>
-                    </div>
-                  </div>
+                    </swiper-slide>
+                </swiper-container>
 
-                  <!-- Dots -->
-                  <div v-if="mediaList.length > 1" class="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-                    <button
-                      v-for="(_, idx) in mediaList"
-                      :key="idx"
-                      class="w-2 h-2 rounded-full transition-all"
-                      :class="currentSlide === idx ? 'bg-white w-5' : 'bg-white/40 hover:bg-white/60'"
-                      @click="currentSlide = idx"
-                    />
+                <!-- Persistent View in AR Button -->
+                <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 w-full px-6 flex justify-center pointer-events-none">
+                  <button 
+                     @click="triggerAR"
+                     class="pointer-events-auto min-h-[50px] px-8 py-3 bg-white/10 backdrop-blur-md text-white rounded-full font-bold text-sm shadow-xl flex items-center gap-3 border border-white/20 hover:bg-white/20 hover:scale-105 transition-all active:scale-95"
+                  >
+                    <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
+                    {{ $t('showroom.public.viewAR') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col relative bg-slate-800">
+              <!-- Header -->
+              <div class="mb-3 sm:mb-6">
+                <div v-if="selectedModel.visibility === 'featured'" class="inline-block px-2 py-0.5 sm:px-2.5 sm:py-1 bg-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wide rounded-full mb-2">
+                  {{ $t('showroom.public.models.featured') }}
+                </div>
+                <div class="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+                  <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-white">{{ selectedModel.name }}</h2>
+                  <div v-if="selectedModel.price" class="text-lg sm:text-xl lg:text-2xl font-bold text-emerald-400">
+                    {{ formatPrice(selectedModel.price, selectedModel.currency) }}
                   </div>
                 </div>
               </div>
 
-              <!-- Info Section -->
-              <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col">
-                <!-- Header -->
-                <div class="mb-3 sm:mb-6">
-                  <div v-if="selectedModel.visibility === 'featured'" class="inline-block px-2 py-0.5 sm:px-2.5 sm:py-1 bg-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wide rounded-full mb-2">
-                    {{ $t('showroom.public.models.featured') }}
-                  </div>
-                  <div class="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
-                    <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-white">{{ selectedModel.name }}</h2>
-                    <div v-if="selectedModel.price" class="text-lg sm:text-xl lg:text-2xl font-bold text-emerald-400">
-                      {{ formatPrice(selectedModel.price, selectedModel.currency) }}
-                    </div>
-                  </div>
-                </div>
+              <!-- Tags -->
+              <div class="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4" v-if="selectedModel.category || selectedModel.status">
+                <span v-if="selectedModel.category" class="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-700 text-slate-300 text-[11px] sm:text-xs rounded-lg">{{ selectedModel.category }}</span>
+                <span v-if="selectedModel.status" class="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-700 text-slate-300 text-[11px] sm:text-xs rounded-lg">{{ statusLabels[selectedModel.status] || selectedModel.status }}</span>
+              </div>
 
-                <!-- Tags -->
-                <div class="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4" v-if="selectedModel.category || selectedModel.status">
-                  <span v-if="selectedModel.category" class="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-700 text-slate-300 text-[11px] sm:text-xs rounded-lg">{{ selectedModel.category }}</span>
-                  <span v-if="selectedModel.status" class="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-700 text-slate-300 text-[11px] sm:text-xs rounded-lg">{{ statusLabels[selectedModel.status] || selectedModel.status }}</span>
-                </div>
-
-                <!-- Variant Picker -->
-                <div v-if="visibleVariants.length > 0" class="mb-4 sm:mb-6">
-                  <h3 class="text-xs sm:text-sm font-semibold text-white mb-2 sm:mb-3">Options</h3>
-                  <div class="flex flex-wrap gap-2">
-                    <button
-                      v-for="variant in visibleVariants"
-                      :key="variant"
-                      @click="selectVariant(variant)"
-                      class="group relative"
-                    >
-                      <div
-                        v-if="getVariantColor(variant)"
-                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 shadow-sm transition-transform active:scale-95"
-                        :class="currentVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-slate-600 hover:border-slate-500'"
-                        :style="{ backgroundColor: getVariantColor(variant) ?? undefined }"
-                        :title="variant"
-                      ></div>
-                      <div
-                        v-else
-                        class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border text-xs sm:text-sm font-medium transition-all active:scale-95"
-                        :class="currentVariant === variant
-                          ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
-                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-slate-600'"
-                      >
-                        {{ variant }}
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Description -->
-                <p v-if="selectedModel.description" class="text-slate-300 text-sm leading-relaxed mb-3 sm:mb-4">{{ selectedModel.description }}</p>
-                <div v-if="selectedModel.long_description" class="text-slate-400 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap mb-3 sm:mb-4">{{ selectedModel.long_description }}</div>
-
-                <!-- Specs -->
-                <div v-if="selectedModel.specifications && Object.keys(selectedModel.specifications).length > 0" class="mb-4 sm:mb-6">
-                  <h3 class="text-xs sm:text-sm font-semibold text-white mb-2 sm:mb-3">{{ $t('dashboard.models.edit.specifications') }}</h3>
-                  <div class="bg-slate-900/50 rounded-lg sm:rounded-xl overflow-hidden">
-                    <div v-for="(value, key) in selectedModel.specifications" :key="key" class="flex justify-between py-2 px-3 sm:py-2.5 sm:px-4 border-b border-slate-700/50 last:border-0">
-                      <span class="text-slate-400 text-xs sm:text-sm">{{ key }}</span>
-                      <span class="text-white text-xs sm:text-sm font-medium">{{ value }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- CTA -->
-                <div class="mt-auto pt-3 sm:pt-4">
+              <!-- Variant Picker -->
+              <div v-if="visibleVariants.length > 0" class="mb-4 sm:mb-6">
+                <h3 class="text-xs sm:text-sm font-semibold text-white mb-2 sm:mb-3">Options</h3>
+                <div class="flex flex-wrap gap-2">
                   <button
-                    v-if="!showContactForm"
-                    @click="showContactForm = true"
-                    class="w-full min-h-[48px] py-3 sm:py-3.5 bg-[var(--theme-color)] text-white rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity active:scale-[0.98]"
+                    v-for="variant in visibleVariants"
+                    :key="variant"
+                    @click="selectVariant(variant)"
+                    class="group relative"
                   >
-                    {{ $t('showroom.public.askQuestion') }}
+                    <div
+                      v-if="getVariantColor(variant)"
+                      class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 shadow-sm transition-transform active:scale-95"
+                      :class="currentVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-slate-600 hover:border-slate-500'"
+                      :style="{ backgroundColor: getVariantColor(variant) ?? undefined }"
+                      :title="variant"
+                    ></div>
+                    <div
+                      v-else
+                      class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border text-xs sm:text-sm font-medium transition-all active:scale-95"
+                      :class="currentVariant === variant
+                        ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
+                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-slate-600'"
+                    >
+                      {{ variant }}
+                    </div>
                   </button>
+                </div>
+              </div>
 
-                  <!-- Contact Form -->
-                  <div v-else class="bg-slate-900/50 p-3 sm:p-5 rounded-xl">
-                    <h3 class="text-sm sm:text-base font-semibold text-white mb-3 sm:mb-4">{{ $t('showroom.public.contact.title') }}</h3>
-                    <div class="space-y-2 sm:space-y-3">
-                      <input
-                        v-model="contactForm.name"
-                        :placeholder="$t('showroom.public.contact.name')"
-                        class="w-full bg-slate-800 border border-slate-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg text-sm outline-none focus:border-[var(--theme-color)] transition-colors"
-                      />
-                      <input
-                        v-model="contactForm.email"
-                        type="email"
-                        :placeholder="$t('showroom.public.contact.email')"
-                        class="w-full bg-slate-800 border border-slate-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg text-sm outline-none focus:border-[var(--theme-color)] transition-colors"
-                      />
-                      <textarea
-                        v-model="contactForm.message"
-                        rows="3"
-                        :placeholder="$t('showroom.public.contact.message')"
-                        class="w-full bg-slate-800 border border-slate-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg text-sm outline-none focus:border-[var(--theme-color)] transition-colors resize-none"
-                      />
-                      <div class="flex gap-2 sm:gap-3 pt-1">
-                        <button @click="showContactForm = false" class="flex-1 min-h-[44px] py-2.5 text-slate-400 text-sm font-medium hover:text-white transition-colors active:scale-95">
-                          {{ $t('showroom.public.contact.cancel') }}
-                        </button>
-                        <button @click="submitContact" :disabled="submitting" class="flex-1 min-h-[44px] py-2.5 bg-[var(--theme-color)] text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 active:scale-95">
-                          {{ submitting ? $t('showroom.public.contact.sending') : $t('showroom.public.contact.submit') }}
-                        </button>
-                      </div>
+              <!-- Description -->
+              <p v-if="selectedModel.description" class="text-slate-300 text-sm leading-relaxed mb-3 sm:mb-4">{{ selectedModel.description }}</p>
+              <div v-if="selectedModel.long_description" class="text-slate-400 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap mb-3 sm:mb-4">{{ selectedModel.long_description }}</div>
+
+              <!-- Specs -->
+              <div v-if="selectedModel.specifications && Object.keys(selectedModel.specifications).length > 0" class="mb-4 sm:mb-6">
+                <h3 class="text-xs sm:text-sm font-semibold text-white mb-2 sm:mb-3">{{ $t('dashboard.models.edit.specifications') }}</h3>
+                <div class="bg-slate-900/50 rounded-lg sm:rounded-xl overflow-hidden">
+                  <div v-for="(value, key) in selectedModel.specifications" :key="key" class="flex justify-between py-2 px-3 sm:py-2.5 sm:px-4 border-b border-slate-700/50 last:border-0">
+                    <span class="text-slate-400 text-xs sm:text-sm">{{ key }}</span>
+                    <span class="text-white text-xs sm:text-sm font-medium">{{ value }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CTA (Sticky) -->
+              <div class="mt-auto pt-3 sm:pt-4 sticky bottom-0 bg-slate-800/95 backdrop-blur-sm pb-2 sm:pb-0 z-10 border-t border-slate-700/50 sm:border-0">
+                <button
+                  v-if="!showContactForm"
+                  @click="showContactForm = true"
+                  class="w-full min-h-[56px] sm:min-h-[48px] py-3 sm:py-3.5 bg-[var(--theme-color)] text-white rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity active:scale-[0.98] shadow-lg shadow-[var(--theme-color)]/20"
+                >
+                  {{ $t('showroom.public.askQuestion') }}
+                </button>
+
+                <!-- Contact Form -->
+                <div v-else class="bg-slate-900/50 p-3 sm:p-5 rounded-xl">
+                  <h3 class="text-sm sm:text-base font-semibold text-white mb-3 sm:mb-4">{{ $t('showroom.public.contact.title') }}</h3>
+                  <div class="space-y-2 sm:space-y-3">
+                    <input
+                      v-model="contactForm.name"
+                      :placeholder="$t('showroom.public.contact.name')"
+                      class="w-full bg-slate-800 border border-slate-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg text-sm outline-none focus:border-[var(--theme-color)] transition-colors"
+                    />
+                    <input
+                      v-model="contactForm.email"
+                      type="email"
+                      :placeholder="$t('showroom.public.contact.email')"
+                      class="w-full bg-slate-800 border border-slate-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg text-sm outline-none focus:border-[var(--theme-color)] transition-colors"
+                    />
+                    <textarea
+                      v-model="contactForm.message"
+                      rows="3"
+                      :placeholder="$t('showroom.public.contact.message')"
+                      class="w-full bg-slate-800 border border-slate-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg text-sm outline-none focus:border-[var(--theme-color)] transition-colors resize-none"
+                    />
+                    <div class="flex gap-2 sm:gap-3 pt-1">
+                      <button @click="showContactForm = false" class="flex-1 min-h-[44px] py-2.5 text-slate-400 text-sm font-medium hover:text-white transition-colors active:scale-95">
+                        {{ $t('showroom.public.contact.cancel') }}
+                      </button>
+                      <button @click="submitContact" :disabled="submitting" class="flex-1 min-h-[44px] py-2.5 bg-[var(--theme-color)] text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 active:scale-95">
+                        {{ submitting ? $t('showroom.public.contact.sending') : $t('showroom.public.contact.submit') }}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -348,11 +334,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
 import IconAR from '~/components/icons/IconAR.vue'
 import ShowroomStudio from '~/components/showroom/ShowroomStudio.vue'
+import { register } from 'swiper/element/bundle'
+
+register()
 
 const props = defineProps<{
   showroom: any
@@ -390,7 +379,7 @@ const getModelImage = (model: any) => {
     const thumb = model.images.find((i: any) => i.is_thumbnail) || model.images[0]
     return `/storage/${thumb.file_path}`
   }
-  return null
+  return undefined
 }
 
 const mediaList = computed(() => {
@@ -406,13 +395,8 @@ const mediaList = computed(() => {
   return list
 })
 
-const nextSlide = () => {
-  currentSlide.value = currentSlide.value < mediaList.value.length - 1 ? currentSlide.value + 1 : 0
-}
-
-const prevSlide = () => {
-  currentSlide.value = currentSlide.value > 0 ? currentSlide.value - 1 : mediaList.value.length - 1
-}
+const nextSlide = () => {} // Removed custom logic, handled by swiper
+const prevSlide = () => {} // Removed custom logic
 
 const formatPrice = (price: any, currency: string) => {
   if (!price) return ''
@@ -499,9 +483,35 @@ const submitContact = async () => {
     submitting.value = false
   }
 }
+
+const triggerAR = () => {
+    const viewer = document.querySelector('model-viewer') as any
+    if (viewer) {
+        if (viewer.canActivateAR) {
+            viewer.activateAR()
+        } else {
+            toast.info(t('showroom.public.arNotSupported'))
+        }
+    }
+}
+
+const onSlideChange = (e: any) => {
+    // Optional
+}
 </script>
 
 <style scoped>
+/* Swiper Customization */
+swiper-container {
+  width: 100%;
+  height: 100%;
+}
+swiper-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Hide scrollbar for horizontal scroll */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -515,23 +525,22 @@ const submitContact = async () => {
 .modal-leave-active {
   transition: opacity 0.3s ease;
 }
-.modal-enter-active .relative,
-.modal-leave-active .relative {
-  transition: transform 0.3s ease, opacity 0.3s ease;
+.modal-enter-active > div:last-child,
+.modal-leave-active > div:last-child {
+  transition: transform 0.3s ease;
 }
 .modal-enter-from,
 .modal-leave-to {
   opacity: 0;
 }
-.modal-enter-from .relative {
+.modal-enter-from > div:last-child {
   transform: translateY(100%);
 }
 @media (min-width: 640px) {
-  .modal-enter-from .relative {
-    transform: scale(0.95);
+  .modal-enter-from > div:last-child {
+    transform: scale(0.95) translateY(20px);
   }
 }
-.modal-leave-to .relative {
-  opacity: 0;
-}
 </style>
+
+
