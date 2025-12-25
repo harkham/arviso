@@ -25,7 +25,7 @@
       </div>
 
       <!-- Tab Content -->
-      <div class="p-4">
+      <div class="p-5 sm:p-6">
         <!-- Profile Tab -->
         <div v-show="activeTab === 'profile'">
           <form @submit.prevent="updateProfile" class="space-y-4">
@@ -93,15 +93,15 @@
 
           <div :class="{ 'opacity-50 pointer-events-none': !localShowroomForm.showroom_enabled }">
             <!-- URL TYPE SECTION -->
-            <div class="mb-4 p-3 bg-slate-900/30 rounded-xl border border-white/5">
-              <label class="block text-xs font-medium text-white mb-2">🔗 Type d'URL</label>
+            <div class="mb-5 p-4 bg-slate-900/30 rounded-xl border border-white/5">
+              <label class="block text-sm font-medium text-white mb-3">🔗 Type d'URL</label>
               
               <!-- URL Type Toggle -->
-              <div class="grid grid-cols-3 gap-2 mb-3">
+              <div class="grid grid-cols-3 gap-3 mb-4">
                 <button
                   type="button"
                   @click="localShowroomForm.url_type = 'custom'"
-                  class="flex items-center justify-center gap-1.5 px-2 py-2.5 bg-slate-900/40 border rounded-lg text-[11px] transition-all"
+                  class="flex items-center justify-center gap-2 px-3 py-3 bg-slate-900/40 border rounded-lg text-sm transition-all"
                   :class="localShowroomForm.url_type === 'custom' ? 'border-indigo-500 bg-indigo-500/10 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5'"
                 >
                   <span>✏️</span>
@@ -110,7 +110,7 @@
                 <button
                   type="button"
                   @click="localShowroomForm.url_type = 'generated'"
-                  class="flex items-center justify-center gap-1.5 px-2 py-2.5 bg-slate-900/40 border rounded-lg text-[11px] transition-all"
+                  class="flex items-center justify-center gap-2 px-3 py-3 bg-slate-900/40 border rounded-lg text-sm transition-all"
                   :class="localShowroomForm.url_type === 'generated' ? 'border-indigo-500 bg-indigo-500/10 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5'"
                 >
                   <span>🔗</span>
@@ -125,7 +125,7 @@
                     user?.plan !== 'enterprise' ? 'opacity-70 cursor-not-allowed' : 'hover:bg-white/5'
                   ]"
                 >
-                  <span v-if="user?.plan !== 'enterprise'" class="absolute -top-1.5 -right-1.5 px-1 py-0.5 bg-amber-500 text-[7px] text-white font-bold rounded">ENTERPRISE</span>
+                  <span v-if="user?.plan !== 'enterprise'" class="absolute -top-2 -right-2 px-1.5 py-0.5 bg-amber-500 text-[8px] text-white font-bold rounded">ENTERPRISE</span>
                   <span>🌐</span>
                   <span>Domaine</span>
                 </button>
@@ -148,7 +148,7 @@
                 </div>
                 <!-- Standard custom URL -->
                 <div v-else class="flex items-center bg-slate-900/50 border rounded-lg px-2 transition-all focus-within:border-indigo-500" :class="slugStatus === 'taken' ? 'border-red-500/50' : 'border-white/10'">
-                  <span class="text-slate-500 text-xs">/showroom/</span>
+                  <span class="text-slate-500 text-sm">/showroom/</span>
                   <input
                     v-model="localShowroomForm.showroom_slug"
                     type="text"
@@ -172,11 +172,11 @@
               <!-- Generated URL Display -->
               <div v-else-if="localShowroomForm.url_type === 'generated'" class="p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
                 <div class="flex items-center gap-2 mb-1">
-                  <span class="text-indigo-400 text-xs font-bold">🔗 Lien unique généré</span>
+                  <span class="text-indigo-400 text-sm font-bold">🔗 Lien unique généré</span>
                 </div>
-                <div v-if="privateShowroomUrl" class="flex gap-1">
-                  <input type="text" :value="privateShowroomUrl" readonly class="flex-1 px-2 py-1.5 bg-black/20 border border-indigo-500/20 rounded text-slate-300 text-xs font-mono" />
-                  <button type="button" @click="copyPrivateLink" class="px-2 py-1.5 bg-indigo-500/20 text-indigo-400 rounded text-xs hover:bg-indigo-500/30">📋</button>
+                <div v-if="privateShowroomUrl" class="flex gap-2">
+                  <input type="text" :value="privateShowroomUrl" readonly class="flex-1 px-3 py-2 bg-black/20 border border-indigo-500/20 rounded-lg text-slate-300 text-sm font-mono" />
+                  <button type="button" @click="copyPrivateLink" class="px-3 py-2 bg-indigo-500/20 text-indigo-400 rounded-lg text-sm hover:bg-indigo-500/30">📋</button>
                 </div>
                 <p v-else class="text-slate-400 text-xs m-0">💡 Sauvegardez pour générer votre lien unique</p>
               </div>
@@ -230,19 +230,19 @@
               </div>
 
               <!-- Quick Actions -->
-              <div v-if="currentShowroomUrl" class="flex flex-wrap gap-2 mt-2">
-                <button type="button" @click="copyCurrentUrl" class="px-2 py-1 bg-white/10 rounded text-xs text-white hover:bg-white/20">📋 Copier</button>
-                <button type="button" @click="openShowroomQR" class="px-2 py-1 bg-white/10 rounded text-xs text-white hover:bg-white/20">📱 QR</button>
-                <a :href="currentShowroomUrl" target="_blank" class="px-2 py-1 bg-indigo-600 rounded text-xs text-white hover:bg-indigo-500 no-underline">🔗 Ouvrir</a>
+              <div v-if="currentShowroomUrl" class="flex flex-wrap gap-3 mt-4">
+                <button type="button" @click="copyCurrentUrl" class="px-3 py-2 bg-white/10 rounded-lg text-sm text-white hover:bg-white/20">📋 Copier</button>
+                <button type="button" @click="openShowroomQR" class="px-3 py-2 bg-white/10 rounded-lg text-sm text-white hover:bg-white/20">📱 QR Code</button>
+                <a :href="currentShowroomUrl" target="_blank" class="px-4 py-2 bg-indigo-600 rounded-lg text-sm text-white hover:bg-indigo-500 no-underline">🔗 Ouvrir le showroom</a>
               </div>
             </div>
 
             <!-- PASSWORD PROTECTION (Independent) -->
-            <div class="mb-4 p-3 bg-slate-900/30 rounded-xl border border-white/5">
+            <div class="mb-5 p-4 bg-slate-900/30 rounded-xl border border-white/5">
               <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span>🔑</span>
-                  <span class="text-xs font-medium text-white">Protection par mot de passe</span>
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">🔑</span>
+                  <span class="text-sm font-medium text-white">Protection par mot de passe</span>
                 </div>
                 <label class="relative inline-block w-9 h-5 cursor-pointer">
                   <input type="checkbox" v-model="localShowroomForm.password_enabled" class="peer sr-only" />
@@ -257,22 +257,22 @@
             </div>
 
             <!-- Appearance Grid -->
-            <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="grid grid-cols-3 gap-4 mb-5">
               <!-- Theme Color -->
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Couleur</label>
-                <div class="flex items-center gap-2 p-2 bg-slate-900/50 border border-white/10 rounded-lg">
-                  <input type="color" v-model="localShowroomForm.theme_color" class="w-6 h-6 rounded border-none cursor-pointer bg-transparent" />
-                  <span class="font-mono text-xs text-slate-400">{{ localShowroomForm.theme_color }}</span>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Couleur</label>
+                <div class="flex items-center gap-3 p-3 bg-slate-900/50 border border-white/10 rounded-lg">
+                  <input type="color" v-model="localShowroomForm.theme_color" class="w-8 h-8 rounded border-none cursor-pointer bg-transparent" />
+                  <span class="font-mono text-sm text-slate-400">{{ localShowroomForm.theme_color }}</span>
                 </div>
               </div>
               <!-- Intro Toggle -->
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Intro
-                  <span v-if="user?.plan === 'free'" class="px-1 py-0.5 bg-indigo-500 text-[7px] text-white rounded ml-1">PRO</span>
+                <label class="block text-sm font-medium text-slate-300 mb-2">Intro
+                  <span v-if="user?.plan === 'free'" class="px-1.5 py-0.5 bg-indigo-500 text-[8px] text-white rounded ml-1">PRO</span>
                 </label>
-                <div class="flex items-center gap-2 p-2 bg-slate-900/50 border border-white/10 rounded-lg h-[38px]">
-                  <span class="text-sm">🎬</span>
+                <div class="flex items-center gap-2 p-3 bg-slate-900/50 border border-white/10 rounded-lg h-[44px]">
+                  <span class="text-lg">🎬</span>
                   <label class="relative inline-block w-8 h-4 ml-auto" :class="user?.plan === 'free' ? 'opacity-50' : 'cursor-pointer'">
                     <input type="checkbox" v-model="localShowroomForm.showroom_intro_enabled" class="peer sr-only" :disabled="user?.plan === 'free'" />
                     <span class="absolute inset-0 bg-white/10 rounded-full transition-all peer-checked:bg-indigo-500"></span>
@@ -282,8 +282,8 @@
               </div>
               <!-- Banner -->
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Bannière</label>
-                <div class="border border-dashed border-white/10 rounded-lg overflow-hidden hover:border-indigo-500 transition-colors bg-white/[0.02] h-[38px]">
+                <label class="block text-sm font-medium text-slate-300 mb-2">Bannière</label>
+                <div class="border border-dashed border-white/10 rounded-lg overflow-hidden hover:border-indigo-500 transition-colors bg-white/[0.02] h-[44px]">
                   <div v-if="localShowroomForm.showroom_banner" class="relative group h-full">
                     <img :src="`/storage/${localShowroomForm.showroom_banner}`" alt="Banner" class="w-full h-full object-cover" />
                     <button type="button" @click="removeBanner" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/60 text-white hover:bg-red-500 flex items-center justify-center text-[10px]">✕</button>
@@ -297,23 +297,23 @@
               </div>
             </div>
 
-            <!-- Theme Selector - Compact Grid -->
-            <div class="mb-4">
-              <label class="block text-xs font-medium text-slate-300 mb-2">{{ $t('dashboard.settings.showroom.themeLabel') }}</label>
-              <div class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+            <!-- Theme Selector -->
+            <div class="mb-5">
+              <label class="block text-sm font-medium text-slate-300 mb-3">{{ $t('dashboard.settings.showroom.themeLabel') }}</label>
+              <div class="grid grid-cols-5 sm:grid-cols-9 gap-2">
                 <div
                   v-for="theme in themes"
                   :key="theme.id"
-                  class="relative flex flex-col items-center gap-0.5 p-1.5 bg-slate-900/40 border rounded-lg cursor-pointer transition-all hover:bg-white/5"
+                  class="relative flex flex-col items-center gap-1 p-2 bg-slate-900/40 border rounded-lg cursor-pointer transition-all hover:bg-white/5"
                   :class="[
                     localShowroomForm.showroom_theme === theme.id ? 'border-indigo-500 bg-indigo-500/10' : 'border-white/10',
                     isThemeLocked(theme.id) ? 'opacity-60' : ''
                   ]"
                   @click="selectTheme(theme.id)"
                 >
-                  <div v-if="isThemeLocked(theme.id)" class="absolute -top-1 -right-1 bg-indigo-500 text-white text-[6px] font-bold px-0.5 rounded">PRO</div>
-                  <span class="text-base">{{ theme.icon }}</span>
-                  <span class="text-[8px] text-slate-400 text-center leading-tight">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
+                  <div v-if="isThemeLocked(theme.id)" class="absolute -top-1.5 -right-1.5 bg-indigo-500 text-white text-[7px] font-bold px-1 rounded">PRO</div>
+                  <span class="text-lg">{{ theme.icon }}</span>
+                  <span class="text-[9px] text-slate-400 text-center leading-tight">{{ $t(`dashboard.settings.themes.${theme.id}.name`) }}</span>
                 </div>
               </div>
             </div>
@@ -401,12 +401,12 @@ const { t } = useI18n()
 const toast = useToast()
 const { fetchUser } = useAuth()
 
-// Tabs - Domain tab only visible for Enterprise
-const activeTab = ref('profile')
+// Tabs - Showroom first, Domain tab only visible for Enterprise
+const activeTab = ref('showroom')
 const tabs = computed(() => {
   const baseTabs = [
-    { id: 'profile', icon: '🏢', label: t('dashboard.settings.profile.title') },
-    { id: 'showroom', icon: '🎨', label: t('dashboard.settings.showroom.title') }
+    { id: 'showroom', icon: '🎨', label: t('dashboard.settings.showroom.title') },
+    { id: 'profile', icon: '🏢', label: t('dashboard.settings.profile.title') }
   ]
   // Only add domain tab for enterprise users
   if (props.user?.plan === 'enterprise') {

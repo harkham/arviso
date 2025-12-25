@@ -143,6 +143,7 @@ class User extends Authenticatable implements JWTSubject
             ],
             'plan' => $this->plan ?? 'free',
             'plan_name' => $limits['name'],
+            'max_file_size_mb' => $limits['max_file_size_mb'] ?? 5,
         ];
     }
 

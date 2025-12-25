@@ -27,6 +27,29 @@ class Model3DController extends Controller
             ], 403);
         }
 
+        // Check file size limit
+        $limits = $user->getPlanLimits();
+        $maxSizeMB = $limits['max_file_size_mb'] ?? 5;
+        $maxSizeBytes = $maxSizeMB * 1024 * 1024;
+
+        if ($request->hasFile('file') && $request->file('file')->getSize() > $maxSizeBytes) {
+            $fileSizeMB = round($request->file('file')->getSize() / 1024 / 1024, 1);
+            return response()->json([
+                'error' => 'Fichier trop volumineux',
+                'message' => "Le fichier GLB ({$fileSizeMB} MB) dépasse la limite de {$maxSizeMB} MB pour votre plan.",
+                'upgrade' => true
+            ], 413);
+        }
+
+        if ($request->hasFile('file_usdz') && $request->file('file_usdz')->getSize() > $maxSizeBytes) {
+            $fileSizeMB = round($request->file('file_usdz')->getSize() / 1024 / 1024, 1);
+            return response()->json([
+                'error' => 'Fichier trop volumineux',
+                'message' => "Le fichier USDZ ({$fileSizeMB} MB) dépasse la limite de {$maxSizeMB} MB pour votre plan.",
+                'upgrade' => true
+            ], 413);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'file' => 'nullable|file|mimes:glb,gltf,zip',
