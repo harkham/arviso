@@ -211,6 +211,7 @@
                           ar
                           ar-modes="scene-viewer quick-look webxr"
                           :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
+                          :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
                           class="w-full h-full"
                         >
                           <button slot="ar-button" class="absolute bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 min-h-[44px] px-5 py-3 bg-white text-slate-900 rounded-xl font-bold text-sm shadow-lg flex items-center gap-2 border border-slate-200 hover:shadow-xl transition-shadow active:scale-95">

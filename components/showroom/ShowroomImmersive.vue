@@ -71,7 +71,7 @@
                       interaction-prompt="auto"
                       class="w-full h-full"
                       :ar="activeModel.file_path ? true : false"
-                      ar-modes="webxr scene-viewer quick-look"
+                      ar-modes="scene-viewer quick-look webxr"
                       :ios-src="activeModel.usdz_file_path ? `/storage/${activeModel.usdz_file_path}` : undefined"
                     >
                       <!-- AR Button Slot -->
