@@ -227,7 +227,7 @@
 
                 <!-- Model Number Badge -->
                 <div class="absolute -top-0.5 -right-0.5 md:-top-1 md:-right-1 w-4 h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 bg-[var(--theme-color)] rounded-full flex items-center justify-center text-[8px] md:text-[10px] lg:text-xs font-bold text-white shadow-lg">
-                  {{ index + 1 }}
+                  {{ Number(index) + 1 }}
                 </div>
               </button>
             </div>
@@ -248,16 +248,51 @@
         </div>
       </div>
     </div>
+
+    <!-- Studio Mode -->
+    <Teleport to="body">
+      <Transition name="fade">
+        <ShowroomStudio
+          v-if="showStudio"
+          :showroom="showroom"
+          @close="showStudio = false"
+        />
+      </Transition>
+    </Teleport>
+
+    <!-- Floating Studio Toggle -->
+    <button
+         @click="showStudio = true"
+         class="fixed bottom-6 left-6 z-40 px-5 py-3 bg-[var(--theme-color)] text-black font-bold shadow-lg flex items-center gap-2 hover:scale-105 transition-transform"
+         v-if="!showStudio && !introActive"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 0 01-2-2v-6a2 0 012-2m14 0V9a2 0 00-2-2M5 11V9a2 0 012-2m0 0V5a2 0 012-2h6a2 0 012 2v2M7 7h10" />
+      </svg>
+      <span>Studio AR</span>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import ShowroomStudio from './ShowroomStudio.vue'
 
 const props = defineProps<{
   showroom: any
   slug: string
 }>()
+
+const activeModel = ref<any>(props.showroom.models?.[0] || null)
+const introActive = ref(true) // Start with intro
+const showContact = ref(false)
+const showInfo = ref(false) // Mobile info panel
+const showStudio = ref(false)
+
+const contactForm = ref({
+  email: '',
+  message: ''
+})
 
 // Theme color handling
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
@@ -273,7 +308,6 @@ const themeColorRgb = computed(() => {
 
 // Models
 const filteredModels = computed(() => props.showroom?.models || [])
-const activeModel = ref<any>(null)
 const currentModelIndex = computed(() =>
   filteredModels.value.findIndex((m: any) => m.id === activeModel.value?.id)
 )

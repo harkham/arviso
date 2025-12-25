@@ -317,6 +317,29 @@
         </div>
       </Transition>
     </Teleport>
+
+    <!-- Studio Mode -->
+    <Teleport to="body">
+      <Transition name="fade">
+        <ShowroomStudio
+          v-if="showStudio"
+          :showroom="showroom"
+          @close="showStudio = false"
+        />
+      </Transition>
+    </Teleport>
+
+    <!-- Floating Studio Toggle -->
+    <button
+         @click="showStudio = true"
+         class="fixed bottom-6 left-6 z-40 px-5 py-3 bg-[var(--theme-color)] text-white rounded-full font-bold shadow-lg flex items-center gap-2 hover:scale-105 transition-transform"
+         v-if="!showStudio"
+    >
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+      </svg>
+      <span>Studio AR</span>
+    </button>
   </div>
 </template>
 
@@ -325,6 +348,7 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
 import IconAR from '~/components/icons/IconAR.vue'
+import ShowroomStudio from '~/components/showroom/ShowroomStudio.vue'
 
 const props = defineProps<{
   showroom: any
@@ -334,11 +358,15 @@ const props = defineProps<{
 const { t } = useI18n()
 const toast = useToast()
 
+// State
 const selectedCollection = ref<number | null>(null)
+const searchQuery = ref('')
 const selectedModel = ref<any>(null)
+const currentSlide = ref(0)
+const showList = ref(true) // Helper specifically for this layout
+const showStudio = ref(false)
 const showContactForm = ref(false)
 const submitting = ref(false)
-const currentSlide = ref(0)
 const contactForm = ref({
   name: '',
   email: '',
@@ -360,7 +388,7 @@ const getModelImage = (model: any) => {
     const thumb = model.images.find((i: any) => i.is_thumbnail) || model.images[0]
     return `/storage/${thumb.file_path}`
   }
-  return null
+  return undefined
 }
 
 const mediaList = computed(() => {

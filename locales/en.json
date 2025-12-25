@@ -532,7 +532,10 @@
         "currentPlan": "Current plan",
         "popular": "Most popular",
         "choosePlan": "Choose this plan",
+        "monthly": "Monthly",
+        "yearly": "Yearly",
         "perMonth": "/month",
+        "perYear": "/year",
         "cta": {
             "free": "Start for free",
             "pro": "Subscribe",
