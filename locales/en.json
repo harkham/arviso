@@ -452,7 +452,8 @@
                 "lockScaleHelp": "Prevents resizing in augmented reality",
                 "category": "Category",
                 "specs": "Specifications",
-                "currency": "Currency"
+                "currency": "Currency",
+                "price": "Price"
             },
             "conversion": {
                 "start": "Converting to {format}...",

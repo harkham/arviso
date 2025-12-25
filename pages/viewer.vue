@@ -28,17 +28,15 @@ onMounted(async () => {
             })
             userModels.value = data.value as any[] || []
 
-            // Auto-select model from query param
+            // Only auto-select model if modelId is provided in query param
             const modelId = route.query.modelId
             if (modelId) {
                 const targetModel = userModels.value.find((m: any) => m.id == modelId)
                 if (targetModel) {
                     selectModel(targetModel)
                 }
-            } else if (userModels.value.length > 0) {
-                // Select first model if none specified
-                selectModel(userModels.value[0])
             }
+            // Otherwise, wait for user to select a model from the list
         } catch (e) {
             console.error('Failed to fetch models', e)
         } finally {

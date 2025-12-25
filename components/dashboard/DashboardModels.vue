@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 border-b border-white/10 pb-4">
       <h2 class="text-xl font-bold text-white">{{ $t('dashboard.models.title') }}</h2>
 
-      <!-- Search + View Toggle + Viewer Button -->
+      <!-- Search + Viewer Button -->
       <div class="flex items-center gap-3 w-full sm:w-auto">
         <!-- Search -->
         <div class="relative flex-1 sm:flex-initial">
@@ -15,30 +15,6 @@
             :placeholder="$t('common.search')"
             class="w-full sm:w-56 pl-9 pr-4 py-2 bg-slate-900/50 border border-white/10 rounded-lg text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
           />
-        </div>
-
-        <!-- View Toggle -->
-        <div class="flex items-center bg-slate-900/50 border border-white/10 rounded-lg p-1">
-          <button
-            @click="viewMode = 'table'"
-            class="p-2 rounded transition-colors"
-            :class="viewMode === 'table' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'"
-            :title="$t('dashboard.models.viewTable')"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-            </svg>
-          </button>
-          <button
-            @click="viewMode = 'grid'"
-            class="p-2 rounded transition-colors"
-            :class="viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'"
-            :title="$t('dashboard.models.viewGrid')"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-          </button>
         </div>
 
         <!-- Open Viewer Button -->
@@ -154,7 +130,7 @@
     </div>
 
     <!-- TABLE VIEW -->
-    <div v-if="viewMode === 'table'" class="bg-slate-900/30 border border-white/10 rounded-xl overflow-hidden">
+    <div class="bg-slate-900/30 border border-white/10 rounded-xl overflow-hidden">
       <!-- Desktop Table -->
       <table class="hidden lg:table w-full text-left">
         <thead class="bg-slate-900/50 border-b border-white/10">
@@ -357,88 +333,6 @@
       </div>
     </div>
 
-    <!-- GRID VIEW -->
-    <div v-if="viewMode === 'grid'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      <div
-        v-for="model in filteredModels"
-        :key="model.id"
-        class="group bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-black/20 hover:border-white/20"
-      >
-        <!-- Preview -->
-        <div class="h-[220px] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.1)_0%,rgba(0,0,0,0.2)_100%)] relative">
-          <ClientOnly>
-            <model-viewer
-              :src="`/storage/${model.file_path}`"
-              camera-orbit="45deg 55deg 2.5m"
-              disable-zoom
-              disable-pan
-              disable-tap
-              interaction-prompt="none"
-              loading="lazy"
-              class="w-full h-full"
-            ></model-viewer>
-          </ClientOnly>
-
-          <!-- Status Dots -->
-          <div class="absolute top-3 left-3 flex gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50" v-if="model.file_path" title="Android (GLB)"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-lg shadow-blue-500/50" v-if="model.usdz_path" title="iOS (USDZ)"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shadow-lg shadow-amber-500/50" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'" title="Conversion en cours"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-lg shadow-red-500/50" v-if="model.conversion_status === 'failed'" title="Erreur conversion"></span>
-          </div>
-
-          <!-- Hover Actions -->
-          <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-[2px] flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <button @click="$emit('open-qr', model)" class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:scale-110 transition-transform shadow-lg" title="QR Code">📱</button>
-            <button @click="openEditModal(model)" class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:scale-110 transition-transform shadow-lg" title="Modifier">✏️</button>
-            <NuxtLink :to="`/viewer?modelId=${model.id}`" class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:scale-110 transition-transform shadow-lg no-underline" title="Voir en AR">👁️</NuxtLink>
-            <button @click="deleteModel(model)" class="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-lg" title="Supprimer">🗑️</button>
-          </div>
-        </div>
-
-        <!-- Info -->
-        <div class="p-4">
-          <div class="flex justify-between items-start mb-2">
-            <h4 class="m-0 text-base font-semibold text-white whitespace-nowrap overflow-hidden text-ellipsis max-w-[140px]">{{ model.name }}</h4>
-            <select
-              :value="model.visibility || 'private'"
-              @change="updateVisibility(model, ($event.target as HTMLSelectElement).value)"
-              class="bg-transparent border-none text-sm cursor-pointer outline-none text-white p-0 hover:bg-white/10 rounded"
-            >
-              <option value="private">🔒</option>
-              <option value="public">🌐</option>
-              <option value="featured">⭐</option>
-            </select>
-          </div>
-          <p class="text-xs text-slate-400 mb-3 whitespace-nowrap overflow-hidden text-ellipsis" v-if="model.description">{{ model.description }}</p>
-
-          <div class="flex justify-between items-center text-xs">
-            <span v-if="model.price" class="font-bold text-indigo-400">{{ formatPrice(model.price, model.currency || 'EUR') }}</span>
-            <span v-if="model.category" class="bg-white/10 px-2 py-0.5 rounded text-slate-300">{{ model.category }}</span>
-
-            <!-- Convert Button (subtle) -->
-            <button
-              v-if="(model.file_path && !model.usdz_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing') ||
-                    (model.usdz_path && !model.file_path && model.conversion_status !== 'pending' && model.conversion_status !== 'processing')"
-              @click="convertModel(model)"
-              class="px-2 py-1 bg-transparent border border-white/20 rounded text-[10px] text-slate-400 hover:text-indigo-400 hover:border-indigo-400 transition-colors ml-auto"
-            >
-              🔄 {{ model.file_path ? 'iOS' : 'Android' }}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Empty State Grid -->
-      <div v-if="filteredModels.length === 0" class="col-span-full py-16 text-center text-slate-400">
-        <span class="text-5xl block mb-4 opacity-50">📦</span>
-        <h3 class="text-xl font-medium mb-1">{{ $t('dashboard.models.empty.title') }}</h3>
-        <p v-if="selectedCollection">{{ $t('dashboard.models.empty.collection') }}</p>
-        <p v-else-if="searchQuery">{{ $t('dashboard.models.empty.search') }}</p>
-        <p v-else>{{ $t('dashboard.models.empty.subtitle') }}</p>
-      </div>
-    </div>
-
     <!-- Edit Modal Component -->
     <DashboardModelEditModal 
       :show="showEditModal"
@@ -479,7 +373,6 @@ const showAddCollection = ref(false)
 const newCollectionName = ref('')
 
 // View State
-const viewMode = ref<'table' | 'grid'>('table')
 const searchQuery = ref('')
 
 // Edit Modal State

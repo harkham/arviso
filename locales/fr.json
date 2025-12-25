@@ -452,7 +452,8 @@
                 "lockScaleHelp": "Empêche le redimensionnement en réalité augmentée",
                 "category": "Catégorie",
                 "specs": "Spécifications",
-                "currency": "Devise"
+                "currency": "Devise",
+                "price": "Prix"
             },
             "conversion": {
                 "start": "Conversion vers {format} en cours...",
