@@ -416,7 +416,8 @@
                 "available": "Disponible",
                 "outOfStock": "Rupture de stock",
                 "comingSoon": "Bientôt",
-                "discontinued": "Arrêté"
+                "discontinued": "Arrêté",
+                "label": "Statut"
             },
             "edit": {
                 "title": "Modifier le modèle",
@@ -436,7 +437,8 @@
                 "lockScale": "Verrouiller l'échelle",
                 "lockScaleHelp": "Empêche le redimensionnement en réalité augmentée",
                 "category": "Catégorie",
-                "specs": "Spécifications"
+                "specs": "Spécifications",
+                "currency": "Devise"
             },
             "conversion": {
                 "start": "Conversion vers {format} en cours...",
@@ -545,6 +547,7 @@
             "pro": "S'abonner",
             "enterprise": "S'abonner"
         },
+        "price": "Prix",
         "features": {
             "models": "modèles 3D",
             "arViews": "vues AR/mois",
@@ -636,6 +639,10 @@
             "requestInfo": "Demander des informations",
             "contactSubtitle": "Nous serions ravis d'échanger avec vous"
         }
+    },
+    "cookies": {
+        "message": "Nous utilisons des cookies essentiels pour assurer le bon fonctionnement du site et analyser votre expérience de manière anonyme. Aucune donnée personnelle n'est stockée.",
+        "accept": "Accepter"
     },
     "viewer": {
         "loading": "Chargement du modèle...",

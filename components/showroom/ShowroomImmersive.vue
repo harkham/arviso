@@ -74,6 +74,7 @@
                       :ar="activeModel.file_path ? true : false"
                       ar-modes="scene-viewer quick-look webxr"
                       :ios-src="activeModel.usdz_file_path ? `/storage/${activeModel.usdz_file_path}` : undefined"
+                      :data-model-id="activeModel.id"
                       @load="onModelLoad"
                     >
                       <!-- AR Button Slot -->
@@ -406,7 +407,6 @@ const formatPrice = (price: any, currency: string) => {
 
 // AR functionality
 const openAR = (model: any) => {
-  // Fallback AR logic - can be enhanced with custom AR modal
   console.log('Opening AR for:', model.name)
 
   // If model-viewer AR button exists, trigger it

@@ -212,6 +212,7 @@
                         :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
                         :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
                         style="width: 100%; height: 100%; min-height: 40vh;"
+                        :data-model-id="selectedModel.id"
                       >
                       </model-viewer>
                     </ClientOnly>
@@ -244,6 +245,7 @@
                     :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
                     :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
                     style="width: 100%; height: 100%; min-height: 40vh;"
+                    :data-model-id="selectedModel.id"
                   >
                   </model-viewer>
                 </ClientOnly>
@@ -510,7 +512,7 @@ const onSlideChange = (e: any) => {
   // Optional: track slide changes
 }
 
-const triggerAR = () => {
+const triggerAR = async () => {
   const viewer = document.querySelector('.fixed model-viewer') as any
   if (viewer && typeof viewer.activateAR === 'function') {
     viewer.activateAR()

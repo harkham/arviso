@@ -252,6 +252,7 @@
                           camera-controls
                           auto-rotate
                           class="w-full h-full"
+                          :data-model-id="selectedModel.id"
                         >
                           <button
                             slot="ar-button"
@@ -556,7 +557,7 @@ const mediaList = computed(() => {
 
 // Helper functions
 const getThumbnailImage = (model: any) => {
-  if (!model.images || model.images.length === 0) return null
+  if (!model.images || model.images.length === 0) return undefined
 
   const thumbnail = model.images.find((i: any) => i.is_thumbnail)
   if (thumbnail) {
@@ -623,6 +624,9 @@ const handleCommentSubmit = (event: KeyboardEvent) => {
     target.value = ''
   }
 }
+
+
+
 
 // Cleanup on unmount
 import { onUnmounted } from 'vue'

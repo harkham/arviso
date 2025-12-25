@@ -709,6 +709,18 @@ async function startAR() {
     // Start AR render loop
     renderer.setAnimationLoop(renderAR)
 
+    // Track AR Activation
+    if (selectedModel.value) {
+      $fetch('/api/track/event', {
+        method: 'POST',
+        body: {
+          event_type: 'ar_activation',
+          model_id: selectedModel.value.id,
+          metadata: { theme: 'studio' }
+        }
+      }).catch(err => console.error('Failed to track AR event', err))
+    }
+
     // Listen for session end
     session.addEventListener('end', () => {
       arSession.value = false

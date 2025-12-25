@@ -38,6 +38,15 @@ class AnalyticsController extends Controller
         // Geo Detection (Cloudflare or Basic)
         $country = $request->header('CF-IPCountry'); // Cloudflare
         $city = $request->header('CF-IPCity'); // Cloudflare (Enterprise usually)
+
+        // Localhost / Dev Environment Fallback
+        if (!$country) {
+            $ip = $request->ip();
+            if ($ip === '127.0.0.1' || $ip === '::1') {
+                $country = 'FR'; // Default to France for local testing
+                $city = 'Paris';
+            }
+        }
         
         // Referrer Domain
         $referrer = $request->header('Referer');

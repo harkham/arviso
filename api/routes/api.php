@@ -74,6 +74,7 @@ Route::group([
 // Public routes (no auth required)
 Route::get('showroom/{slug}', [App\Http\Controllers\ShowroomController::class, 'show']);
 Route::post('showroom/{slug}/contact', [App\Http\Controllers\LeadsController::class, 'store']);
+Route::post('track/event', [App\Http\Controllers\AnalyticsController::class, 'trackEvent']);
 Route::post('track/{modelId}', [App\Http\Controllers\AnalyticsController::class, 'trackView']);
 
 // Private showroom access (no auth, but requires token)

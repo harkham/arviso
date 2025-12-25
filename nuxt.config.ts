@@ -21,12 +21,15 @@ export default defineNuxtConfig({
     ],
     lazy: true,
     langDir: '../locales',
-    defaultLocale: 'fr',
+    defaultLocale: 'en',
+    fallbackLocale: 'en',
     strategy: 'no_prefix',
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'i18n_redirected',
-      redirectOn: 'root'
+      redirectOn: 'root',
+      alwaysRedirect: true,
+      fallbackLocale: 'en'
     }
   },
   vue: {

@@ -170,6 +170,7 @@
                             :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
                             :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
                             class="w-full h-full"
+                            :data-model-id="selectedModel.id"
                             @load="onModelLoad"
                           >
                           </model-viewer>
@@ -485,7 +486,7 @@ const submitContact = async () => {
   }
 }
 
-const triggerAR = () => {
+const triggerAR = async () => {
     // Target the model-viewer inside the modal (not thumbnails)
     const viewer = document.querySelector('.fixed model-viewer') as any
     if (viewer && typeof viewer.activateAR === 'function') {

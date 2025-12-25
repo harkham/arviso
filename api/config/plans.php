@@ -54,7 +54,7 @@ return [
         'features' => [
             ['key' => 'pricing.features.models', 'value' => 25],
             ['key' => 'pricing.features.arViews', 'value' => '10 000'],
-            ['key' => 'pricing.features.collections', 'value' => 10],
+            ['key' => 'pricing.features.collections', 'value' => 'pricing.features.unlimited'],
             ['key' => 'pricing.features.customDomain'],
             ['key' => 'pricing.features.fullAnalytics'],
             ['key' => 'pricing.features.emailSupport'],
@@ -65,7 +65,7 @@ return [
         'limits' => [
             'models' => 25,
             'views' => 10000,
-            'collections' => 10,
+            'collections' => 999999,
             'analytics' => 'full',
             'custom_domain' => true,
             'no_branding' => true,

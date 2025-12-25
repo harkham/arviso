@@ -416,7 +416,8 @@
                 "available": "Available",
                 "outOfStock": "Out of Stock",
                 "comingSoon": "Coming Soon",
-                "discontinued": "Discontinued"
+                "discontinued": "Discontinued",
+                "label": "Status"
             },
             "edit": {
                 "title": "Edit Model",
@@ -434,7 +435,10 @@
                 "save": "Save",
                 "arOptions": "AR Options",
                 "lockScale": "Lock Scale",
-                "lockScaleHelp": "Prevents resizing in augmented reality"
+                "lockScaleHelp": "Prevents resizing in augmented reality",
+                "category": "Category",
+                "specs": "Specifications",
+                "currency": "Currency"
             },
             "conversion": {
                 "start": "Converting to {format}...",
@@ -541,6 +545,7 @@
             "pro": "Subscribe",
             "enterprise": "Subscribe"
         },
+        "price": "Price",
         "features": {
             "models": "3D models",
             "arViews": "AR views/month",
@@ -554,6 +559,8 @@
             "emailSupport": "Priority email support",
             "communitySupport": "Community support",
             "apiAccess": "API access",
+            "unlimited": "Unlimited",
+            "collections": "collection(s)",
             "noCustomDomain": "No custom domain",
             "arvisoBranding": "ARVISO branding",
             "noBranding": "No ARVISO branding",
@@ -631,6 +638,10 @@
             "requestInfo": "Request Information",
             "contactSubtitle": "We'd love to hear from you"
         }
+    },
+    "cookies": {
+        "message": "We use essential cookies to ensure the site functions properly and to analyze your experience anonymously. No personal data is stored.",
+        "accept": "Accept"
     },
     "viewer": {
         "loading": "Loading model...",

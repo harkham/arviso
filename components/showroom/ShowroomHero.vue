@@ -256,11 +256,11 @@
                         interaction-prompt="auto"
                         camera-orbit="30deg 75deg 150%"
                         class="w-full h-full"
+                        :data-model-id="selectedModel.id"
                       >
                         <button
                           slot="ar-button"
                           class="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-slate-800 rounded-full text-sm sm:text-base font-bold cursor-pointer shadow-xl transition-all duration-300 flex items-center gap-2 hover:scale-105 active:scale-95"
-                          @click="trackAR"
                         >
                           <IconAR class="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-color)]" />
                           {{ $t('showroom.public.viewAR') }}
@@ -297,11 +297,11 @@
                   interaction-prompt="auto"
                   camera-orbit="30deg 75deg 150%"
                   class="w-full h-full"
+                  :data-model-id="selectedModel.id"
                 >
                   <button
                     slot="ar-button"
                     class="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-slate-800 rounded-full text-sm sm:text-base font-bold cursor-pointer shadow-xl transition-all duration-300 flex items-center gap-2 hover:scale-105 active:scale-95"
-                    @click="trackAR"
                   >
                     <IconAR class="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-color)]" />
                     {{ $t('showroom.public.viewAR') }}
@@ -555,16 +555,12 @@ const cancelContactForm = () => {
 
 const handleContactSubmit = async () => {
   if (!contactForm.value.name || !contactForm.value.email || !contactForm.value.message) {
-    toast.add({
-      title: t('common.error') || 'Error',
-      description: t('showroom.public.contact.fillAllFields') || 'Please fill in all fields',
-      color: 'red'
-    })
+    toast.error(t('showroom.public.contact.fillAllFields') || 'Please fill in all fields')
     return
   }
 
   try {
-    await useApi('/api/showrooms/contact', {
+    await $fetch('/api/showrooms/contact', {
       method: 'POST',
       body: {
         showroom_slug: props.slug,
@@ -575,38 +571,16 @@ const handleContactSubmit = async () => {
       }
     })
 
-    toast.add({
-      title: t('common.success') || 'Success',
-      description: t('showroom.public.contact.success') || 'Your message has been sent successfully',
-      color: 'green'
-    })
+    toast.success(t('showroom.public.contact.success') || 'Your message has been sent successfully')
 
     cancelContactForm()
   } catch (error) {
     console.error('Contact form error:', error)
-    toast.add({
-      title: t('common.error') || 'Error',
-      description: t('showroom.public.contact.error') || 'An error occurred. Please try again.',
-      color: 'red'
-    })
+    toast.error(t('showroom.public.contact.error') || 'An error occurred. Please try again.')
   }
 }
 
-const trackAR = async () => {
-  if (!selectedModel.value) return
-  try {
-    await useApi('/api/track/event', {
-      method: 'POST',
-      body: {
-        event_type: 'ar_activation',
-        model_id: selectedModel.value.id,
-        metadata: { theme: 'hero' }
-      }
-    })
-  } catch (e) {
-    console.error('AR Tracking failed', e)
-  }
-}
+
 
 // Cleanup on unmount
 onUnmounted(() => {
@@ -665,6 +639,7 @@ button {
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

@@ -345,7 +345,13 @@
                      auto-rotate
                      autoplay
                      class="w-full h-full"
-                   ></model-viewer>
+                     :data-model-id="activeModel.id"
+                   >
+                     <button slot="ar-button" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm px-6 py-2.5 rounded-full shadow-lg font-bold text-sm text-gray-900 flex items-center gap-2 hover:scale-105 transition-transform border border-gray-200">
+                       <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
+                       {{ $t('showroom.public.viewAR') }}
+                     </button>
+                   </model-viewer>
                 </ClientOnly>
               </div>
             </div>
@@ -372,7 +378,13 @@
                auto-rotate
                autoplay
                class="w-full h-full"
-             ></model-viewer>
+               :data-model-id="activeModel.id"
+             >
+               <button slot="ar-button" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm px-6 py-2.5 rounded-full shadow-lg font-bold text-sm text-gray-900 flex items-center gap-2 hover:scale-105 transition-transform border border-gray-200">
+                 <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
+                 {{ $t('showroom.public.viewAR') }}
+               </button>
+             </model-viewer>
            </ClientOnly>
         </div>
 
@@ -553,6 +565,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IconAR from '~/components/icons/IconAR.vue'
 
 const props = defineProps<{ showroom: any, slug: string }>()
 const { t } = useI18n()
@@ -563,7 +576,7 @@ const statusLabels = computed(() => ({
   out_of_stock: t('dashboard.models.status.outOfStock'),
   coming_soon: t('dashboard.models.status.comingSoon'),
   discontinued: t('dashboard.models.status.discontinued')
-}))
+} as Record<string, string>))
 
 // State
 const searchQuery = ref('')
@@ -630,6 +643,8 @@ const closeDetailPanel = () => {
   activeModel.value = null
   currentSlide.value = 0
 }
+
+
 
 const openContactModal = (model?: any) => {
   contactModel.value = model || null
@@ -709,6 +724,7 @@ watch(activeModel, () => {
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
