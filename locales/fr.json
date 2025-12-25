@@ -21,7 +21,8 @@
         "name": "Nom",
         "confirmPassword": "Confirmer le mot de passe",
         "all": "Tout",
-        "browse": "Parcourir"
+        "browse": "Parcourir",
+        "search": "Rechercher..."
     },
     "header": {
         "profile": "Mon Profil",
@@ -188,7 +189,8 @@
             "products": "Produits",
             "stats": "Statistiques",
             "settings": "Configuration",
-            "showroom": "Showroom"
+            "showroom": "Showroom",
+            "categories": "Catégories"
         },
         "stats": {
             "models": "Modèles 3D",
@@ -389,6 +391,16 @@
         },
         "models": {
             "title": "Vos Modèles 3D",
+            "viewTable": "Vue tableau",
+            "viewGrid": "Vue grille",
+            "platforms": "Plateformes",
+            "visibility": "Visibilité",
+            "convert": "Convertir en",
+            "visibilityOptions": {
+                "private": "Privé",
+                "public": "Public",
+                "featured": "Mis en avant"
+            },
             "upload": {
                 "title": "Glissez votre fichier ici",
                 "subtitle": "ou cliquez pour parcourir (GLB, GLTF)",
@@ -401,7 +413,8 @@
             "empty": {
                 "title": "Aucun modèle trouvé",
                 "collection": "Cette collection est vide",
-                "subtitle": "Commencez par uploader votre premier modèle 3D !"
+                "subtitle": "Commencez par uploader votre premier modèle 3D !",
+                "search": "Aucun résultat pour cette recherche"
             },
             "view": "Voir",
             "viewAR": "Voir en AR",
@@ -591,6 +604,7 @@
             "goHome": "Retour à l'accueil",
             "defaultTitle": "Showroom Arviso",
             "defaultSubtitle": "Créez votre propre showroom AR sur arviso.com",
+            "downloadCatalog": "Télécharger le catalogue",
             "models": {
                 "empty": "Aucun modèle disponible pour le moment.",
                 "featured": "En vedette"

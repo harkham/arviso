@@ -21,7 +21,8 @@
         "name": "Name",
         "confirmPassword": "Confirm password",
         "all": "All",
-        "browse": "Browse"
+        "browse": "Browse",
+        "search": "Search..."
     },
     "header": {
         "profile": "My Profile",
@@ -188,7 +189,8 @@
             "products": "Products",
             "stats": "Stats",
             "settings": "Configuration",
-            "showroom": "Showroom"
+            "showroom": "Showroom",
+            "categories": "Categories"
         },
         "stats": {
             "models": "3D Models",
@@ -389,6 +391,16 @@
         },
         "models": {
             "title": "Your 3D Models",
+            "viewTable": "Table view",
+            "viewGrid": "Grid view",
+            "platforms": "Platforms",
+            "visibility": "Visibility",
+            "convert": "Convert to",
+            "visibilityOptions": {
+                "private": "Private",
+                "public": "Public",
+                "featured": "Featured"
+            },
             "upload": {
                 "title": "Drop your file here",
                 "subtitle": "or click to browse (GLB, GLTF)",
@@ -401,7 +413,8 @@
             "empty": {
                 "title": "No models found",
                 "collection": "This collection is empty",
-                "subtitle": "Start by uploading your first 3D model!"
+                "subtitle": "Start by uploading your first 3D model!",
+                "search": "No results for this search"
             },
             "view": "View",
             "viewAR": "View in AR",
@@ -589,6 +602,7 @@
             "goHome": "Go Home",
             "defaultTitle": "Arviso Showroom",
             "defaultSubtitle": "Create your own AR showroom on arviso.com",
+            "downloadCatalog": "Download Catalog",
             "models": {
                 "empty": "No models available yet.",
                 "featured": "Featured"
