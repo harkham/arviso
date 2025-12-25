@@ -106,7 +106,13 @@ class User extends Authenticatable implements JWTSubject
     public function getPlanLimits(): array
     {
         $plan = $this->plan ?? 'free';
-        return config("plans.{$plan}", config('plans.free'));
+        $planConfig = config("plans.{$plan}", config('plans.free'));
+
+        // Return limits with plan name for compatibility
+        $limits = $planConfig['limits'] ?? [];
+        $limits['name'] = $planConfig['name_key'] ?? $plan;
+
+        return $limits;
     }
 
     public function canUploadModel(): bool

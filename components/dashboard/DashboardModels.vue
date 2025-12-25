@@ -263,7 +263,7 @@ const uploadModel = async () => {
   uploading.value = true
   
   const formData = new FormData()
-  formData.append('model_file', modelFile.value)
+  formData.append('file', modelFile.value)
   formData.append('name', modelName.value)
   if (modelDesc.value) formData.append('description', modelDesc.value)
 
