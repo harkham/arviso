@@ -92,63 +92,106 @@
           </div>
 
           <div :class="{ 'opacity-50 pointer-events-none': !localShowroomForm.showroom_enabled }">
-            <!-- Visibility -->
-            <div class="mb-4">
-              <label class="block text-xs font-medium text-slate-300 mb-2">{{ $t('dashboard.settings.showroom.visibility') }}</label>
-              <div class="grid grid-cols-3 gap-2">
+            <!-- URL TYPE SECTION -->
+            <div class="mb-4 p-3 bg-slate-900/30 rounded-xl border border-white/5">
+              <label class="block text-xs font-medium text-white mb-2">🔗 Type d'URL</label>
+              
+              <!-- URL Type Toggle -->
+              <div class="grid grid-cols-2 gap-2 mb-3">
                 <button
-                  v-for="vis in ['public', 'private', 'password']"
-                  :key="vis"
                   type="button"
-                  @click="localShowroomForm.showroom_visibility = vis"
-                  class="flex items-center justify-center gap-1.5 px-2 py-2 bg-slate-900/40 border rounded-lg text-xs transition-all"
-                  :class="localShowroomForm.showroom_visibility === vis ? 'border-indigo-500 bg-indigo-500/10 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5'"
+                  @click="localShowroomForm.url_type = 'custom'"
+                  class="flex items-center justify-center gap-2 px-3 py-2.5 bg-slate-900/40 border rounded-lg text-xs transition-all"
+                  :class="localShowroomForm.url_type === 'custom' ? 'border-indigo-500 bg-indigo-500/10 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5'"
                 >
-                  <span>{{ vis === 'public' ? '🌍' : vis === 'private' ? '🔒' : '🔑' }}</span>
-                  <span class="hidden sm:inline">{{ $t(`dashboard.settings.showroom.${vis}`) }}</span>
+                  <span>✏️</span>
+                  <span>URL personnalisée</span>
+                </button>
+                <button
+                  type="button"
+                  @click="localShowroomForm.url_type = 'generated'"
+                  class="flex items-center justify-center gap-2 px-3 py-2.5 bg-slate-900/40 border rounded-lg text-xs transition-all"
+                  :class="localShowroomForm.url_type === 'generated' ? 'border-indigo-500 bg-indigo-500/10 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5'"
+                >
+                  <span>🔗</span>
+                  <span>URL unique générée</span>
                 </button>
               </div>
-            </div>
 
-            <!-- URL (Public) -->
-            <div v-if="localShowroomForm.showroom_visibility === 'public'" class="mb-4">
-              <label class="block text-xs font-medium text-slate-300 mb-1">{{ $t('dashboard.settings.showroom.urlLabel') }}</label>
-              <div class="flex items-center bg-slate-900/50 border rounded-lg px-2 transition-all focus-within:border-indigo-500" :class="slugStatus === 'taken' ? 'border-red-500/50' : 'border-white/10'">
-                <span class="text-slate-500 text-xs">/showroom/</span>
-                <input
-                  v-model="localShowroomForm.showroom_slug"
-                  type="text"
-                  :placeholder="$t('dashboard.settings.showroom.urlPlaceholder')"
-                  class="flex-1 px-1 py-2 bg-transparent border-none text-white text-sm focus:outline-none"
-                  @input="checkSlugAvailability"
-                />
-                <span v-if="slugStatus === 'checking'" class="text-amber-500 text-xs">...</span>
-                <span v-else-if="slugStatus === 'available'" class="text-emerald-500 text-xs">✅</span>
-                <span v-else-if="slugStatus === 'taken'" class="text-red-500 text-xs">❌</span>
+              <!-- Custom URL Input -->
+              <div v-if="localShowroomForm.url_type === 'custom'" class="space-y-2">
+                <!-- Custom Domain for Enterprise -->
+                <div v-if="user?.plan === 'enterprise' && customDomain.request?.status === 'active'" class="flex items-center bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2">
+                  <span class="text-emerald-400 text-xs font-mono">https://{{ customDomain.request.domain }}/</span>
+                  <input
+                    v-model="localShowroomForm.showroom_slug"
+                    type="text"
+                    placeholder="mon-showroom"
+                    class="flex-1 px-1 py-2 bg-transparent border-none text-white text-sm focus:outline-none"
+                    @input="checkSlugAvailability"
+                  />
+                  <span v-if="slugStatus === 'available'" class="text-emerald-500 text-xs">✅</span>
+                  <span v-else-if="slugStatus === 'taken'" class="text-red-500 text-xs">❌</span>
+                </div>
+                <!-- Standard custom URL -->
+                <div v-else class="flex items-center bg-slate-900/50 border rounded-lg px-2 transition-all focus-within:border-indigo-500" :class="slugStatus === 'taken' ? 'border-red-500/50' : 'border-white/10'">
+                  <span class="text-slate-500 text-xs">/showroom/</span>
+                  <input
+                    v-model="localShowroomForm.showroom_slug"
+                    type="text"
+                    placeholder="mon-entreprise"
+                    class="flex-1 px-1 py-2 bg-transparent border-none text-white text-sm focus:outline-none"
+                    @input="checkSlugAvailability"
+                  />
+                  <span v-if="slugStatus === 'checking'" class="text-amber-500 text-xs">...</span>
+                  <span v-else-if="slugStatus === 'available'" class="text-emerald-500 text-xs">✅</span>
+                  <span v-else-if="slugStatus === 'taken'" class="text-red-500 text-xs">❌</span>
+                </div>
+                <!-- Enterprise: Domain upsell -->
+                <div v-if="user?.plan === 'enterprise' && !customDomain.request" class="text-[10px] text-amber-400">
+                  💡 <button type="button" @click="activeTab = 'domain'" class="underline hover:text-amber-300">Configurer votre domaine personnalisé</button>
+                </div>
+                <div v-else-if="user?.plan !== 'enterprise'" class="text-[10px] text-slate-500">
+                  🌐 Passez en Enterprise pour utiliser votre propre domaine
+                </div>
               </div>
-              <!-- Quick Actions -->
-              <div v-if="showroomUrl" class="flex flex-wrap gap-2 mt-2">
-                <button type="button" @click="copyShowroomUrl" class="px-2 py-1 bg-white/10 rounded text-xs text-white hover:bg-white/20">📋 Copy</button>
-                <button type="button" @click="openShowroomQR" class="px-2 py-1 bg-white/10 rounded text-xs text-white hover:bg-white/20">📱 QR</button>
-                <a :href="showroomUrl" target="_blank" class="px-2 py-1 bg-indigo-600 rounded text-xs text-white hover:bg-indigo-500 no-underline">🔗 Open</a>
-              </div>
-            </div>
 
-            <!-- Private Link -->
-            <div v-if="localShowroomForm.showroom_visibility !== 'public'" class="mb-4">
-              <div class="p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <!-- Generated URL Display -->
+              <div v-else class="p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
                 <div class="flex items-center gap-2 mb-1">
-                  <span class="text-amber-500 text-xs font-bold">🔒 {{ $t('dashboard.settings.showroom.privateLink') }}</span>
+                  <span class="text-indigo-400 text-xs font-bold">🔗 Lien unique généré</span>
                 </div>
                 <div v-if="privateShowroomUrl" class="flex gap-1">
-                  <input type="text" :value="privateShowroomUrl" readonly class="flex-1 px-2 py-1.5 bg-black/20 border border-amber-500/20 rounded text-slate-300 text-xs font-mono" />
-                  <button type="button" @click="copyPrivateLink" class="px-2 py-1.5 bg-amber-500/20 text-amber-500 rounded text-xs">📋</button>
+                  <input type="text" :value="privateShowroomUrl" readonly class="flex-1 px-2 py-1.5 bg-black/20 border border-indigo-500/20 rounded text-slate-300 text-xs font-mono" />
+                  <button type="button" @click="copyPrivateLink" class="px-2 py-1.5 bg-indigo-500/20 text-indigo-400 rounded text-xs hover:bg-indigo-500/30">📋</button>
                 </div>
-                <p v-else class="text-slate-400 text-xs m-0">💡 {{ $t('dashboard.settings.showroom.savePending') }}</p>
+                <p v-else class="text-slate-400 text-xs m-0">💡 Sauvegardez pour générer votre lien unique</p>
               </div>
-              <!-- Password -->
-              <div v-if="localShowroomForm.showroom_visibility === 'password'" class="mt-2">
-                <input type="password" v-model="newShowroomPassword" :placeholder="$t('dashboard.settings.showroom.passwordPlaceholder')" class="w-full px-3 py-2 bg-slate-900/50 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500" />
+
+              <!-- Quick Actions -->
+              <div v-if="currentShowroomUrl" class="flex flex-wrap gap-2 mt-2">
+                <button type="button" @click="copyCurrentUrl" class="px-2 py-1 bg-white/10 rounded text-xs text-white hover:bg-white/20">📋 Copier</button>
+                <button type="button" @click="openShowroomQR" class="px-2 py-1 bg-white/10 rounded text-xs text-white hover:bg-white/20">📱 QR</button>
+                <a :href="currentShowroomUrl" target="_blank" class="px-2 py-1 bg-indigo-600 rounded text-xs text-white hover:bg-indigo-500 no-underline">🔗 Ouvrir</a>
+              </div>
+            </div>
+
+            <!-- PASSWORD PROTECTION (Independent) -->
+            <div class="mb-4 p-3 bg-slate-900/30 rounded-xl border border-white/5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span>🔑</span>
+                  <span class="text-xs font-medium text-white">Protection par mot de passe</span>
+                </div>
+                <label class="relative inline-block w-9 h-5 cursor-pointer">
+                  <input type="checkbox" v-model="localShowroomForm.password_enabled" class="peer sr-only" />
+                  <span class="absolute inset-0 bg-white/10 rounded-full transition-all peer-checked:bg-indigo-500"></span>
+                  <span class="absolute top-0.5 left-0.5 bg-white w-4 h-4 rounded-full transition-all peer-checked:translate-x-4"></span>
+                </label>
+              </div>
+              <div v-if="localShowroomForm.password_enabled" class="mt-2">
+                <input type="password" v-model="newShowroomPassword" placeholder="Définir un mot de passe..." class="w-full px-3 py-2 bg-slate-900/50 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500" />
+                <p class="text-[10px] text-slate-500 mt-1">Laissez vide pour conserver le mot de passe actuel</p>
               </div>
             </div>
 
@@ -220,7 +263,7 @@
                 <span class="text-xs font-medium text-white">🔌 Embed</span>
                 <button type="button" @click="copyEmbedCode" class="text-xs text-indigo-400 hover:text-indigo-300">📋 Copy</button>
               </div>
-              <code class="block font-mono text-[9px] text-indigo-300 break-all">&lt;iframe src="{{ showroomUrl }}?embed=true" ...&gt;</code>
+              <code class="block font-mono text-[9px] text-indigo-300 break-all">&lt;iframe src="{{ currentShowroomUrl }}?embed=true" ...&gt;</code>
             </div>
           </div>
 
@@ -342,7 +385,9 @@ const localShowroomForm = ref({
   showroom_theme: 'grid',
   showroom_intro_enabled: false,
   theme_color: '#6366f1',
-  showroom_banner: ''
+  showroom_banner: '',
+  url_type: 'custom' as 'custom' | 'generated',
+  password_enabled: false
 })
 
 const logoFile = ref<File | null>(null)
@@ -391,7 +436,9 @@ const syncLocalForms = () => {
     theme_color: props.user.theme_color || '#6366f1',
     showroom_banner: props.user.showroom_banner || '',
     showroom_theme: props.user.showroom_theme || 'grid',
-    showroom_intro_enabled: Boolean(props.user.showroom_intro_enabled)
+    showroom_intro_enabled: Boolean(props.user.showroom_intro_enabled),
+    url_type: props.user.showroom_private_token ? 'generated' : 'custom',
+    password_enabled: Boolean(props.user.showroom_password)
   }
 }
 
@@ -407,6 +454,21 @@ const privateShowroomUrl = computed(() => {
   if (!localShowroomForm.value.showroom_private_token) return ''
   return `${origin.value}/presentation/${localShowroomForm.value.showroom_private_token}`
 })
+
+// Current URL based on type
+const currentShowroomUrl = computed(() => {
+  if (localShowroomForm.value.url_type === 'custom') {
+    return showroomUrl.value
+  }
+  return privateShowroomUrl.value
+})
+
+const copyCurrentUrl = () => {
+  if (currentShowroomUrl.value) {
+    navigator.clipboard.writeText(currentShowroomUrl.value)
+    toast.success(t('dashboard.settings.showroom.linkCopied'))
+  }
+}
 
 // Actions
 const handleLogoChange = (e: Event) => {
