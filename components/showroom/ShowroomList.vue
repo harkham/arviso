@@ -213,6 +213,7 @@
                           :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
                           :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
                           class="w-full h-full"
+                          @load="onModelLoad"
                         >
                           <button slot="ar-button" class="absolute bottom-3 md:bottom-6 left-1/2 -translate-x-1/2 min-h-[44px] px-5 py-3 bg-white text-slate-900 rounded-xl font-bold text-sm shadow-lg flex items-center gap-2 border border-slate-200 hover:shadow-xl transition-shadow active:scale-95">
                             <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
@@ -253,6 +254,38 @@
               <div class="flex flex-wrap gap-1.5 md:gap-2 mb-3 md:mb-4" v-if="selectedModel.category || selectedModel.status">
                 <span v-if="selectedModel.category" class="px-2 md:px-3 py-0.5 md:py-1 bg-slate-100 text-slate-600 text-[11px] md:text-xs font-medium rounded-lg uppercase tracking-wide">{{ selectedModel.category }}</span>
                 <span v-if="selectedModel.status" class="px-2 md:px-3 py-0.5 md:py-1 bg-slate-100 text-slate-600 text-[11px] md:text-xs font-medium rounded-lg uppercase tracking-wide">{{ statusLabels[selectedModel.status] || selectedModel.status }}</span>
+              </div>
+
+              <!-- Variant Picker -->
+              <div v-if="visibleVariants.length > 0" class="mb-4 md:mb-6">
+                <h3 class="text-[11px] md:text-xs uppercase tracking-wider text-slate-400 font-bold mb-2 md:mb-3">Options</h3>
+                <div class="flex flex-wrap gap-2">
+                  <button
+                    v-for="variant in visibleVariants"
+                    :key="variant"
+                    @click="selectVariant(variant)"
+                    class="group relative"
+                  >
+                    <!-- Color Dot Style if heuristic matches -->
+                    <div
+                      v-if="getVariantColor(variant)"
+                      class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 shadow-sm transition-transform active:scale-95"
+                      :class="currentVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-slate-200 hover:border-slate-300'"
+                      :style="{ backgroundColor: getVariantColor(variant) ?? undefined }"
+                      :title="variant"
+                    ></div>
+                    <!-- Pill Style fallback -->
+                    <div
+                      v-else
+                      class="px-3 py-1.5 md:px-4 md:py-2 rounded-lg border text-xs md:text-sm font-medium transition-all active:scale-95"
+                      :class="currentVariant === variant
+                        ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'"
+                    >
+                      {{ variant }}
+                    </div>
+                  </button>
+                </div>
               </div>
 
               <p v-if="selectedModel.description" class="text-slate-600 text-sm leading-relaxed mb-3 md:mb-4">{{ selectedModel.description }}</p>
@@ -423,10 +456,53 @@ const statusLabels: Record<string, string> = {
   discontinued: t('dashboard.models.status.discontinued')
 }
 
+const visibleVariants = ref<string[]>([])
+const currentVariant = ref<string | null>(null)
+const modelViewerRef = ref<any>(null)
+
+const onModelLoad = (event: any) => {
+  const viewer = event.target
+  if (viewer && viewer.availableVariants && viewer.availableVariants.length > 0) {
+    visibleVariants.value = viewer.availableVariants
+    // Use the first variant or null if none selected yet, but usually model-viewer handles defaults
+  } else {
+    visibleVariants.value = []
+  }
+}
+
+const selectVariant = (variantName: string) => {
+  currentVariant.value = variantName
+  // Force update the model-viewer variant
+  // Note: we can't easily bind variant-name prop if we want to support both default and changed states easily,
+  // direct DOM manipulation or simpler prop binding works. Let's try reactive approach first if binding exists,
+  // but model-viewer usage often requires setting the property directly on the element.
+  const viewer = document.querySelector('model-viewer') as any
+  if (viewer) {
+    viewer.variantName = variantName
+  }
+}
+
+// Helper to determine button color for variants (heuristic)
+const getVariantColor = (name: string) => {
+  const lower = name.toLowerCase()
+  if (lower.includes('red') || lower.includes('rouge')) return '#ef4444'
+  if (lower.includes('blue') || lower.includes('bleu')) return '#3b82f6'
+  if (lower.includes('green') || lower.includes('vert')) return '#22c55e'
+  if (lower.includes('black') || lower.includes('noir')) return '#171717'
+  if (lower.includes('white') || lower.includes('blanc')) return '#f8fafc'
+  if (lower.includes('yellow') || lower.includes('jaune')) return '#eab308'
+  if (lower.includes('wood') || lower.includes('bois')) return '#a97142'
+  if (lower.includes('metal') || lower.includes('acier')) return '#9ca3af'
+  if (lower.includes('leather') || lower.includes('cuir')) return '#78350f'
+  return null
+}
+
 const openDetail = async (model: any) => {
   selectedModel.value = model
   showContactForm.value = false
   currentSlide.value = 0
+  visibleVariants.value = [] // Reset variants
+  currentVariant.value = null
   try {
     await $fetch(`/api/track/${model.id}`, { method: 'POST' })
   } catch (e) {}
@@ -435,6 +511,7 @@ const openDetail = async (model: any) => {
 const closeDetail = () => {
   selectedModel.value = null
   showContactForm.value = false
+  visibleVariants.value = []
 }
 
 const submitContact = async () => {

@@ -177,6 +177,7 @@
                             :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
                             :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
                             class="w-full h-full"
+                            @load="onModelLoad"
                           >
                             <button slot="ar-button" class="absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 min-h-[44px] px-5 py-3 bg-white text-slate-900 rounded-xl font-bold text-sm shadow-lg flex items-center gap-2 hover:shadow-xl transition-shadow active:scale-95">
                               <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
@@ -220,6 +221,36 @@
                 <div class="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4" v-if="selectedModel.category || selectedModel.status">
                   <span v-if="selectedModel.category" class="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-700 text-slate-300 text-[11px] sm:text-xs rounded-lg">{{ selectedModel.category }}</span>
                   <span v-if="selectedModel.status" class="px-2 sm:px-3 py-0.5 sm:py-1 bg-slate-700 text-slate-300 text-[11px] sm:text-xs rounded-lg">{{ statusLabels[selectedModel.status] || selectedModel.status }}</span>
+                </div>
+
+                <!-- Variant Picker -->
+                <div v-if="visibleVariants.length > 0" class="mb-4 sm:mb-6">
+                  <h3 class="text-xs sm:text-sm font-semibold text-white mb-2 sm:mb-3">Options</h3>
+                  <div class="flex flex-wrap gap-2">
+                    <button
+                      v-for="variant in visibleVariants"
+                      :key="variant"
+                      @click="selectVariant(variant)"
+                      class="group relative"
+                    >
+                      <div
+                        v-if="getVariantColor(variant)"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 shadow-sm transition-transform active:scale-95"
+                        :class="currentVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-slate-600 hover:border-slate-500'"
+                        :style="{ backgroundColor: getVariantColor(variant) ?? undefined }"
+                        :title="variant"
+                      ></div>
+                      <div
+                        v-else
+                        class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border text-xs sm:text-sm font-medium transition-all active:scale-95"
+                        :class="currentVariant === variant
+                          ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
+                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-slate-600'"
+                      >
+                        {{ variant }}
+                      </div>
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Description -->
@@ -395,10 +426,46 @@ const statusLabels: Record<string, string> = {
   discontinued: t('dashboard.models.status.discontinued')
 }
 
+const visibleVariants = ref<string[]>([])
+const currentVariant = ref<string | null>(null)
+
+const onModelLoad = (event: any) => {
+  const viewer = event.target
+  if (viewer && viewer.availableVariants && viewer.availableVariants.length > 0) {
+    visibleVariants.value = viewer.availableVariants
+  } else {
+    visibleVariants.value = []
+  }
+}
+
+const selectVariant = (variantName: string) => {
+  currentVariant.value = variantName
+  const viewer = document.querySelector('model-viewer') as any
+  if (viewer) {
+    viewer.variantName = variantName
+  }
+}
+
+const getVariantColor = (name: string) => {
+  const lower = name.toLowerCase()
+  if (lower.includes('red') || lower.includes('rouge')) return '#ef4444'
+  if (lower.includes('blue') || lower.includes('bleu')) return '#3b82f6'
+  if (lower.includes('green') || lower.includes('vert')) return '#22c55e'
+  if (lower.includes('black') || lower.includes('noir')) return '#171717'
+  if (lower.includes('white') || lower.includes('blanc')) return '#f8fafc'
+  if (lower.includes('yellow') || lower.includes('jaune')) return '#eab308'
+  if (lower.includes('wood') || lower.includes('bois')) return '#a97142'
+  if (lower.includes('metal') || lower.includes('acier')) return '#9ca3af'
+  if (lower.includes('leather') || lower.includes('cuir')) return '#78350f'
+  return null
+}
+
 const openDetail = async (model: any) => {
   selectedModel.value = model
   showContactForm.value = false
   currentSlide.value = 0
+  visibleVariants.value = []
+  currentVariant.value = null
 
   try {
     await $fetch(`/api/track/${model.id}`, { method: 'POST' })
@@ -408,6 +475,7 @@ const openDetail = async (model: any) => {
 const closeDetail = () => {
   selectedModel.value = null
   showContactForm.value = false
+  visibleVariants.value = []
 }
 
 const submitContact = async () => {

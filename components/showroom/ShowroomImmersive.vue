@@ -73,6 +73,7 @@
                       :ar="activeModel.file_path ? true : false"
                       ar-modes="scene-viewer quick-look webxr"
                       :ios-src="activeModel.usdz_file_path ? `/storage/${activeModel.usdz_file_path}` : undefined"
+                      @load="onModelLoad"
                     >
                       <!-- AR Button Slot -->
                       <button
@@ -126,6 +127,35 @@
                   >
                     <div class="text-xl md:text-2xl lg:text-3xl font-light tracking-wide text-[var(--theme-color)] border-b-2 border-[var(--theme-color)]/50 pb-1 md:pb-2 px-2 md:px-4">
                       {{ formatPrice(activeModel.price, activeModel.currency) }}
+                    </div>
+                  </div>
+
+                  <!-- Variant Picker -->
+                  <div v-if="visibleVariants.length > 0" class="pt-2 lg:pt-4 flex justify-center lg:justify-start">
+                    <div class="flex flex-wrap gap-3 bg-white/5 backdrop-blur-md px-4 py-2 rounded-full border border-white/10">
+                      <button
+                        v-for="variant in visibleVariants"
+                        :key="variant"
+                        @click="selectVariant(variant)"
+                        class="group relative"
+                      >
+                        <div
+                          v-if="getVariantColor(variant)"
+                          class="w-6 h-6 md:w-8 md:h-8 rounded-full border-2 shadow-sm transition-transform active:scale-95"
+                          :class="currentVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-white/30 hover:border-white/50'"
+                          :style="{ backgroundColor: getVariantColor(variant) ?? undefined }"
+                          :title="variant"
+                        ></div>
+                        <div
+                          v-else
+                          class="px-3 py-1 md:px-4 md:py-1.5 rounded-full border text-xs font-medium transition-all active:scale-95"
+                          :class="currentVariant === variant
+                            ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
+                            : 'bg-white/10 text-white/70 border-white/20 hover:bg-white/20'"
+                        >
+                          {{ variant }}
+                        </div>
+                      </button>
                     </div>
                   </div>
 
@@ -319,10 +349,47 @@ onMounted(() => {
   }
 })
 
+const visibleVariants = ref<string[]>([])
+const currentVariant = ref<string | null>(null)
+
+const onModelLoad = (event: any) => {
+  const viewer = event.target
+  if (viewer && viewer.availableVariants && viewer.availableVariants.length > 0) {
+    visibleVariants.value = viewer.availableVariants
+  } else {
+    visibleVariants.value = []
+  }
+}
+
+const selectVariant = (variantName: string) => {
+  currentVariant.value = variantName
+  // Force update the model-viewer variants
+  const viewer = document.querySelector('model-viewer') as any
+  if (viewer) {
+    viewer.variantName = variantName
+  }
+}
+
+const getVariantColor = (name: string) => {
+  const lower = name.toLowerCase()
+  if (lower.includes('red') || lower.includes('rouge')) return '#ef4444'
+  if (lower.includes('blue') || lower.includes('bleu')) return '#3b82f6'
+  if (lower.includes('green') || lower.includes('vert')) return '#22c55e'
+  if (lower.includes('black') || lower.includes('noir')) return '#171717'
+  if (lower.includes('white') || lower.includes('blanc')) return '#f8fafc'
+  if (lower.includes('yellow') || lower.includes('jaune')) return '#eab308'
+  if (lower.includes('wood') || lower.includes('bois')) return '#a97142'
+  if (lower.includes('metal') || lower.includes('acier')) return '#9ca3af'
+  if (lower.includes('leather') || lower.includes('cuir')) return '#78350f'
+  return null
+}
+
 // Model selection with smooth transition
 const selectModel = (model: any) => {
   if (activeModel.value?.id !== model.id) {
     activeModel.value = model
+    visibleVariants.value = []
+    currentVariant.value = null
   }
 }
 

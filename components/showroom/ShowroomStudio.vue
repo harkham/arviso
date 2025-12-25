@@ -197,9 +197,40 @@
         <!-- Selected Model Preview Info -->
         <Transition name="fade">
           <div v-if="!arSession && selectedModel" class="text-center pointer-events-none">
-            <div class="bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 shadow-2xl">
-              <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">Selected</p>
-              <h3 class="text-lg font-medium text-white">{{ selectedModel.name }}</h3>
+            <div class="bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 shadow-2xl space-y-3">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">Selected</p>
+                <h3 class="text-lg font-medium text-white">{{ selectedModel.name }}</h3>
+              </div>
+
+              <!-- Variant Picker (Preview) -->
+              <div v-if="availableVariants.length > 0" class="pointer-events-auto">
+                <div class="flex flex-wrap justify-center gap-2">
+                  <button
+                    v-for="variant in availableVariants"
+                    :key="variant"
+                    @click="setVariant(variant)"
+                    class="group relative"
+                  >
+                    <div
+                      v-if="getVariantColor(variant)"
+                      class="w-6 h-6 rounded-full border-2 transition-transform active:scale-95"
+                      :class="activeVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-white/30 hover:border-white/50'"
+                      :style="{ backgroundColor: getVariantColor(variant) }"
+                      :title="variant"
+                    ></div>
+                    <div
+                      v-else
+                      class="px-3 py-1 rounded-full border text-[10px] font-medium transition-all active:scale-95"
+                      :class="activeVariant === variant
+                        ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
+                        : 'bg-white/10 text-white/70 border-white/20 hover:bg-white/20'"
+                    >
+                      {{ variant }}
+                    </div>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </Transition>
@@ -219,10 +250,39 @@
         <!-- AR Mode - Ready to Place -->
         <Transition name="fade">
           <div v-if="arSession && reticleVisible && pendingModel" class="text-center pointer-events-none">
-            <div class="bg-black/60 backdrop-blur-xl border border-[var(--theme-color)]/30 rounded-2xl px-6 py-4 shadow-2xl">
-              <div class="flex items-center gap-3">
+            <div class="bg-black/60 backdrop-blur-xl border border-[var(--theme-color)]/30 rounded-2xl px-6 py-4 shadow-2xl space-y-3">
+              <div class="flex items-center justify-center gap-3">
                 <div class="w-6 h-6 bg-[var(--theme-color)] rounded-full animate-pulse"></div>
                 <span class="text-sm text-white">Tap to place <strong>{{ pendingModel.name }}</strong></span>
+              </div>
+
+               <!-- Variant Picker (AR) -->
+              <div v-if="availableVariants.length > 0" class="pointer-events-auto border-t border-white/10 pt-3">
+                <div class="flex flex-wrap justify-center gap-2">
+                  <button
+                    v-for="variant in availableVariants"
+                    :key="variant"
+                    @click="setVariant(variant)"
+                    class="group relative"
+                  >
+                    <div
+                      v-if="getVariantColor(variant)"
+                      class="w-8 h-8 rounded-full border-2 transition-transform active:scale-95"
+                      :class="activeVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-white/30 hover:border-white/50'"
+                      :style="{ backgroundColor: getVariantColor(variant) }"
+                      :title="variant"
+                    ></div>
+                     <div
+                      v-else
+                      class="px-3 py-1.5 rounded-full border text-xs font-medium transition-all active:scale-95"
+                      :class="activeVariant === variant
+                        ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
+                        : 'bg-white/10 text-white/70 border-white/20 hover:bg-white/20'"
+                    >
+                      {{ variant }}
+                    </div>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -475,6 +535,10 @@ let loader
 let previewModel = null
 let clock
 let mixers = [] // Array to hold active AnimationMixers
+let currentVariants = [] // Store variants for current model
+const activeVariant = ref(null)
+const availableVariants = ref([])
+
 
 // Model cache for better performance
 // Stores: { scene: THREE.Group, animations: THREE.AnimationClip[] }
@@ -777,7 +841,22 @@ function loadPendingModel() {
   if (modelCache.has(modelPath)) {
     const cached = modelCache.get(modelPath)
     // For ghost, we just need the scene geometry
+    // For ghost, we just need the scene geometry
     createGhostFromScene(cached.scene.clone())
+    availableVariants.value = cached.variants || []
+    activeVariant.value = cached.variants && cached.variants.length > 0 ? cached.variants[0] : null
+    
+    // Apply default/first variant to ghost for preview
+     if (activeVariant.value) {
+         // Note: createGhostFromScene clones materials, so we need to be careful.
+         // Actually, ghost logic overrides materials with transparency. 
+         // But "applyVariant" switches geometry/materials.
+         // For ghost, we just want shape. Colors come from variants? 
+         // Ghost overrides albedo anyway. So maybe we don't care about variant on ghost for COLOR, 
+         // but if variant changes GEOMETRY (different mesh), we do. 
+         // "KHR_materials_variants" only changes material. So ghost shape is fine.
+    }
+    
     loadingModelId.value = null
     return
   }
@@ -786,11 +865,23 @@ function loadPendingModel() {
     modelPath,
     (gltf) => {
       // Cache the scene AND animations
+      // Cache the scene AND animations AND variants
+      const variants = extractVariants(gltf.scene)
       modelCache.set(modelPath, {
         scene: gltf.scene.clone(),
-        animations: gltf.animations || []
+        animations: gltf.animations || [],
+        variants: variants
       })
+      availableVariants.value = variants
+      activeVariant.value = variants.length > 0 ? variants[0] : null
+      
       createGhostFromScene(gltf.scene)
+      
+      // Apply default variant if any
+      if (activeVariant.value) {
+        applyVariant(gltf.scene, activeVariant.value)
+      }
+      
       loadingModelId.value = null
     },
     undefined,
@@ -860,6 +951,11 @@ function placeModel() {
     placedMesh.quaternion.copy(quaternion)
     placedMesh.scale.copy(scale)
     
+    // Apply selected variant
+    if (activeVariant.value) {
+      applyVariant(placedMesh, activeVariant.value)
+    }
+    
     scene.add(placedMesh)
     
     // Handle Animation
@@ -884,10 +980,18 @@ function placeModel() {
     modelPath,
     (gltf) => {
       // Cache it
+      const variants = extractVariants(gltf.scene)
       modelCache.set(modelPath, {
         scene: gltf.scene.clone(),
-        animations: gltf.animations || []
+        animations: gltf.animations || [],
+        variants: variants
       })
+      
+      // We found variants, ensure state is sync if this was the loading call
+      if (pendingModel.value && pendingModel.value.id === modelToPlace.id) {
+         availableVariants.value = variants
+         if (!activeVariant.value && variants.length > 0) activeVariant.value = variants[0]
+      }
 
       const placedMesh = gltf.scene
       placedMesh.position.copy(position)
@@ -895,6 +999,11 @@ function placeModel() {
       placedMesh.scale.copy(scale)
 
       scene.add(placedMesh)
+      
+      // Apply selected variant
+      if (activeVariant.value) {
+        applyVariant(placedMesh, activeVariant.value)
+      }
 
       // Handle Animation
       let mixer = null
@@ -1048,6 +1157,14 @@ function loadPreviewModel(model) {
           mixer.clipAction(gltf.animations[0]).play()
           mixers.push(mixer)
       }
+      
+      // Handle Variants for Preview
+      const variants = extractVariants(previewModel)
+      availableVariants.value = variants
+      activeVariant.value = variants.length > 0 ? variants[0] : null
+      if (activeVariant.value) {
+        applyVariant(previewModel, activeVariant.value)
+      }
 
       loadingModelId.value = null
     },
@@ -1136,6 +1253,74 @@ const getModelImage = (model) => {
   }
   return null
 }
+
+// Variant Handling Logic
+function extractVariants(scene) {
+  const variants = new Set()
+  scene.traverse((object) => {
+    if (object.userData && object.userData.variantMaterials) {
+      // variantMaterials is a Map in newer Three.js GLTFLoader
+      if (object.userData.variantMaterials instanceof Map) {
+         for (const [name] of object.userData.variantMaterials) {
+          variants.add(name)
+        }
+      } 
+      // Fallback for older object structure if Map is not used directly (rare but possible in some custom loaders)
+      else if (typeof object.userData.variantMaterials === 'object') {
+         Object.keys(object.userData.variantMaterials).forEach(name => variants.add(name))
+      }
+    }
+  })
+  return Array.from(variants)
+}
+
+function applyVariant(scene, variantName) {
+  scene.traverse((object) => {
+    if (object.isMesh && object.userData && object.userData.variantMaterials) {
+      let material = null
+      
+      if (object.userData.variantMaterials instanceof Map) {
+        material = object.userData.variantMaterials.get(variantName)
+      } else {
+         material = object.userData.variantMaterials[variantName]
+      }
+
+      if (material) {
+        // If the object was already cloned, ensure we don't break widely shared materials unnecessarily, 
+        // but here we want to SWAP the material reference.
+        object.material = material
+      }
+    }
+  })
+}
+
+function setVariant(name) {
+  activeVariant.value = name
+  
+  // Update Preview Model
+  if (previewModel) {
+    applyVariant(previewModel, name)
+  }
+  
+  // Update Pending Ghost (if we weren't overriding materials for ghost)
+  // Since ghost overrides materials for transparency, changing variant (which is just material swap) won't show color.
+  // HOWEVER, we should store this selection so when we PLACE it, it has the right variant.
+}
+
+const getVariantColor = (name) => {
+  const lower = name.toLowerCase()
+  if (lower.includes('red') || lower.includes('rouge')) return '#ef4444'
+  if (lower.includes('blue') || lower.includes('bleu')) return '#3b82f6'
+  if (lower.includes('green') || lower.includes('vert')) return '#22c55e'
+  if (lower.includes('black') || lower.includes('noir')) return '#171717'
+  if (lower.includes('white') || lower.includes('blanc')) return '#f8fafc'
+  if (lower.includes('yellow') || lower.includes('jaune')) return '#eab308'
+  if (lower.includes('wood') || lower.includes('bois')) return '#a97142'
+  if (lower.includes('metal') || lower.includes('acier')) return '#9ca3af'
+  if (lower.includes('leather') || lower.includes('cuir')) return '#78350f'
+  return null
+}
+
 </script>
 
 <style scoped>
