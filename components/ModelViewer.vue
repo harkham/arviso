@@ -7,7 +7,7 @@
       ar
       ar-modes="scene-viewer quick-look"
       camera-controls
-      auto-rotate
+      auto-rotate-delay="0"
       autoplay
       animation-name="default"
       shadow-intensity="1"
@@ -17,7 +17,7 @@
       <div slot="progress-bar" class="progress-bar hide" slot-scope="scope">
           <div class="update-bar"></div>
       </div>
-      <div class="controls-container">
+      <div v-if="!hideControls" class="controls-container">
         <button class="btn-icon" @click="showControls = !showControls" title="Settings">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         </button>
@@ -41,14 +41,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 
 const props = defineProps({
   src: { type: String, required: true },
   iosSrc: { type: String, default: '' },
   alt: { type: String, default: 'A 3D model' },
-  backgroundColor: { type: String, default: '' }
+  backgroundColor: { type: String, default: '' },
+  autoRotate: { type: Boolean, default: true },
+  hideControls: { type: Boolean, default: false }
 })
+
+const emit = defineEmits(['load', 'error', 'animations-found'])
 
 const containerStyle = computed(() => {
   if (props.backgroundColor) {
@@ -57,8 +61,43 @@ const containerStyle = computed(() => {
   return {}
 })
 
-const viewerRef = ref(null)
+const viewerRef = ref<any>(null)
+
+// Watch autoRotate prop and update model-viewer via JS property
+watch(() => props.autoRotate, (newVal) => {
+  if (viewerRef.value) {
+    viewerRef.value.autoRotate = newVal
+  }
+})
+
+const hasAnimations = ref(false)
+
+const onModelLoad = (event: Event) => {
+  if (viewerRef.value) {
+    viewerRef.value.autoRotate = props.autoRotate
+    
+    // Check for animations immediately
+    checkAnimations()
+    
+    // And verify again after a short delay to be sure
+    setTimeout(checkAnimations, 500)
+    setTimeout(checkAnimations, 2000)
+    
+    emit('load', event)
+  }
+}
+
+const checkAnimations = () => {
+    if (viewerRef.value && viewerRef.value.availableAnimations && viewerRef.value.availableAnimations.length > 0) {
+        if (!hasAnimations.value) {
+            hasAnimations.value = true
+            emit('animations-found', true)
+        }
+    }
+}
+
 const showControls = ref(false)
+const isAnimationPlaying = ref(true)
 
 const toggleRotate = () => {
   const viewer = viewerRef.value
@@ -73,6 +112,45 @@ const resetCamera = () => {
     viewer.cameraOrbit = '0deg 75deg 105%'
   }
 }
+
+// Animation controls
+const toggleAnimation = () => {
+  const viewer = viewerRef.value
+  if (viewer) {
+    if (isAnimationPlaying.value) {
+      viewer.pause()
+    } else {
+      viewer.play()
+    }
+    isAnimationPlaying.value = !isAnimationPlaying.value
+  }
+}
+
+const pauseAnimation = () => {
+  const viewer = viewerRef.value
+  if (viewer) {
+    viewer.pause()
+    isAnimationPlaying.value = false
+  }
+}
+
+const playAnimation = () => {
+  const viewer = viewerRef.value
+  if (viewer) {
+    viewer.play()
+    isAnimationPlaying.value = true
+  }
+}
+
+// Expose methods for parent components
+defineExpose({
+  toggleAnimation,
+  pauseAnimation,
+  playAnimation,
+  isAnimationPlaying,
+  viewerRef,
+  hasAnimations
+})
 </script>
 
 <style scoped>

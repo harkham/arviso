@@ -11,6 +11,10 @@ const showList = ref(true)
 const userPlan = ref('free')
 const isLoading = ref(true)
 const selectedModelId = ref<number | null>(null)
+const isCapturing = ref(false)
+const modelViewerRef = ref<any>(null)
+const isAnimating = ref(true)
+const isAutoRotating = ref(true)
 
 // Background theme for model-viewer
 const isDarkBg = ref(true)
@@ -67,8 +71,69 @@ const getModelThumbnail = (model: any) => {
         const thumb = model.images.find((img: any) => img.is_thumbnail) || model.images[0]
         return `/storage/${thumb.file_path}`
     }
-    return null
+    return undefined
 }
+
+const toast = useToast()
+
+// Capture screenshot and upload
+const captureScreenshot = async () => {
+    if (!selectedModelId.value || !modelViewerRef.value) return
+    
+    isCapturing.value = true
+    try {
+        // Get model-viewer element from the component
+        const modelViewer = modelViewerRef.value.$el?.querySelector('model-viewer') || document.querySelector('model-viewer')
+        if (!modelViewer) {
+            throw new Error('Model viewer not found')
+        }
+        
+        // Wait for render to complete
+        await new Promise(resolve => setTimeout(resolve, 100))
+        
+        // Capture as data URL (WebP for smaller size)
+        const dataUrl = modelViewer.toDataURL('image/webp', 0.9)
+        
+        // Convert data URL to Blob
+        const response = await fetch(dataUrl)
+        const blob = await response.blob()
+        
+        // Create FormData and upload
+        const formData = new FormData()
+        formData.append('file', blob, `screenshot-${Date.now()}.webp`)
+        
+        await $fetch(`/api/models/${selectedModelId.value}/images`, {
+            method: 'POST',
+            headers: {
+                Authorization: `Bearer ${token.value}`
+            },
+            body: formData
+        })
+        
+        toast.success('📸 Screenshot capturé et ajouté aux images !')
+        
+        // Refresh model list to show new image
+        const { data } = await useFetch('/api/models', {
+            headers: { Authorization: `Bearer ${token.value}` }
+        })
+        userModels.value = data.value as any[] || []
+        
+    } catch (e: any) {
+        console.error('Screenshot failed', e)
+        toast.error('Échec de la capture : ' + (e.message || 'Erreur inconnue'))
+    } finally {
+        isCapturing.value = false
+    }
+}
+
+// Toggle animation playback
+const toggleAnimation = () => {
+    if (modelViewerRef.value) {
+        modelViewerRef.value.toggleAnimation()
+        isAnimating.value = modelViewerRef.value.isAnimationPlaying
+    }
+}
+
 </script>
 
 <template>
@@ -84,6 +149,40 @@ const getModelThumbnail = (model: any) => {
             </NuxtLink>
 
             <div class="top-actions">
+                <!-- Capture Screenshot -->
+                <button
+                    v-if="currentModelSrc && selectedModelId"
+                    class="btn-capture"
+                    @click="captureScreenshot"
+                    :disabled="isCapturing"
+                    title="Capturer une image"
+                >
+                    <span v-if="isCapturing" class="animate-spin">⏳</span>
+                    <span v-else>📷</span>
+                </button>
+
+                <!-- Animation Toggle -->
+                <button
+                    v-if="currentModelSrc"
+                    class="btn-toggle-bg"
+                    @click="toggleAnimation"
+                    :title="isAnimating ? 'Stopper animation' : 'Jouer animation'"
+                >
+                    <span v-if="isAnimating">▶️</span>
+                    <span v-else>⏸️</span>
+                </button>
+
+                <!-- Auto-Rotate Toggle -->
+                <button
+                    v-if="currentModelSrc"
+                    class="btn-toggle-bg"
+                    @click="isAutoRotating = !isAutoRotating"
+                    :title="isAutoRotating ? 'Stopper rotation' : 'Activer rotation'"
+                >
+                    <span v-if="isAutoRotating">🔄</span>
+                    <span v-else>⏹️</span>
+                </button>
+
                 <!-- Background Toggle -->
                 <button
                     v-if="currentModelSrc"
@@ -173,15 +272,14 @@ const getModelThumbnail = (model: any) => {
         <!-- Model Viewer -->
         <ClientOnly>
         <ModelViewer
+            ref="modelViewerRef"
             v-if="currentModelSrc"
             :src="currentModelSrc"
             :ios-src="currentModelIos"
             :background-color="viewerBgColor"
+            :auto-rotate="isAutoRotating"
+            :hide-controls="true"
             alt="AR Viewer"
-            ar
-            ar-modes="webxr scene-viewer quick-look"
-            camera-controls
-            auto-rotate
             @error="onModelError"
         >
             <template #overlay>
@@ -347,6 +445,29 @@ model-viewer {
     border: 1px solid rgba(255,255,255,0.1);
     transition: all 0.2s;
     cursor: pointer;
+}
+
+.btn-capture {
+    padding: 10px 14px;
+    background: rgba(99, 102, 241, 0.6);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    color: white;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    transition: all 0.2s;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.btn-capture:hover {
+    background: rgba(99, 102, 241, 0.8);
+    transform: scale(1.05);
+}
+
+.btn-capture:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .btn-toggle-bg:hover,
