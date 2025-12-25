@@ -118,9 +118,10 @@
 
       <!-- Product List -->
       <div class="flex-1 overflow-auto p-4 lg:p-8">
-        <!-- Desktop Table View -->
-        <div v-if="viewMode === 'table'" class="hidden md:block bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
-          <table class="w-full text-left border-collapse">
+        <!-- Table View (Responsive) -->
+        <div v-if="viewMode === 'table'" class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+          <!-- Desktop Table -->
+          <table class="hidden lg:table w-full text-left border-collapse">
             <thead class="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-20">{{ $t('showroom.technical.preview') }}</th>
@@ -201,6 +202,83 @@
             </tbody>
           </table>
 
+          <!-- Mobile/Tablet Table (Stacked rows) -->
+          <div class="lg:hidden divide-y divide-gray-100">
+            <div
+              v-for="model in filteredModels"
+              :key="model.id"
+              @click="openDetailPanel(model)"
+              class="p-4 hover:bg-gray-50 cursor-pointer transition-colors active:bg-gray-100"
+              :class="{ 'bg-blue-50/50': activeModel?.id === model.id }"
+            >
+              <div class="flex gap-4">
+                <!-- Thumbnail -->
+                <div class="w-20 h-20 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
+                  <img
+                     v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
+                     :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
+                     class="w-full h-full object-cover"
+                     alt=""
+                  />
+                  <img
+                     v-else-if="model.images && model.images.length > 0"
+                     :src="`/storage/${model.images[0].file_path}`"
+                     class="w-full h-full object-cover"
+                     alt=""
+                  />
+                  <ClientOnly v-else>
+                    <model-viewer
+                      :src="`/storage/${model.file_path}`"
+                      disable-zoom
+                      auto-rotate
+                      class="w-full h-full pointer-events-none"
+                    ></model-viewer>
+                  </ClientOnly>
+                </div>
+
+                <!-- Content -->
+                <div class="flex-1 min-w-0">
+                  <!-- Header row: Name + Price -->
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-semibold text-gray-900 truncate">{{ model.name }}</h3>
+                      <p class="text-xs text-gray-400 font-mono">REF-{{ model.id.toString().substring(0,6).toUpperCase() }}</p>
+                    </div>
+                    <span class="text-base font-bold text-gray-900 tabular-nums whitespace-nowrap">{{ formatPrice(model.price, model.currency) }}</span>
+                  </div>
+
+                  <!-- Status badge -->
+                  <div class="mb-2">
+                    <span
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
+                      :class="{
+                        'bg-emerald-100 text-emerald-800': !model.status || model.status === 'available',
+                        'bg-red-100 text-red-800': model.status === 'out_of_stock',
+                        'bg-amber-100 text-amber-800': model.status === 'coming_soon'
+                      }"
+                    >
+                      {{ statusLabels[model.status] || $t('dashboard.models.status.available') }}
+                    </span>
+                  </div>
+
+                  <!-- Specs (horizontal on mobile) -->
+                  <div class="flex flex-wrap gap-x-4 gap-y-1" v-if="model.specifications && Object.keys(model.specifications).length > 0">
+                    <span v-for="(val, key) in Object.entries(model.specifications || {}).slice(0,3)" :key="key" class="text-xs text-gray-500">
+                      <span class="text-gray-400">{{ key }}:</span> <span class="font-medium text-gray-700">{{ val }}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Arrow -->
+                <div class="flex items-center flex-shrink-0">
+                  <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Empty State -->
           <div v-if="filteredModels.length === 0" class="py-16 text-center">
             <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -210,8 +288,8 @@
           </div>
         </div>
 
-        <!-- Mobile/Card View - Always show on mobile, or when cards mode is selected on desktop -->
-        <div :class="viewMode === 'table' ? 'md:hidden' : ''" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Card View (Grid) -->
+        <div v-if="viewMode === 'cards'" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <div
             v-for="model in filteredModels"
             :key="model.id"
