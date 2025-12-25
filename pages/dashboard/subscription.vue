@@ -76,18 +76,8 @@ const fetchSubscription = async () => {
 
 // Upgrade plan
 const upgradePlan = async (planId: string) => {
-  try {
-    const response = await $fetch<any>('/api/subscription/checkout', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token.value}` },
-      body: { plan: planId }
-    })
-    if (response.checkout_url) {
-      window.location.href = response.checkout_url
-    }
-  } catch (e: any) {
-    toast.error(e.data?.error || t('dashboard.subscription.toast.upgradeError'))
-  }
+  // Redirect to pricing page for full checkout experience
+  router.push('/pricing')
 }
 
 // Cancel subscription
@@ -528,7 +518,13 @@ h3 {
 }
 
 .plan-option.enterprise {
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(245, 158, 11, 0.3); /* match tailwind enterprise-500 */
+}
+
+.plan-option.enterprise .btn-primary {
+  /* match tailwind enterprise-500 to enterprise-600 */
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
 
 .plan-option-header {

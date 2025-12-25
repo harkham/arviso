@@ -160,7 +160,7 @@ const selectPlan = async (plan: string) => {
                 plan.value === 'free'
                   ? 'bg-transparent border border-white/20 text-white hover:bg-white/5'
                   : plan.value === 'enterprise'
-                  ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-lg shadow-orange-500/30'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700 shadow-lg shadow-amber-500/30'
                   : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/30',
                 currentPlan === plan.value ? 'opacity-50 cursor-not-allowed' : ''
               ]"

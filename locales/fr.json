@@ -434,7 +434,9 @@
                 "save": "Enregistrer",
                 "arOptions": "Options AR",
                 "lockScale": "Verrouiller l'échelle",
-                "lockScaleHelp": "Empêche le redimensionnement en réalité augmentée"
+                "lockScaleHelp": "Empêche le redimensionnement en réalité augmentée",
+                "category": "Catégorie",
+                "specs": "Spécifications"
             },
             "conversion": {
                 "start": "Conversion vers {format} en cours...",
@@ -442,6 +444,9 @@
                 "success": "Conversion {format} terminée !",
                 "failed": "Échec de conversion pour {name}"
             }
+        },
+        "status": {
+            "label": "Statut"
         },
         "profile": {
             "title": "Mon Profil",

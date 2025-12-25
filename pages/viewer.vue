@@ -41,10 +41,19 @@ onMounted(async () => {
     }
 })
 
+const error = ref('')
+
 const selectModel = (model: any) => {
-    currentModelSrc.value = `/storage/${model.file_path}`
-    // Ideally setup iOS src here too if available
+    error.value = ''
+    // Ensure no double slashes
+    const path = model.file_path.startsWith('/') ? model.file_path.substring(1) : model.file_path
+    currentModelSrc.value = `/storage/${path}`
     currentModelIos.value = '' 
+}
+
+const onModelError = (e: any) => {
+    console.error('Model failed to load', e)
+    error.value = "Impossible de charger le modèle 3D. Vérifiez le format ou l'URL."
 }
 
 // Auto-activate AR when model is set (experimental)
@@ -67,6 +76,14 @@ watch(currentModelSrc, () => {
   <div class="viewer-page">
     <!-- Optional Header or Close button could go here -->
     <div class="viewer-wrapper">
+        <div v-if="error" class="absolute inset-0 flex items-center justify-center z-50 pointer-events-none">
+            <div class="bg-red-500/90 text-white px-6 py-4 rounded-xl backdrop-blur-md shadow-2xl max-w-md text-center pointer-events-auto">
+                <p class="font-bold text-lg mb-2">Erreur de chargement</p>
+                <p class="text-sm opacity-90">{{ error }}</p>
+                <button @click="error = ''" class="mt-4 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm transition-colors">Fermer</button>
+            </div>
+        </div>
+
         <ClientOnly>
         <ModelViewer 
             :src="currentModelSrc"
@@ -76,6 +93,8 @@ watch(currentModelSrc, () => {
             ar-modes="webxr scene-viewer quick-look"
             camera-controls
             auto-rotate
+            @error="onModelError"
+            style="background-color: transparent;"
         >
             <template #overlay>
             <div class="ar-overlay-controls">
@@ -128,9 +147,21 @@ watch(currentModelSrc, () => {
 .viewer-page {
   width: 100vw;
   height: 100vh;
-  background: black;
+  /* Dark gradient instead of pure black for better visual debugging */
+  background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
   overflow: hidden;
 }
+
+.viewer-wrapper {
+    width: 100%;
+    height: 100%;
+}
+
+model-viewer {
+    width: 100%;
+    height: 100%;
+}
+
 
 /* ... existing styles ... */
 
