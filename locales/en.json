@@ -615,5 +615,27 @@
         "hideModels": "Hide Models",
         "changeModel": "Change Model",
         "freePlan": "Free Plan"
+    },
+    "studio": {
+        "title": "AR Studio",
+        "arActive": "AR Active",
+        "exit": "Exit",
+        "scanning": "Scanning for surfaces...",
+        "place": "Place",
+        "clear": "Clear",
+        "addModel": "Add Model",
+        "selectModel": "Select a model",
+        "multiModelAR": "Multi-Model AR",
+        "instruction": "Select a model below, then enter AR to place multiple objects in your space.",
+        "modelsPlaced": "model(s) placed",
+        "webxrNotSupported": "WebXR Not Available",
+        "webxrRequirement": "Multi-model AR Studio requires WebXR (Android + Chrome).",
+        "androidCompatible": "Android + Chrome (Recommended)",
+        "iosNotSupported": "iOS (Use standard AR view)",
+        "back": "Go Back",
+        "enterAR": "Enter AR Studio",
+        "selectFirst": "Select a model first",
+        "starting": "Starting...",
+        "addAnother": "Add Another Model"
     }
 }

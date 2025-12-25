@@ -8,6 +8,8 @@
       ar-modes="scene-viewer quick-look"
       camera-controls
       auto-rotate
+      autoplay
+      animation-name="default"
       shadow-intensity="1"
       class="model-viewer"
       ref="viewerRef"

@@ -30,7 +30,7 @@
         <div class="flex items-center gap-3">
           <div class="bg-black/60 backdrop-blur-md border border-white/20 rounded-full px-4 py-2 flex items-center gap-2">
             <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span class="text-xs font-medium text-white">AR Active</span>
+            <span class="text-xs font-medium text-white">{{ $t('studio.arActive') }}</span>
           </div>
         </div>
         <button
@@ -46,7 +46,7 @@
       <!-- AR Center Instructions -->
       <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <div v-if="!reticleVisible" class="bg-black/60 backdrop-blur-md rounded-xl px-4 py-3">
-          <p class="text-sm text-white">Scanning for surfaces...</p>
+          <p class="text-sm text-white">{{ $t('studio.scanning') }}</p>
         </div>
         <!-- Place button -->
         <button
@@ -54,7 +54,7 @@
           @click="placeModel"
           class="pointer-events-auto px-8 py-4 bg-[var(--theme-color)] text-white rounded-full font-bold text-base shadow-lg active:scale-95 transition-transform"
         >
-          Place
+          {{ $t('studio.place') }}
         </button>
       </div>
 
@@ -71,7 +71,7 @@
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
-            Clear ({{ placedModels.length }})
+            {{ $t('studio.clear') }} ({{ placedModels.length }})
           </button>
 
           <!-- Add model button -->
@@ -83,7 +83,7 @@
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            Add Model
+            {{ $t('studio.addModel') }}
           </button>
         </div>
       </div>
@@ -97,7 +97,7 @@
         <div class="w-full max-h-[70vh] bg-zinc-900 rounded-t-3xl overflow-hidden flex flex-col" @click.stop>
           <!-- Modal header -->
           <div class="flex justify-between items-center p-4 border-b border-white/10">
-            <h3 class="text-base font-semibold text-white">Select a model</h3>
+            <h3 class="text-base font-semibold text-white">{{ $t('studio.selectModel') }}</h3>
             <button
               @click="showARModelPicker = false"
               class="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 active:bg-white/20"
@@ -122,10 +122,19 @@
                   :src="getModelImage(model)"
                   class="w-full h-full object-cover"
                 />
-                <div v-else class="w-full h-full bg-zinc-800 flex items-center justify-center">
-                  <svg class="w-8 h-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                  </svg>
+                <div v-else class="w-full h-full bg-zinc-800">
+                  <model-viewer
+                    :src="`/storage/${model.file_path}`"
+                    class="w-full h-full"
+                    disable-zoom
+                    disable-pan
+                    interaction-prompt="none"
+                    auto-rotate
+                    rotation-per-second="30deg"
+                    field-of-view="30deg"
+                    shadow-intensity="1"
+                    camera-controls="false"
+                  ></model-viewer>
                 </div>
                 <!-- Model name -->
                 <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-2">
@@ -150,7 +159,7 @@
               class="w-2.5 h-2.5 rounded-full"
               :class="arSession ? 'bg-green-500 animate-pulse' : 'bg-[var(--theme-color)]'"
             ></div>
-            <span class="text-xs uppercase tracking-[0.2em] font-medium">AR Studio</span>
+            <span class="text-xs uppercase tracking-[0.2em] font-medium">{{ $t('studio.title') }}</span>
           </div>
 
           <!-- Status Badge -->
@@ -160,7 +169,7 @@
               class="bg-green-500/20 backdrop-blur-xl border border-green-500/30 rounded-full px-3 py-1.5 flex items-center gap-2"
             >
               <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
-              <span class="text-[10px] uppercase tracking-wider text-green-400 font-medium">AR Active</span>
+              <span class="text-[10px] uppercase tracking-wider text-green-400 font-medium">{{ $t('studio.arActive') }}</span>
             </div>
           </Transition>
         </div>
@@ -186,54 +195,15 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                 </svg>
               </div>
-              <h2 class="text-xl md:text-2xl font-light mb-2">Multi-Model AR</h2>
+              <h2 class="text-xl md:text-2xl font-light mb-2">{{ $t('studio.multiModelAR') }}</h2>
               <p class="text-sm text-gray-400 leading-relaxed">
-                Select a model below, then enter AR to place multiple objects in your space
+                {{ $t('studio.instruction') }}
               </p>
             </div>
           </div>
         </Transition>
 
-        <!-- Selected Model Preview Info -->
-        <Transition name="fade">
-          <div v-if="!arSession && selectedModel" class="text-center pointer-events-none">
-            <div class="bg-black/30 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 shadow-2xl space-y-3">
-              <div>
-                <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">Selected</p>
-                <h3 class="text-lg font-medium text-white">{{ selectedModel.name }}</h3>
-              </div>
 
-              <!-- Variant Picker (Preview) -->
-              <div v-if="availableVariants.length > 0" class="pointer-events-auto">
-                <div class="flex flex-wrap justify-center gap-2">
-                  <button
-                    v-for="variant in availableVariants"
-                    :key="variant"
-                    @click="setVariant(variant)"
-                    class="group relative"
-                  >
-                    <div
-                      v-if="getVariantColor(variant)"
-                      class="w-6 h-6 rounded-full border-2 transition-transform active:scale-95"
-                      :class="activeVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-white/30 hover:border-white/50'"
-                      :style="{ backgroundColor: getVariantColor(variant) }"
-                      :title="variant"
-                    ></div>
-                    <div
-                      v-else
-                      class="px-3 py-1 rounded-full border text-[10px] font-medium transition-all active:scale-95"
-                      :class="activeVariant === variant
-                        ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
-                        : 'bg-white/10 text-white/70 border-white/20 hover:bg-white/20'"
-                    >
-                      {{ variant }}
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Transition>
 
         <!-- AR Mode Instructions -->
         <Transition name="fade">
@@ -241,52 +211,13 @@
             <div class="bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-4 shadow-2xl">
               <div class="flex items-center gap-3">
                 <div class="w-6 h-6 border-2 border-white/50 rounded-full animate-pulse"></div>
-                <span class="text-sm text-gray-300">Scanning for surfaces...</span>
+                <span class="text-sm text-gray-300">{{ $t('studio.scanning') }}</span>
               </div>
             </div>
           </div>
         </Transition>
 
-        <!-- AR Mode - Ready to Place -->
-        <Transition name="fade">
-          <div v-if="arSession && reticleVisible && pendingModel" class="text-center pointer-events-none">
-            <div class="bg-black/60 backdrop-blur-xl border border-[var(--theme-color)]/30 rounded-2xl px-6 py-4 shadow-2xl space-y-3">
-              <div class="flex items-center justify-center gap-3">
-                <div class="w-6 h-6 bg-[var(--theme-color)] rounded-full animate-pulse"></div>
-                <span class="text-sm text-white">Tap to place <strong>{{ pendingModel.name }}</strong></span>
-              </div>
 
-               <!-- Variant Picker (AR) -->
-              <div v-if="availableVariants.length > 0" class="pointer-events-auto border-t border-white/10 pt-3">
-                <div class="flex flex-wrap justify-center gap-2">
-                  <button
-                    v-for="variant in availableVariants"
-                    :key="variant"
-                    @click="setVariant(variant)"
-                    class="group relative"
-                  >
-                    <div
-                      v-if="getVariantColor(variant)"
-                      class="w-8 h-8 rounded-full border-2 transition-transform active:scale-95"
-                      :class="activeVariant === variant ? 'border-[var(--theme-color)] scale-110' : 'border-white/30 hover:border-white/50'"
-                      :style="{ backgroundColor: getVariantColor(variant) }"
-                      :title="variant"
-                    ></div>
-                     <div
-                      v-else
-                      class="px-3 py-1.5 rounded-full border text-xs font-medium transition-all active:scale-95"
-                      :class="activeVariant === variant
-                        ? 'bg-[var(--theme-color)] text-white border-[var(--theme-color)]'
-                        : 'bg-white/10 text-white/70 border-white/20 hover:bg-white/20'"
-                    >
-                      {{ variant }}
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Transition>
       </div>
 
       <!-- Bottom Section -->
@@ -298,7 +229,7 @@
               <svg class="w-4 h-4 text-[var(--theme-color)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
               </svg>
-              <span class="text-xs font-medium">{{ placedModels.length }} model{{ placedModels.length > 1 ? 's' : '' }} placed</span>
+              <span class="text-xs font-medium">{{ placedModels.length }} {{ $t('studio.modelsPlaced') }}</span>
             </div>
           </div>
         </Transition>
@@ -338,7 +269,7 @@
             <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
             </svg>
-            <span>{{ startingAR ? 'Starting AR...' : (selectedModel ? 'Enter AR Studio' : 'Select a model first') }}</span>
+            <span>{{ startingAR ? $t('studio.starting') : (selectedModel ? $t('studio.enterAR') : $t('studio.selectFirst')) }}</span>
             <div
               v-if="selectedModel && !startingAR"
               class="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
@@ -355,7 +286,7 @@
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            <span>Add Another Model</span>
+            <span>{{ $t('studio.addAnother') }}</span>
           </button>
         </div>
 
@@ -384,10 +315,19 @@
                       class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                       :alt="model.name"
                     />
-                    <div v-else class="w-full h-full flex items-center justify-center">
-                      <svg class="w-6 h-6 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                      </svg>
+                    <div v-else class="w-full h-full bg-zinc-800">
+                      <model-viewer
+                        :src="`/storage/${model.file_path}`"
+                        class="w-full h-full"
+                        disable-zoom
+                        disable-pan
+                        interaction-prompt="none"
+                        auto-rotate
+                        rotation-per-second="30deg"
+                        field-of-view="30deg"
+                        shadow-intensity="1"
+                        camera-controls="false"
+                      ></model-viewer>
                     </div>
                   </div>
 
@@ -420,23 +360,7 @@
                 </button>
               </div>
 
-              <!-- Model Name Preview -->
-              <Transition name="slide-up">
-                <div v-if="selectedModel" class="border-t border-white/10 px-4 py-2.5 bg-black/30">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <p class="text-xs text-gray-400">Ready to place</p>
-                      <p class="text-sm font-medium text-white truncate max-w-[200px]">{{ selectedModel.name }}</p>
-                    </div>
-                    <button
-                      @click="selectedModel = null"
-                      class="text-xs text-gray-500 hover:text-white transition-colors"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-              </Transition>
+
             </div>
           </div>
         </div>
@@ -452,32 +376,32 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <h3 class="text-xl font-medium mb-2">WebXR Not Available</h3>
+          <h3 class="text-xl font-medium mb-2">{{ $t('studio.webxrNotSupported') }}</h3>
           <p class="text-sm text-gray-400 mb-4">
-            Multi-model AR Studio requires WebXR, which is only available on:
+            {{ $t('studio.webxrRequirement') }}
           </p>
           <ul class="text-sm text-gray-500 mb-6 space-y-2">
             <li class="flex items-center gap-2 justify-center">
               <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M17.523 2H6.477C5.768 2 5.5 2.768 5.5 3.477v17.046c0 .709.268 1.477.977 1.477h11.046c.709 0 .977-.768.977-1.477V3.477C18.5 2.768 18.232 2 17.523 2zM12 20.5c-.552 0-1-.448-1-1s.448-1 1-1 1 .448 1 1-.448 1-1 1z"/>
               </svg>
-              <span>Android + Chrome (ARCore)</span>
+              <span>{{ $t('studio.androidCompatible') }}</span>
             </li>
             <li class="flex items-center gap-2 justify-center text-gray-600">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
               </svg>
-              <span class="line-through">iOS (not supported)</span>
+              <span class="line-through">{{ $t('studio.iosNotSupported') }}</span>
             </li>
           </ul>
           <p class="text-xs text-gray-600 mb-6">
-            For iOS, use the standard AR view which uses Quick Look.
+            {{ $t('studio.iosHint') || 'Pour iOS, utilisez le mode AR classique.' }}
           </p>
           <button
             @click="$emit('close')"
             class="px-6 py-3 bg-white text-black rounded-full font-semibold hover:bg-gray-200 transition-colors"
           >
-            Go Back
+            {{ $t('studio.back') }}
           </button>
         </div>
       </div>
@@ -489,6 +413,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js'
 
 const props = defineProps({
   showroom: {
@@ -723,6 +648,10 @@ async function startAR() {
 
   startingAR.value = true
   arError.value = null
+  
+  // Reset clock to avoid huge delta on first frame
+  clock.getDelta() // Discard accumulated time
+  clock.start()
 
   // Get our overlay element
   const overlayElement = document.getElementById('ar-overlay')
@@ -842,7 +771,7 @@ function loadPendingModel() {
     const cached = modelCache.get(modelPath)
     // For ghost, we just need the scene geometry
     // For ghost, we just need the scene geometry
-    createGhostFromScene(cached.scene.clone())
+    createGhostFromScene(SkeletonUtils.clone(cached.scene))
     availableVariants.value = cached.variants || []
     activeVariant.value = cached.variants && cached.variants.length > 0 ? cached.variants[0] : null
     
@@ -868,19 +797,26 @@ function loadPendingModel() {
       // Cache the scene AND animations AND variants
       const variants = extractVariants(gltf.scene)
       modelCache.set(modelPath, {
-        scene: gltf.scene.clone(),
+        scene: SkeletonUtils.clone(gltf.scene),
         animations: gltf.animations || [],
         variants: variants
       })
       availableVariants.value = variants
       activeVariant.value = variants.length > 0 ? variants[0] : null
       
-      createGhostFromScene(gltf.scene)
+      createGhostFromScene(SkeletonUtils.clone(gltf.scene))
       
       // Apply default variant if any
       if (activeVariant.value) {
         applyVariant(gltf.scene, activeVariant.value)
       }
+      
+      // Safety: Disable frustum culling to avoid disappearing models
+      gltf.scene.traverse((child) => {
+        if (child.isMesh) {
+          child.frustumCulled = false
+        }
+      })
       
       loadingModelId.value = null
     },
@@ -946,7 +882,7 @@ function placeModel() {
   // Use cached model if available
   if (modelCache.has(modelPath)) {
     const cached = modelCache.get(modelPath)
-    const placedMesh = cached.scene.clone()
+    const placedMesh = SkeletonUtils.clone(cached.scene)
     placedMesh.position.copy(position)
     placedMesh.quaternion.copy(quaternion)
     placedMesh.scale.copy(scale)
@@ -959,10 +895,12 @@ function placeModel() {
     scene.add(placedMesh)
     
     // Handle Animation
-    let mixer = null
     if (cached.animations && cached.animations.length > 0) {
-        mixer = new THREE.AnimationMixer(placedMesh)
-        mixer.clipAction(cached.animations[0]).play()
+        const mixer = new THREE.AnimationMixer(placedMesh)
+        // Play ALL animations (looping)
+        cached.animations.forEach(clip => {
+            mixer.clipAction(clip).play()
+        })
         mixers.push(mixer)
     }
 
@@ -1009,7 +947,9 @@ function placeModel() {
       let mixer = null
       if (gltf.animations && gltf.animations.length > 0) {
         mixer = new THREE.AnimationMixer(placedMesh)
-        mixer.clipAction(gltf.animations[0]).play()
+        gltf.animations.forEach(clip => {
+            mixer.clipAction(clip).play()
+        })
         mixers.push(mixer)
       }
 
@@ -1154,7 +1094,9 @@ function loadPreviewModel(model) {
       // Handle Animation
       if (gltf.animations && gltf.animations.length > 0) {
           const mixer = new THREE.AnimationMixer(previewModel)
-          mixer.clipAction(gltf.animations[0]).play()
+          gltf.animations.forEach(clip => {
+              mixer.clipAction(clip).play()
+          })
           mixers.push(mixer)
       }
       

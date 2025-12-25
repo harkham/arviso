@@ -620,5 +620,27 @@
         "hideModels": "Masquer modèles",
         "changeModel": "Changer modèle",
         "freePlan": "Plan Gratuit"
+    },
+    "studio": {
+        "title": "AR Studio",
+        "arActive": "AR Actif",
+        "exit": "Quitter",
+        "scanning": "Scan des surfaces...",
+        "place": "Placer",
+        "clear": "Effacer",
+        "addModel": "Ajouter",
+        "selectModel": "Choisir un modèle",
+        "multiModelAR": "AR Multi-Modèles",
+        "instruction": "Sélectionnez un modèle, puis entrez en AR pour composer votre scène.",
+        "modelsPlaced": "modèle(s) placé(s)",
+        "webxrNotSupported": "WebXR non disponible",
+        "webxrRequirement": "Le mode Studio nécessite WebXR (Android + Chrome).",
+        "androidCompatible": "Android + Chrome (Recommandé)",
+        "iosNotSupported": "iOS (Utilisez le mode AR classique)",
+        "back": "Retour",
+        "enterAR": "Entrer au Studio AR",
+        "selectFirst": "Sélectionnez un modèle",
+        "starting": "Démarrage...",
+        "addAnother": "Ajouter un autre"
     }
 }
