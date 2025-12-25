@@ -336,17 +336,9 @@
           </div>
         </div>
 
-        <!-- Domain Tab -->
+        <!-- Domain Tab (Enterprise only) -->
         <div v-show="activeTab === 'domain'">
-          <div v-if="user?.plan !== 'enterprise'" class="text-center py-8">
-            <div class="text-4xl mb-3">🌐</div>
-            <p class="text-slate-400 text-sm mb-4">{{ $t('dashboard.customDomain.upgradePrompt') }}</p>
-            <NuxtLink to="/pricing" class="px-4 py-2 bg-amber-500 text-white rounded-lg text-sm font-medium no-underline hover:bg-amber-400">
-              Passer Enterprise
-            </NuxtLink>
-          </div>
-
-          <div v-else class="space-y-4">
+          <div class="space-y-4">
             <!-- DNS Info -->
             <div class="flex items-start gap-3 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
               <span>📋</span>
@@ -409,13 +401,19 @@ const { t } = useI18n()
 const toast = useToast()
 const { fetchUser } = useAuth()
 
-// Tabs
+// Tabs - Domain tab only visible for Enterprise
 const activeTab = ref('profile')
-const tabs = computed(() => [
-  { id: 'profile', icon: '🏢', label: t('dashboard.settings.profile.title') },
-  { id: 'showroom', icon: '🎨', label: t('dashboard.settings.showroom.title') },
-  { id: 'domain', icon: '🌐', label: t('dashboard.customDomain.title') }
-])
+const tabs = computed(() => {
+  const baseTabs = [
+    { id: 'profile', icon: '🏢', label: t('dashboard.settings.profile.title') },
+    { id: 'showroom', icon: '🎨', label: t('dashboard.settings.showroom.title') }
+  ]
+  // Only add domain tab for enterprise users
+  if (props.user?.plan === 'enterprise') {
+    baseTabs.push({ id: 'domain', icon: '🌐', label: t('dashboard.customDomain.title') })
+  }
+  return baseTabs
+})
 
 // Themes
 const themes = [
