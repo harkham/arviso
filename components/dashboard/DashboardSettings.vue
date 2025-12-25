@@ -97,24 +97,37 @@
               <label class="block text-xs font-medium text-white mb-2">🔗 Type d'URL</label>
               
               <!-- URL Type Toggle -->
-              <div class="grid grid-cols-2 gap-2 mb-3">
+              <div class="grid grid-cols-3 gap-2 mb-3">
                 <button
                   type="button"
                   @click="localShowroomForm.url_type = 'custom'"
-                  class="flex items-center justify-center gap-2 px-3 py-2.5 bg-slate-900/40 border rounded-lg text-xs transition-all"
+                  class="flex items-center justify-center gap-1.5 px-2 py-2.5 bg-slate-900/40 border rounded-lg text-[11px] transition-all"
                   :class="localShowroomForm.url_type === 'custom' ? 'border-indigo-500 bg-indigo-500/10 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5'"
                 >
                   <span>✏️</span>
-                  <span>URL personnalisée</span>
+                  <span>Personnalisée</span>
                 </button>
                 <button
                   type="button"
                   @click="localShowroomForm.url_type = 'generated'"
-                  class="flex items-center justify-center gap-2 px-3 py-2.5 bg-slate-900/40 border rounded-lg text-xs transition-all"
+                  class="flex items-center justify-center gap-1.5 px-2 py-2.5 bg-slate-900/40 border rounded-lg text-[11px] transition-all"
                   :class="localShowroomForm.url_type === 'generated' ? 'border-indigo-500 bg-indigo-500/10 text-white' : 'border-white/10 text-slate-400 hover:bg-white/5'"
                 >
                   <span>🔗</span>
-                  <span>URL unique générée</span>
+                  <span>Lien unique</span>
+                </button>
+                <button
+                  type="button"
+                  @click="user?.plan === 'enterprise' ? localShowroomForm.url_type = 'domain' : null"
+                  class="relative flex items-center justify-center gap-1.5 px-2 py-2.5 bg-slate-900/40 border rounded-lg text-[11px] transition-all"
+                  :class="[
+                    localShowroomForm.url_type === 'domain' ? 'border-amber-500 bg-amber-500/10 text-white' : 'border-white/10 text-slate-400',
+                    user?.plan !== 'enterprise' ? 'opacity-70 cursor-not-allowed' : 'hover:bg-white/5'
+                  ]"
+                >
+                  <span v-if="user?.plan !== 'enterprise'" class="absolute -top-1.5 -right-1.5 px-1 py-0.5 bg-amber-500 text-[7px] text-white font-bold rounded">ENTERPRISE</span>
+                  <span>🌐</span>
+                  <span>Domaine</span>
                 </button>
               </div>
 
@@ -157,7 +170,7 @@
               </div>
 
               <!-- Generated URL Display -->
-              <div v-else class="p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
+              <div v-else-if="localShowroomForm.url_type === 'generated'" class="p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
                 <div class="flex items-center gap-2 mb-1">
                   <span class="text-indigo-400 text-xs font-bold">🔗 Lien unique généré</span>
                 </div>
@@ -166,6 +179,54 @@
                   <button type="button" @click="copyPrivateLink" class="px-2 py-1.5 bg-indigo-500/20 text-indigo-400 rounded text-xs hover:bg-indigo-500/30">📋</button>
                 </div>
                 <p v-else class="text-slate-400 text-xs m-0">💡 Sauvegardez pour générer votre lien unique</p>
+              </div>
+
+              <!-- Custom Domain Display -->
+              <div v-else-if="localShowroomForm.url_type === 'domain'" class="p-3 bg-gradient-to-br from-amber-500/10 to-orange-500/5 border border-amber-500/20 rounded-lg">
+                <!-- For Enterprise with active domain -->
+                <template v-if="user?.plan === 'enterprise' && customDomain.request?.status === 'active'">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-amber-400 text-xs font-bold">🌐 Votre domaine personnalisé</span>
+                    <span class="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[9px] rounded">ACTIF</span>
+                  </div>
+                  <div class="flex items-center bg-black/20 border border-amber-500/20 rounded-lg px-2">
+                    <span class="text-amber-400 text-xs font-mono">https://{{ customDomain.request.domain }}/</span>
+                    <input
+                      v-model="localShowroomForm.showroom_slug"
+                      type="text"
+                      placeholder="showroom"
+                      class="flex-1 px-1 py-2 bg-transparent border-none text-white text-sm focus:outline-none"
+                      @input="checkSlugAvailability"
+                    />
+                  </div>
+                </template>
+                <!-- For Enterprise without domain configured -->
+                <template v-else-if="user?.plan === 'enterprise' && !customDomain.request">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-amber-400 text-xs font-bold">🌐 Domaine personnalisé</span>
+                    <span class="px-1.5 py-0.5 bg-amber-500/20 text-amber-400 text-[9px] rounded">À CONFIGURER</span>
+                  </div>
+                  <p class="text-slate-400 text-xs mb-2">Configurez votre propre domaine pour une URL professionnelle.</p>
+                  <button type="button" @click="activeTab = 'domain'" class="w-full px-3 py-2 bg-amber-500/20 text-amber-400 rounded-lg text-xs font-medium hover:bg-amber-500/30 transition-all">
+                    ⚙️ Configurer mon domaine
+                  </button>
+                </template>
+                <!-- Upsell for non-Enterprise users -->
+                <template v-else>
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-amber-400 text-xs font-bold">🌐 Domaine personnalisé</span>
+                    <span class="px-1.5 py-0.5 bg-amber-500 text-white text-[9px] font-bold rounded">ENTERPRISE</span>
+                  </div>
+                  <p class="text-slate-400 text-xs mb-2">Utilisez votre propre nom de domaine pour un branding professionnel.</p>
+                  <!-- Example Preview -->
+                  <div class="p-2 bg-black/20 border border-amber-500/10 rounded-lg mb-2">
+                    <div class="text-[10px] text-slate-500 mb-1">Exemple :</div>
+                    <div class="font-mono text-xs text-amber-300">https://<span class="text-white">showroom.votre-marque.com</span></div>
+                  </div>
+                  <NuxtLink to="/pricing" class="flex items-center justify-center gap-2 w-full px-3 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-lg text-xs font-medium hover:from-amber-400 hover:to-orange-400 transition-all no-underline">
+                    ✨ Passer à Enterprise
+                  </NuxtLink>
+                </template>
               </div>
 
               <!-- Quick Actions -->
@@ -386,7 +447,7 @@ const localShowroomForm = ref({
   showroom_intro_enabled: false,
   theme_color: '#6366f1',
   showroom_banner: '',
-  url_type: 'custom' as 'custom' | 'generated',
+  url_type: 'custom' as 'custom' | 'generated' | 'domain',
   password_enabled: false
 })
 
@@ -452,13 +513,22 @@ const showroomUrl = computed(() => {
 
 const privateShowroomUrl = computed(() => {
   if (!localShowroomForm.value.showroom_private_token) return ''
-  return `${origin.value}/presentation/${localShowroomForm.value.showroom_private_token}`
+  return `${origin.value}/s/${localShowroomForm.value.showroom_private_token}`
+})
+
+// Custom domain URL
+const customDomainUrl = computed(() => {
+  if (!customDomain.value.request?.domain || customDomain.value.request?.status !== 'active') return ''
+  const slug = localShowroomForm.value.showroom_slug || ''
+  return `https://${customDomain.value.request.domain}/${slug}`
 })
 
 // Current URL based on type
 const currentShowroomUrl = computed(() => {
   if (localShowroomForm.value.url_type === 'custom') {
     return showroomUrl.value
+  } else if (localShowroomForm.value.url_type === 'domain') {
+    return customDomainUrl.value || showroomUrl.value
   }
   return privateShowroomUrl.value
 })
@@ -580,9 +650,9 @@ const copyEmbedCode = () => {
 }
 
 const openShowroomQR = () => {
-  if (!showroomUrl.value) return
+  if (!currentShowroomUrl.value) return
   emit('open-qr', {
-    url: showroomUrl.value,
+    url: currentShowroomUrl.value,
     title: 'Showroom',
     filename: 'qr-showroom'
   })
