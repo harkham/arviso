@@ -95,7 +95,8 @@ class Model3DController extends Controller
 
     public function updateVisibility(Request $request, $id)
     {
-        $model = auth()->user()->models3d()->find($id);
+        $user = auth()->user();
+        $model = $user->models3d()->find($id);
 
         if (!$model) {
             return response()->json(['error' => 'Model not found'], 404);
@@ -104,6 +105,20 @@ class Model3DController extends Controller
         $validated = $request->validate([
             'visibility' => 'required|in:private,public,featured',
         ]);
+
+        $newVisibility = $validated['visibility'];
+        
+        // Check limit when trying to make public or featured (only if currently private)
+        if (in_array($newVisibility, ['public', 'featured']) && $model->visibility === 'private') {
+            if (!$user->canMakeModelPublic()) {
+                $limits = $user->getPlanLimits();
+                return response()->json([
+                    'error' => 'Limite atteinte',
+                    'message' => "Votre plan est limité à {$limits['models']} modèles publics. Passez un autre modèle en privé ou passez à un forfait supérieur.",
+                    'upgrade' => true
+                ], 403);
+            }
+        }
 
         $model->update($validated);
 

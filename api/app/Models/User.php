@@ -147,6 +147,51 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Count public/featured models
+     */
+    public function countPublicModels(): int
+    {
+        return $this->models3d()->whereIn('visibility', ['public', 'featured'])->count();
+    }
+
+    /**
+     * Check if user can make a model public (based on plan limit)
+     */
+    public function canMakeModelPublic(): bool
+    {
+        $limits = $this->getPlanLimits();
+        $limit = $limits['models'] ?? 3;
+        if ($limit >= 999999) return true; // Unlimited
+        return $this->countPublicModels() < $limit;
+    }
+
+    /**
+     * Enforce public model limit by setting excess models to private
+     * Call this when a user downgrades their plan
+     */
+    public function enforcePublicModelLimit(): int
+    {
+        $limits = $this->getPlanLimits();
+        $limit = $limits['models'] ?? 3;
+        
+        if ($limit >= 999999) return 0; // Unlimited
+        
+        $publicModels = $this->models3d()
+            ->whereIn('visibility', ['public', 'featured'])
+            ->orderBy('updated_at', 'desc')
+            ->get();
+        
+        $downgraded = 0;
+        foreach ($publicModels as $index => $model) {
+            if ($index >= $limit) {
+                $model->update(['visibility' => 'private']);
+                $downgraded++;
+            }
+        }
+        return $downgraded;
+    }
+
+    /**
      * Generate a new private token for the showroom
      */
     public function generateShowroomToken(): string

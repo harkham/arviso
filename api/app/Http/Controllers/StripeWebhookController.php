@@ -85,7 +85,7 @@ class StripeWebhookController extends CashierController
 
     /**
      * Handle subscription deleted (canceled).
-     * Downgrade user to free plan.
+     * Downgrade user to free plan and enforce model limits.
      */
     public function handleCustomerSubscriptionDeleted($payload)
     {
@@ -96,7 +96,11 @@ class StripeWebhookController extends CashierController
         
         if ($user) {
             $user->update(['plan' => 'free']);
-            \Log::info("User {$user->id} downgraded to free via subscription deletion");
+            
+            // Enforce public model limit - excess models become private
+            $downgraded = $user->enforcePublicModelLimit();
+            
+            \Log::info("User {$user->id} downgraded to free via subscription deletion. {$downgraded} models set to private.");
         }
 
         return parent::handleCustomerSubscriptionDeleted($payload);
