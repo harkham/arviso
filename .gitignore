@@ -47,7 +47,7 @@ api/bootstrap/cache/*
 !api/bootstrap/cache/.gitkeep
 api/.phpunit.result.cache
 api/Homestead.json
-api/Homestead.yaml
+api/Homestead.yamltu as
 
 # Docker
 docker-compose.override.yml

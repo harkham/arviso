@@ -1,5 +1,5 @@
 <template>
-  <div class="viewer-container">
+  <div class="viewer-container" :style="containerStyle">
     <model-viewer
       :src="src"
       :ios-src="iosSrc"
@@ -39,12 +39,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 
 const props = defineProps({
   src: { type: String, required: true },
   iosSrc: { type: String, default: '' },
-  alt: { type: String, default: 'A 3D model' }
+  alt: { type: String, default: 'A 3D model' },
+  backgroundColor: { type: String, default: '' }
+})
+
+const containerStyle = computed(() => {
+  if (props.backgroundColor) {
+    return { background: props.backgroundColor }
+  }
+  return {}
 })
 
 const viewerRef = ref(null)
