@@ -26,6 +26,16 @@ class AnalyticsController extends Controller
             return response()->json(['error' => 'Model not public'], 403);
         }
 
+        // 🚫 Exclude owner from analytics - don't track if authenticated user is the model owner
+        try {
+            $authUser = auth('api')->user();
+            if ($authUser && $authUser->id === $model->user_id) {
+                return response()->json(['success' => true, 'views' => $model->view_count, 'owner_excluded' => true]);
+            }
+        } catch (\Exception $e) {
+            // No auth token or invalid - continue tracking as visitor
+        }
+
         // Basic Device Detection
         $ua = $request->userAgent();
         $deviceType = 'desktop';
@@ -90,10 +100,21 @@ class AnalyticsController extends Controller
 
         $modelId = $request->input('model_id');
         $userId = null;
+        $model = null;
 
         if ($modelId) {
             $model = Model3D::find($modelId);
             $userId = $model->user_id;
+            
+            // 🚫 Exclude owner from analytics
+            try {
+                $authUser = auth('api')->user();
+                if ($authUser && $model && $authUser->id === $model->user_id) {
+                    return response()->json(['success' => true, 'owner_excluded' => true]);
+                }
+            } catch (\Exception $e) {
+                // No auth token or invalid - continue tracking as visitor
+            }
         }
 
         \App\Models\AnalyticsEvent::create([
