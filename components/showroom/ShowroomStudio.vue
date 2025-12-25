@@ -22,8 +22,8 @@
     <div
       id="ar-overlay"
       v-show="arSession"
-      class="absolute inset-0 z-20 pointer-events-none"
-      style="background: transparent !important;"
+      class="fixed inset-0 z-[100]"
+      style="background: transparent !important; pointer-events: none;"
     >
       <!-- AR Top Bar -->
       <div class="absolute top-0 left-0 right-0 p-4 flex justify-between items-start pointer-events-auto">
@@ -44,36 +44,39 @@
       </div>
 
       <!-- AR Center Instructions -->
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-4">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <div v-if="!reticleVisible" class="bg-black/60 backdrop-blur-md rounded-xl px-4 py-3">
           <p class="text-sm text-white">Scanning for surfaces...</p>
         </div>
-        <template v-else-if="pendingModel">
-          <div class="bg-black/60 backdrop-blur-md border border-[var(--theme-color)]/50 rounded-xl px-4 py-3">
-            <p class="text-sm text-white text-center">{{ pendingModel.name }}</p>
-          </div>
-          <!-- Place button -->
-          <button
-            @click="placeModel"
-            class="pointer-events-auto px-8 py-4 bg-[var(--theme-color)] text-white rounded-full font-bold text-base shadow-lg active:scale-95 transition-transform"
-          >
-            Place Here
-          </button>
-        </template>
+        <!-- Place button -->
+        <button
+          v-else-if="pendingModel"
+          @click="placeModel"
+          class="pointer-events-auto px-8 py-4 bg-[var(--theme-color)] text-white rounded-full font-bold text-base shadow-lg active:scale-95 transition-transform"
+        >
+          Place
+        </button>
       </div>
 
       <!-- AR Bottom Bar -->
-      <div class="absolute bottom-0 left-0 right-0 p-4 safe-area-bottom pointer-events-auto">
-        <!-- Placed counter -->
-        <div v-if="placedModels.length > 0" class="flex justify-center mb-3">
-          <div class="bg-black/60 backdrop-blur-md rounded-full px-3 py-1.5">
-            <span class="text-xs text-white">{{ placedModels.length }} placed</span>
-          </div>
-        </div>
-
-        <!-- Add more button -->
-        <div v-if="!pendingModel && reticleVisible" class="flex justify-center mb-3">
+      <div class="fixed bottom-0 left-0 right-0 p-4 safe-area-bottom" style="pointer-events: auto !important; z-index: 9999;">
+        <!-- Action buttons row -->
+        <div class="flex justify-center gap-3">
+          <!-- Clear scene button -->
           <button
+            v-if="placedModels.length > 0"
+            @click="clearScene"
+            class="px-4 py-2.5 bg-red-500/80 text-white rounded-full font-medium text-sm flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Clear ({{ placedModels.length }})
+          </button>
+
+          <!-- Add model button -->
+          <button
+            v-if="!pendingModel"
             @click="showARModelPicker = true"
             class="px-5 py-2.5 bg-white text-black rounded-full font-semibold text-sm flex items-center gap-2"
           >
@@ -83,20 +86,36 @@
             Add Model
           </button>
         </div>
+      </div>
 
-        <!-- Model picker in AR -->
-        <Transition name="slide-up">
-          <div v-if="showARModelPicker" class="bg-black/80 backdrop-blur-xl rounded-2xl p-4 mb-2">
-            <div class="flex justify-between items-center mb-3">
-              <span class="text-xs text-white font-medium">Select model</span>
-              <button @click="showARModelPicker = false" class="text-gray-400 text-xs">Close</button>
-            </div>
-            <div class="flex gap-3 overflow-x-auto no-scrollbar">
+      <!-- Model picker modal -->
+      <div
+        v-if="showARModelPicker"
+        class="absolute inset-0 bg-black/70 z-30 flex items-end justify-center pointer-events-auto"
+        @click.self="showARModelPicker = false"
+      >
+        <div class="w-full max-h-[70vh] bg-zinc-900 rounded-t-3xl overflow-hidden flex flex-col" @click.stop>
+          <!-- Modal header -->
+          <div class="flex justify-between items-center p-4 border-b border-white/10">
+            <h3 class="text-base font-semibold text-white">Select a model</h3>
+            <button
+              @click="showARModelPicker = false"
+              class="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 active:bg-white/20"
+            >
+              <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Model grid - scrollable -->
+          <div class="flex-1 overflow-y-auto p-4 overscroll-contain">
+            <div class="grid grid-cols-3 gap-3">
               <button
                 v-for="model in showroom.models"
                 :key="model.id"
                 @click="selectModelInAR(model)"
-                class="flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 border-white/20"
+                class="aspect-square rounded-xl overflow-hidden border-2 border-white/10 active:scale-95 active:border-[var(--theme-color)] transition-all relative"
               >
                 <img
                   v-if="getModelImage(model)"
@@ -104,14 +123,18 @@
                   class="w-full h-full object-cover"
                 />
                 <div v-else class="w-full h-full bg-zinc-800 flex items-center justify-center">
-                  <svg class="w-5 h-5 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg class="w-8 h-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                   </svg>
+                </div>
+                <!-- Model name -->
+                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-2">
+                  <p class="text-[10px] text-white truncate">{{ model.name }}</p>
                 </div>
               </button>
             </div>
           </div>
-        </Transition>
+        </div>
       </div>
     </div>
 
@@ -438,6 +461,7 @@ const xrNotSupported = ref(false)
 const startingAR = ref(false)
 const arError = ref(null)
 const showARModelPicker = ref(false)
+let lastModelSelectTime = 0
 
 // Three.js Core
 let camera, scene, renderer, controls
@@ -447,6 +471,13 @@ let hitTestSource = null
 let hitTestSourceRequested = false
 let loader
 let previewModel = null
+
+// Model cache for better performance
+const modelCache = new Map()
+
+// Throttle for hit test updates
+let lastHitTestTime = 0
+const HIT_TEST_INTERVAL = 50 // ms between hit tests
 
 onMounted(() => {
   initThree()
@@ -490,13 +521,22 @@ function initThree() {
   camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 100)
   camera.position.set(0, 1.5, 3)
 
-  // Lighting - simplified for AR performance
-  const ambientLight = new THREE.AmbientLight(0xffffff, 1)
+  // Lighting - balanced for PBR materials
+  const ambientLight = new THREE.AmbientLight(0xffffff, 1.5)
   scene.add(ambientLight)
 
-  const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6)
+  const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x888888, 1)
   hemisphereLight.position.set(0, 20, 0)
   scene.add(hemisphereLight)
+
+  // Add directional light for metallic/PBR materials
+  const directionalLight = new THREE.DirectionalLight(0xffffff, 1)
+  directionalLight.position.set(5, 10, 5)
+  scene.add(directionalLight)
+
+  const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.5)
+  directionalLight2.position.set(-5, 5, -5)
+  scene.add(directionalLight2)
 
   // Ground plane for preview (subtle)
   const groundGeometry = new THREE.PlaneGeometry(10, 10)
@@ -512,15 +552,37 @@ function initThree() {
 
   // Renderer - optimized for AR performance
   renderer = new THREE.WebGLRenderer({
-    antialias: false, // Disable antialiasing for better performance
+    antialias: false,
     alpha: true,
-    powerPreference: 'high-performance'
+    powerPreference: 'high-performance',
+    precision: 'mediump' // Use medium precision for better performance
   })
-  renderer.setPixelRatio(1) // Use 1 for AR to reduce GPU load
+  renderer.setPixelRatio(1)
   renderer.setSize(window.innerWidth, window.innerHeight)
-  renderer.shadowMap.enabled = false // Disable shadows in AR for performance
+  renderer.shadowMap.enabled = false
   renderer.xr.enabled = true
   renderer.setClearColor(0x000000, 0)
+
+  // Fix color/texture encoding
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1
+
+  // Create environment map for metallic/PBR materials
+  const pmremGenerator = new THREE.PMREMGenerator(renderer)
+  const envScene = new THREE.Scene()
+  envScene.background = new THREE.Color(0xcccccc)
+
+  // Add some colored lights to the env scene for better reflections
+  const envLight1 = new THREE.PointLight(0xffffff, 100)
+  envLight1.position.set(10, 10, 10)
+  envScene.add(envLight1)
+  const envLight2 = new THREE.PointLight(0xffffff, 50)
+  envLight2.position.set(-10, 5, -10)
+  envScene.add(envLight2)
+
+  scene.environment = pmremGenerator.fromScene(envScene).texture
+  pmremGenerator.dispose()
 
   // Ensure canvas is properly styled for AR
   renderer.domElement.style.position = 'absolute'
@@ -680,37 +742,23 @@ let ghostMesh = null
 function loadPendingModel() {
   if (!pendingModel.value) return
 
+  const modelPath = `/storage/${pendingModel.value.file_path}`
   loadingModelId.value = pendingModel.value.id
 
+  // Check cache first
+  if (modelCache.has(modelPath)) {
+    const cachedScene = modelCache.get(modelPath)
+    createGhostFromScene(cachedScene.clone())
+    loadingModelId.value = null
+    return
+  }
+
   loader.load(
-    `/storage/${pendingModel.value.file_path}`,
+    modelPath,
     (gltf) => {
-      ghostMesh = gltf.scene
-
-      // Make ghost semi-transparent
-      ghostMesh.traverse((child) => {
-        if (child.isMesh) {
-          // Store original material (handle arrays and non-clonable materials)
-          if (Array.isArray(child.material)) {
-            child.userData.originalMaterial = child.material.map(m => m.clone ? m.clone() : m)
-            child.material = child.material.map(m => {
-              const cloned = m.clone ? m.clone() : m
-              cloned.transparent = true
-              cloned.opacity = 0.6
-              return cloned
-            })
-          } else {
-            child.userData.originalMaterial = child.material.clone ? child.material.clone() : child.material
-            child.material = child.material.clone ? child.material.clone() : child.material
-            child.material.transparent = true
-            child.material.opacity = 0.6
-          }
-        }
-      })
-
-      ghostMesh.visible = false
-      scene.add(ghostMesh)
-
+      // Cache the original scene
+      modelCache.set(modelPath, gltf.scene.clone())
+      createGhostFromScene(gltf.scene)
       loadingModelId.value = null
     },
     undefined,
@@ -721,6 +769,34 @@ function loadPendingModel() {
   )
 }
 
+function createGhostFromScene(sceneObj) {
+  ghostMesh = sceneObj
+
+  // Make ghost semi-transparent while keeping textures
+  ghostMesh.traverse((child) => {
+    if (child.isMesh) {
+      // Clone material to avoid affecting cached version
+      if (Array.isArray(child.material)) {
+        child.material = child.material.map(m => {
+          const cloned = m.clone()
+          cloned.transparent = true
+          cloned.opacity = 0.5
+          cloned.depthWrite = false
+          return cloned
+        })
+      } else if (child.material) {
+        child.material = child.material.clone()
+        child.material.transparent = true
+        child.material.opacity = 0.5
+        child.material.depthWrite = false
+      }
+    }
+  })
+
+  ghostMesh.visible = false
+  scene.add(ghostMesh)
+}
+
 function onSelect() {
   // This is called by XR controller - may not work with dom-overlay
   placeModel()
@@ -729,24 +805,44 @@ function onSelect() {
 function placeModel() {
   if (!reticle.visible || !pendingModel.value || !ghostMesh) return
 
+  // Prevent accidental placement right after selecting a model (500ms delay)
+  if (Date.now() - lastModelSelectTime < 500) return
+
   // Store position from ghost before removing it
   const position = ghostMesh.position.clone()
   const quaternion = ghostMesh.quaternion.clone()
   const scale = ghostMesh.scale.clone()
   const modelToPlace = pendingModel.value
+  const modelPath = `/storage/${modelToPlace.file_path}`
 
   // Remove ghost
   scene.remove(ghostMesh)
   ghostMesh = null
   pendingModel.value = null
 
-  // Load a fresh copy of the model for placement
-  loader.load(
-    `/storage/${modelToPlace.file_path}`,
-    (gltf) => {
-      const placedMesh = gltf.scene
+  // Use cached model if available
+  if (modelCache.has(modelPath)) {
+    const placedMesh = modelCache.get(modelPath).clone()
+    placedMesh.position.copy(position)
+    placedMesh.quaternion.copy(quaternion)
+    placedMesh.scale.copy(scale)
+    scene.add(placedMesh)
+    placedModels.value.push({
+      id: modelToPlace.id,
+      name: modelToPlace.name,
+      mesh: placedMesh
+    })
+    return
+  }
 
-      // Apply the saved transform
+  // Load fresh if not cached
+  loader.load(
+    modelPath,
+    (gltf) => {
+      // Cache it
+      modelCache.set(modelPath, gltf.scene.clone())
+
+      const placedMesh = gltf.scene
       placedMesh.position.copy(position)
       placedMesh.quaternion.copy(quaternion)
       placedMesh.scale.copy(scale)
@@ -779,8 +875,51 @@ function exitAR() {
   }
 }
 
+function clearScene() {
+  // Get all objects to remove (excluding reticle, lights, ground, ghost)
+  const objectsToRemove = []
+
+  scene.traverse((child) => {
+    // Keep: reticle, lights, ground, camera, ghost
+    if (child === reticle) return
+    if (child === ghostMesh) return
+    if (child.isLight) return
+    if (child.name === 'previewGround') return
+    if (child === scene) return
+    if (child === camera) return
+
+    // If it's a group/mesh that was placed, mark for removal
+    if (child.parent === scene && child.type === 'Group') {
+      objectsToRemove.push(child)
+    }
+  })
+
+  // Remove and dispose
+  objectsToRemove.forEach(obj => {
+    scene.remove(obj)
+    // Dispose geometry and materials to free memory
+    obj.traverse((child) => {
+      if (child.isMesh) {
+        if (child.geometry) child.geometry.dispose()
+        if (child.material) {
+          if (Array.isArray(child.material)) {
+            child.material.forEach(m => m.dispose())
+          } else {
+            child.material.dispose()
+          }
+        }
+      }
+    })
+  })
+
+  placedModels.value = []
+}
+
 function selectModelInAR(model) {
   showARModelPicker.value = false
+
+  // Record time to prevent accidental immediate placement
+  lastModelSelectTime = Date.now()
 
   // Remove current ghost if exists
   if (ghostMesh) {
@@ -852,31 +991,30 @@ function loadPreviewModel(model) {
 
 function renderAR(timestamp, frame) {
   if (frame) {
-    const referenceSpace = renderer.xr.getReferenceSpace()
     const session = renderer.xr.getSession()
 
+    // Request hit test source once
     if (!hitTestSourceRequested) {
       session.requestReferenceSpace('viewer').then((refSpace) => {
         session.requestHitTestSource({ space: refSpace }).then((source) => {
           hitTestSource = source
         })
       })
-
-      session.addEventListener('end', () => {
-        hitTestSourceRequested = false
-        hitTestSource = null
-      })
-
       hitTestSourceRequested = true
     }
 
-    if (hitTestSource) {
-      const hitTestResults = frame.getHitTestResults(hitTestSource)
+    // Throttle hit test processing for performance
+    const now = timestamp || performance.now()
+    if (hitTestSource && now - lastHitTestTime > HIT_TEST_INTERVAL) {
+      lastHitTestTime = now
 
-      if (hitTestResults.length > 0) {
+      const referenceSpace = renderer.xr.getReferenceSpace()
+      const hitTestResults = frame.getHitTestResults(hitTestSource)
+      const hasHit = hitTestResults.length > 0
+
+      if (hasHit) {
         const hit = hitTestResults[0]
         reticle.visible = true
-        reticleVisible.value = true
         reticle.matrix.fromArray(hit.getPose(referenceSpace).transform.matrix)
 
         // Update ghost position
@@ -886,8 +1024,12 @@ function renderAR(timestamp, frame) {
         }
       } else {
         reticle.visible = false
-        reticleVisible.value = false
         if (ghostMesh) ghostMesh.visible = false
+      }
+
+      // Only update Vue ref when value changes
+      if (reticleVisible.value !== hasHit) {
+        reticleVisible.value = hasHit
       }
     }
   }
