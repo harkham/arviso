@@ -1,17 +1,22 @@
 
 export const useAuth = () => {
     const token = useCookie('auth_token', {
-        maxAge: 60 * 60 * 24 * 7 // 7 days
+        maxAge: 60 * 60 * 24 * 7 // 7 days default
     })
     const user = useState<any>('auth_user', () => null)
 
-    const login = async (credentials: any) => {
+    const login = async (credentials: any, remember: boolean = false) => {
         try {
             const result = await $fetch<any>('/api/auth/login', {
                 method: 'POST',
                 body: credentials
             })
 
+            // Set cookie with appropriate expiration
+            const authToken = useCookie('auth_token', {
+                maxAge: remember ? 60 * 60 * 24 * 30 : undefined // 30 days if remember, session otherwise
+            })
+            authToken.value = result.access_token
             token.value = result.access_token
 
             // Fetch user data immediately

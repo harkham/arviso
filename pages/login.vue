@@ -3,15 +3,16 @@ const { login } = useAuth()
 const toast = useToast()
 const email = ref('')
 const password = ref('')
+const remember = ref(false)
 const loading = ref(false)
 const error = ref('')
 
 const handleLogin = async () => {
   error.value = ''
   loading.value = true
-  const success = await login({ email: email.value, password: password.value })
+  const success = await login({ email: email.value, password: password.value }, remember.value)
   loading.value = false
-  
+
   if (success) {
     toast.success('Connexion réussie !')
     navigateTo('/dashboard')
@@ -39,8 +40,18 @@ const handleLogin = async () => {
           
           <div>
             <label for="password" class="block mb-2 text-sm font-medium text-slate-200">{{ $t('auth.login.passwordLabel') }}</label>
-            <input v-model="password" type="password" id="password" required 
+            <input v-model="password" type="password" id="password" required
               class="w-full px-4 py-3 bg-slate-900/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+          </div>
+
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input v-model="remember" type="checkbox" class="w-4 h-4 rounded border-white/20 bg-slate-900/50 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-0 cursor-pointer">
+              <span class="text-sm text-slate-400">{{ $t('auth.login.rememberMe') }}</span>
+            </label>
+            <NuxtLink to="/forgot-password" class="text-sm text-indigo-400 hover:text-indigo-300 transition-colors">
+              {{ $t('auth.login.forgotPassword') }}
+            </NuxtLink>
           </div>
 
           <div v-if="error" class="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-red-400 text-center text-sm">
