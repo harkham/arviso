@@ -435,7 +435,7 @@
                   v-if="selectedModel.specifications && Object.keys(selectedModel.specifications).length > 0"
                   class="mb-10 p-6 rounded-2xl bg-white/5 border border-white/10"
                 >
-                  <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-4 font-bold">{{ $t('showroom.story.specifications') || 'Specifications' }}</h3>
+                  <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-4 font-bold">{{ $t('showroom.public.specifications') }}</h3>
                   <div class="grid grid-cols-2 gap-4">
                     <div v-for="([key, val], idx) in Object.entries(selectedModel.specifications)" :key="idx">
                       <div class="text-[10px] uppercase tracking-wider text-slate-600 mb-1">{{ key }}</div>

@@ -484,6 +484,9 @@
                 "arOptions": "AR Options",
                 "lockScale": "Lock Scale",
                 "lockScaleHelp": "Prevents resizing in augmented reality",
+                "specKey": "Characteristic",
+                "specValue": "Value",
+                "addSpec": "Add Characteristic",
                 "category": "Category",
                 "specs": "Specifications",
                 "specifications": "Specifications",
@@ -645,6 +648,8 @@
                 "featured": "Featured"
             },
             "viewAR": "View in Augmented Reality",
+            "specifications": "Specifications",
+            "studioMode": "Studio Mode",
             "askQuestion": "❓ Ask a question",
             "contact": {
                 "title": "Your question",

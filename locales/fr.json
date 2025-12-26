@@ -498,6 +498,9 @@
                 "arOptions": "Options AR",
                 "lockScale": "Verrouiller l'échelle",
                 "lockScaleHelp": "Empêche le redimensionnement en réalité augmentée",
+                "specKey": "Caractéristique",
+                "specValue": "Valeur",
+                "addSpec": "Ajouter une caractéristique",
                 "category": "Catégorie",
                 "specs": "Spécifications",
                 "specifications": "Spécifications",
@@ -661,6 +664,8 @@
                 "featured": "En vedette"
             },
             "viewAR": "Voir en Réalité Augmentée",
+            "specifications": "Spécifications",
+            "studioMode": "Mode Studio",
             "askQuestion": "❓ Poser une question",
             "contact": {
                 "title": "Votre question",
