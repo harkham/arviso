@@ -111,8 +111,8 @@
           <!-- Chapter Number Overlay -->
           <div class="absolute top-6 left-6 lg:top-10 lg:left-10 z-10">
             <span 
-              class="text-8xl lg:text-[150px] font-serif font-bold leading-none"
-              :class="Number(index) % 2 === 0 ? 'text-white/20' : 'text-white/10'"
+              class="text-6xl lg:text-[100px] font-serif font-bold leading-none"
+              :class="Number(index) % 2 === 0 ? 'text-slate-900/10' : 'text-white/10'"
             >
               {{ String(Number(index) + 1).padStart(2, '0') }}
             </span>
@@ -142,7 +142,10 @@
             </span>
 
             <!-- Model Name -->
-            <h2 class="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-serif font-normal mb-6 leading-[1.1]">
+            <h2 
+              class="text-2xl md:text-3xl lg:text-4xl font-serif font-normal mb-6 leading-[1.1]"
+              :class="Number(index) % 2 === 0 ? 'text-slate-900' : 'text-white'"
+            >
               {{ model.name }}
             </h2>
 
@@ -158,7 +161,8 @@
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-8">
               <span
                 v-if="model.price"
-                class="text-2xl lg:text-3xl font-bold"
+                class="text-xl lg:text-2xl font-bold"
+                :class="Number(index) % 2 === 0 ? 'text-slate-900' : 'text-white'"
               >
                 {{ formatPrice(model.price, model.currency) }}
               </span>
@@ -280,11 +284,34 @@
         <span class="text-xs uppercase tracking-[0.2em]">{{ $t('showroom.story.backToTop') }}</span>
       </button>
 
+      <!-- Floating Studio Button -->
+      <button
+        v-if="showroom.company.showroom_studio_enabled !== false && !showStudio"
+        @click="showStudio = true"
+        class="fixed bottom-6 right-6 w-14 h-14 bg-[var(--theme-color)] text-white rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 z-50"
+        :title="$t('showroom.public.studioMode')"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+      </button>
+
       <!-- Footer -->
       <div class="absolute bottom-6 left-0 right-0 text-center text-slate-500 text-sm">
         {{ $t('showroom.public.footer.poweredBy') }} <strong class="text-slate-400">ARVISO</strong>
       </div>
     </section>
+
+    <!-- Studio Mode Overlay -->
+    <Teleport to="body">
+      <Transition name="fade">
+        <ShowroomStudio
+          v-if="showStudio"
+          :showroom="showroom"
+          @close="showStudio = false"
+        />
+      </Transition>
+    </Teleport>
 
     <!-- Detail Modal -->
     <Teleport to="body">
@@ -449,6 +476,7 @@ const sectionRefs = ref<Record<number, HTMLElement | null>>({})
 const currentSection = ref(0)
 const selectedModel = ref<any>(null)
 const showContactModal = ref(false)
+const showStudio = ref(false)
 const submitting = ref(false)
 const isScrolling = ref(false)
 
