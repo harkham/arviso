@@ -315,7 +315,9 @@
                 "slugHint": "Lettres minuscules, chiffres et tirets uniquement",
                 "introPage": "PAGE INTRO",
                 "showIntro": "Afficher l'intro",
-                "visualStyle": "Style visuel"
+                "visualStyle": "Style visuel",
+                "studioMode": "MODE STUDIO",
+                "enableStudio": "Activer le Studio AR"
             },
             "themes": {
                 "grid": {

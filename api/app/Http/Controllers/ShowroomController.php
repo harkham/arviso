@@ -113,6 +113,7 @@ class ShowroomController extends Controller
                 'banner' => $user->showroom_banner,
                 'showroom_theme' => $user->showroom_theme ?? 'grid',
                 'showroom_intro_enabled' => $user->showroom_intro_enabled ?? false,
+                'showroom_studio_enabled' => $user->showroom_studio_enabled ?? true,
             ],
             'models' => $models,
             'collections' => $collections,

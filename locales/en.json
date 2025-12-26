@@ -311,7 +311,9 @@
                 "lastSaved": "Last saved:",
                 "introPage": "INTRO PAGE",
                 "showIntro": "Show Intro",
-                "visualStyle": "Visual Style"
+                "visualStyle": "Visual Style",
+                "studioMode": "STUDIO MODE",
+                "enableStudio": "Enable AR Studio"
             },
             "themes": {
                 "grid": {

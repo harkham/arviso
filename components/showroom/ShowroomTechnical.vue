@@ -58,6 +58,7 @@
       <div class="p-4 border-t border-gray-100 space-y-3">
         <!-- Studio Mode Button - Premium Feature -->
         <button
+          v-if="showroom.company.showroom_studio_enabled !== false"
           @click="showStudio = true; sidebarOpen = false"
           class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold hover:from-violet-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2.5 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-[0.98]"
         >
