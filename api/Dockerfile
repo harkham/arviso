@@ -5,6 +5,9 @@ RUN apt-get update && apt-get install -y \
     git \
     curl \
     libpng-dev \
+    libjpeg-dev \
+    libwebp-dev \
+    libfreetype6-dev \
     libonig-dev \
     libxml2-dev \
     libicu-dev \
@@ -29,6 +32,9 @@ RUN wget -q https://download.blender.org/release/Blender4.2/blender-4.2.4-linux-
     tar -xf /tmp/blender.tar.xz -C /opt/ && \
     rm /tmp/blender.tar.xz && \
     ln -s /opt/blender-4.2.4-linux-x64/blender /usr/local/bin/blender
+
+# Configure GD with WebP, JPEG, and Freetype support
+RUN docker-php-ext-configure gd --with-webp --with-jpeg --with-freetype
 
 # Install PHP extensions
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd intl

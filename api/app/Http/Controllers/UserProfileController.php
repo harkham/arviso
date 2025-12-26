@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
@@ -9,7 +10,7 @@ use Illuminate\Support\Str;
 
 class UserProfileController extends Controller
 {
-    public function update(Request $request)
+    public function update(Request $request, ImageService $imageService)
     {
         $user = auth()->user();
 
@@ -19,14 +20,18 @@ class UserProfileController extends Controller
             'company_logo' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:2048',
         ]);
 
-        // Handle logo file upload
+        // Handle logo file upload with compression
         if ($request->hasFile('company_logo')) {
             // Delete old logo if exists
             if ($user->company_logo && Storage::disk('public')->exists($user->company_logo)) {
                 Storage::disk('public')->delete($user->company_logo);
             }
             
-            $path = $request->file('company_logo')->store('logos', 'public');
+            $path = $imageService->compressAndStore(
+                $request->file('company_logo'),
+                'logos',
+                'logo'
+            );
             $validated['company_logo'] = $path;
         } else {
             // Don't update logo if no file provided
@@ -54,7 +59,7 @@ class UserProfileController extends Controller
         return response()->json(['available' => !$exists]);
     }
 
-    public function updateShowroom(Request $request)
+    public function updateShowroom(Request $request, ImageService $imageService)
     {
         $user = auth()->user();
 
@@ -79,14 +84,18 @@ class UserProfileController extends Controller
             $validated['showroom_studio_enabled'] = filter_var($validated['showroom_studio_enabled'], FILTER_VALIDATE_BOOLEAN);
         }
 
-        // Handle banner file upload
+        // Handle banner file upload with compression
         if ($request->hasFile('showroom_banner')) {
             // Delete old banner if exists
             if ($user->showroom_banner && Storage::disk('public')->exists($user->showroom_banner)) {
                 Storage::disk('public')->delete($user->showroom_banner);
             }
             
-            $path = $request->file('showroom_banner')->store('banners', 'public');
+            $path = $imageService->compressAndStore(
+                $request->file('showroom_banner'),
+                'banners',
+                'banner'
+            );
             $validated['showroom_banner'] = $path;
         } else {
             // Don't update banner if no file provided

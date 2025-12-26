@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\ModelImage;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ModelImageController extends Controller
 {
-    public function store(Request $request, $modelId)
+    public function store(Request $request, $modelId, ImageService $imageService)
     {
         $model = auth()->user()->models3d()->findOrFail($modelId);
         
@@ -17,7 +18,13 @@ class ModelImageController extends Controller
         ]);
 
         $file = $request->file('file');
-        $path = $file->store("models/{$model->id}/images", 'public');
+        
+        // Compress and store the image
+        $path = $imageService->compressAndStore(
+            $file,
+            "models/{$model->id}/images",
+            'model_image'
+        );
 
         $image = $model->images()->create([
             'file_path' => $path,
