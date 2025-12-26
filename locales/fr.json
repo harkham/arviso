@@ -26,7 +26,8 @@
     },
     "header": {
         "profile": "Mon Profil",
-        "subscription": "Abonnement"
+        "subscription": "Abonnement",
+        "myShowroom": "Mon Showroom"
     },
     "auth": {
         "login": {
@@ -494,6 +495,7 @@
                 "lockScaleHelp": "Empêche le redimensionnement en réalité augmentée",
                 "category": "Catégorie",
                 "specs": "Spécifications",
+                "specifications": "Spécifications",
                 "currency": "Devise",
                 "price": "Prix"
             },

@@ -26,7 +26,8 @@
     },
     "header": {
         "profile": "My Profile",
-        "subscription": "Subscription"
+        "subscription": "Subscription",
+        "myShowroom": "My Showroom"
     },
     "auth": {
         "login": {
@@ -480,6 +481,7 @@
                 "lockScaleHelp": "Prevents resizing in augmented reality",
                 "category": "Category",
                 "specs": "Specifications",
+                "specifications": "Specifications",
                 "currency": "Currency",
                 "price": "Price"
             },

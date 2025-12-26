@@ -387,83 +387,47 @@
           </svg>
         </button>
 
-        <!-- Media Carousel -->
+        <!-- Media Carousel with Swiper -->
         <div class="h-[45vh] bg-gray-50 relative flex-shrink-0 border-b border-gray-200">
-          <div v-if="hasMedia" class="relative w-full h-full">
-            <!-- Navigation Arrows -->
-            <button
-              v-if="mediaList.length > 1"
-              @click="prevSlide"
-              class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 text-gray-700 flex items-center justify-center cursor-pointer z-10 hover:bg-white shadow-lg transition-all hover:scale-110"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <button
-              v-if="mediaList.length > 1"
-              @click="nextSlide"
-              class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm border border-gray-200 text-gray-700 flex items-center justify-center cursor-pointer z-10 hover:bg-white shadow-lg transition-all hover:scale-110"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+          <swiper-container
+            v-if="hasMedia"
+            ref="detailSwiperRef"
+            :slides-per-view="1"
+            :space-between="0"
+            :pagination="{ clickable: true }"
+            :navigation="mediaList.length > 1"
+            class="w-full h-full technical-swiper"
+          >
+            <swiper-slide v-for="(item, idx) in mediaList" :key="idx" class="flex items-center justify-center">
+              <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-8" />
+              <ClientOnly v-else-if="item.type === '3d'">
+                <model-viewer
+                  :src="`/storage/${activeModel.file_path}`"
+                  ar
+                  ar-modes="webxr scene-viewer quick-look"
+                  camera-controls
+                  auto-rotate
+                  autoplay
+                  class="w-full h-full"
+                  :data-model-id="activeModel.id"
+                ></model-viewer>
+              </ClientOnly>
+            </swiper-slide>
+          </swiper-container>
 
-            <!-- Carousel Container -->
-            <div class="flex w-full h-full transition-transform duration-300 ease-in-out" :style="{ transform: `translateX(-${currentSlide * 100}%)` }">
-              <div v-for="(item, idx) in mediaList" :key="idx" class="w-full h-full flex-shrink-0 flex items-center justify-center">
-                <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-8" />
-                <ClientOnly v-else-if="item.type === '3d'">
-                   <model-viewer
-                     :src="`/storage/${activeModel.file_path}`"
-                     ar
-                     ar-modes="webxr scene-viewer quick-look"
-                     camera-controls
-                     auto-rotate
-                     autoplay
-                     class="w-full h-full"
-                     :data-model-id="activeModel.id"
-                   >
-                     <button slot="ar-button" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm px-6 py-2.5 rounded-full shadow-lg font-bold text-sm text-gray-900 flex items-center gap-2 hover:scale-105 transition-transform border border-gray-200">
-                       <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
-                       {{ $t('showroom.public.viewAR') }}
-                     </button>
-                   </model-viewer>
-                </ClientOnly>
-              </div>
-            </div>
-
-            <!-- Carousel Indicators -->
-            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10" v-if="mediaList.length > 1">
-              <button
-                v-for="(item, idx) in mediaList"
-                :key="idx"
-                @click="currentSlide = idx"
-                class="w-2 h-2 rounded-full transition-all duration-200"
-                :class="currentSlide === idx ? 'bg-[var(--theme-color)] w-6' : 'bg-gray-300 hover:bg-gray-400'"
-              ></button>
-            </div>
-          </div>
-
-          <!-- Fallback 3D Viewer -->
+          <!-- Fallback 3D Viewer when no images -->
           <ClientOnly v-else>
-             <model-viewer
-               :src="`/storage/${activeModel.file_path}`"
-               ar
-               ar-modes="webxr scene-viewer quick-look"
-               camera-controls
-               auto-rotate
-               autoplay
-               class="w-full h-full"
-               :data-model-id="activeModel.id"
-             >
-               <button slot="ar-button" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm px-6 py-2.5 rounded-full shadow-lg font-bold text-sm text-gray-900 flex items-center gap-2 hover:scale-105 transition-transform border border-gray-200">
-                 <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
-                 {{ $t('showroom.public.viewAR') }}
-               </button>
-             </model-viewer>
-           </ClientOnly>
+            <model-viewer
+              :src="`/storage/${activeModel.file_path}`"
+              ar
+              ar-modes="webxr scene-viewer quick-look"
+              camera-controls
+              auto-rotate
+              autoplay
+              class="w-full h-full"
+              :data-model-id="activeModel.id"
+            ></model-viewer>
+          </ClientOnly>
         </div>
 
         <!-- Product Details -->
@@ -508,22 +472,12 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
+          <!-- AR Button -->
           <div class="sticky bottom-0 p-6 lg:p-8 bg-white border-t border-gray-200">
-            <div class="grid grid-cols-2 gap-3">
-              <button class="py-3 px-4 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                {{ $t('showroom.technical.specSheet') }}
-              </button>
-              <button @click="openContactModal(activeModel)" class="py-3 px-4 bg-[var(--theme-color)] text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-md">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-                </svg>
-                {{ $t('showroom.technical.getQuote') }}
-              </button>
-            </div>
+            <button @click="launchAR" class="w-full py-4 px-6 bg-[var(--theme-color)] text-white rounded-xl text-base font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-3 shadow-lg hover:shadow-xl hover:scale-[1.02]">
+              <IconAR class="w-6 h-6" />
+              {{ $t('showroom.public.viewAR') }}
+            </button>
           </div>
         </div>
       </div>
@@ -641,9 +595,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IconAR from '~/components/icons/IconAR.vue'
+
+onMounted(async () => {
+  const { register } = await import('swiper/element/bundle')
+  register()
+})
 
 const props = defineProps<{ showroom: any, slug: string }>()
 const { t } = useI18n()
@@ -662,8 +621,8 @@ const selectedCategory = ref<string | null>(null)
 const activeModel = ref<any>(null)
 const showContactForm = ref(false)
 const contactModel = ref<any>(null)
-const currentSlide = ref(0)
 const sidebarOpen = ref(false)
+const detailSwiperRef = ref<any>(null)
 const viewMode = ref<'table' | 'cards'>('table')
 
 // Contact Form
@@ -714,12 +673,16 @@ const mediaList = computed(() => {
 // Methods
 const openDetailPanel = (model: any) => {
   activeModel.value = model
-  currentSlide.value = 0
+  // Reset swiper to first slide when opening
+  nextTick(() => {
+    if (detailSwiperRef.value?.swiper) {
+      detailSwiperRef.value.swiper.slideTo(0)
+    }
+  })
 }
 
 const closeDetailPanel = () => {
   activeModel.value = null
-  currentSlide.value = 0
 }
 
 
@@ -750,24 +713,26 @@ const submitContactForm = () => {
   closeContactModal()
 }
 
-const nextSlide = () => {
-  if (currentSlide.value < mediaList.value.length - 1) currentSlide.value++
-  else currentSlide.value = 0
-}
-
-const prevSlide = () => {
-  if (currentSlide.value > 0) currentSlide.value--
-  else currentSlide.value = mediaList.value.length - 1
-}
-
 const formatPrice = (price: any, currency: string) => {
   if (!price) return '-'
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency || 'EUR' }).format(price)
 }
 
-// Reset slide when active model changes
+const launchAR = () => {
+  // Find the model-viewer element and activate AR
+  const modelViewer = document.querySelector(`model-viewer[data-model-id="${activeModel.value?.id}"]`) as any
+  if (modelViewer?.activateAR) {
+    modelViewer.activateAR()
+  }
+}
+
+// Reset swiper when active model changes
 watch(activeModel, () => {
-  currentSlide.value = 0
+  nextTick(() => {
+    if (detailSwiperRef.value?.swiper) {
+      detailSwiperRef.value.swiper.slideTo(0)
+    }
+  })
 })
 </script>
 
@@ -805,5 +770,41 @@ watch(activeModel, () => {
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Swiper custom styles for technical theme */
+.technical-swiper {
+  --swiper-navigation-size: 24px;
+  --swiper-navigation-color: #6b7280;
+  --swiper-pagination-color: var(--theme-color);
+  --swiper-pagination-bullet-inactive-color: #d1d5db;
+  --swiper-pagination-bullet-inactive-opacity: 1;
+}
+
+.technical-swiper::part(button-prev),
+.technical-swiper::part(button-next) {
+  background: transparent;
+  padding: 12px;
+  transition: all 0.2s ease;
+}
+
+.technical-swiper::part(button-prev):hover,
+.technical-swiper::part(button-next):hover {
+  --swiper-navigation-color: var(--theme-color);
+}
+
+.technical-swiper::part(pagination) {
+  bottom: 16px;
+}
+
+.technical-swiper::part(bullet) {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.technical-swiper::part(bullet-active) {
+  width: 24px;
 }
 </style>
