@@ -319,7 +319,8 @@
                 "studioMode": "MODE STUDIO",
                 "enableStudio": "Activer le Studio AR",
                 "contactMode": "FORMULAIRE CONTACT",
-                "enableContact": "Activer le contact"
+                "enableContact": "Activer le contact",
+                "contactEmailHint": "Laissez vide pour utiliser votre email de connexion"
             },
             "themes": {
                 "grid": {

@@ -315,7 +315,8 @@
                 "studioMode": "STUDIO MODE",
                 "enableStudio": "Enable AR Studio",
                 "contactMode": "CONTACT FORM",
-                "enableContact": "Enable contact form"
+                "enableContact": "Enable contact form",
+                "contactEmailHint": "Leave empty to use your login email"
             },
             "themes": {
                 "grid": {

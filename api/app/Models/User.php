@@ -41,6 +41,7 @@ class User extends Authenticatable implements JWTSubject
         'showroom_intro_enabled',
         'showroom_studio_enabled',
         'showroom_contact_enabled',
+        'showroom_contact_email',
     ];
 
     /**

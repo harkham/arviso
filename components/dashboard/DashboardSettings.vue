@@ -191,28 +191,56 @@
 
               <!-- Colonne Droite: Sécurité & Options -->
               <div class="space-y-4">
-                 <!-- Password Card -->
-                 <div class="p-5 bg-slate-900/30 border border-white/5 rounded-xl">
-                    <div class="flex items-center justify-between mb-3">
-                      <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider">🔒 {{ $t('dashboard.settings.showroom.visibility.password') }}</h3>
-                      <label class="relative inline-block w-9 h-5 cursor-pointer">
-                        <input type="checkbox" v-model="localShowroomForm.password_enabled" class="peer sr-only" />
-                        <span class="absolute inset-0 bg-white/10 rounded-full transition-all peer-checked:bg-emerald-500"></span>
-                        <span class="absolute top-0.5 left-0.5 bg-white w-4 h-4 rounded-full transition-all peer-checked:translate-x-4"></span>
-                      </label>
+                 <!-- Password & Contact Row -->
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Password Card -->
+                    <div class="p-5 bg-slate-900/30 border border-white/5 rounded-xl">
+                       <div class="flex items-center justify-between mb-3">
+                         <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider">🔒 {{ $t('dashboard.settings.showroom.visibility.password') }}</h3>
+                         <label class="relative inline-block w-9 h-5 cursor-pointer">
+                           <input type="checkbox" v-model="localShowroomForm.password_enabled" class="peer sr-only" />
+                           <span class="absolute inset-0 bg-white/10 rounded-full transition-all peer-checked:bg-emerald-500"></span>
+                           <span class="absolute top-0.5 left-0.5 bg-white w-4 h-4 rounded-full transition-all peer-checked:translate-x-4"></span>
+                         </label>
+                       </div>
+                       
+                       <div v-if="localShowroomForm.password_enabled">
+                         <input type="password" v-model="newShowroomPassword" :placeholder="$t('dashboard.settings.showroom.passwordPlaceholder')" class="w-full px-3 py-2 bg-slate-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors" />
+                         <p class="text-[10px] text-slate-500 mt-1.5 ml-1">🔒 {{ $t('dashboard.settings.showroom.passwordHint') }}</p>
+                       </div>
+                       <div v-else>
+                         <p class="text-xs text-slate-500">{{ $t('dashboard.settings.showroom.visibility.publicDesc') }}</p>
+                       </div>
                     </div>
-                    
-                    <div v-if="localShowroomForm.password_enabled">
-                      <input type="password" v-model="newShowroomPassword" :placeholder="$t('dashboard.settings.showroom.passwordPlaceholder')" class="w-full px-3 py-2 bg-slate-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500 transition-colors" />
-                      <p class="text-[10px] text-slate-500 mt-1.5 ml-1">🔒 {{ $t('dashboard.settings.showroom.passwordHint') }}</p>
-                    </div>
-                    <div v-else>
-                      <p class="text-xs text-slate-500">{{ $t('dashboard.settings.showroom.visibility.publicDesc') }}</p>
+
+                    <!-- Contact Card -->
+                    <div class="p-5 bg-slate-900/30 border border-white/5 rounded-xl">
+                       <div class="flex items-center justify-between mb-3">
+                         <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider">✉️ {{ $t('dashboard.settings.showroom.contactMode') }}</h3>
+                         <label class="relative inline-block w-9 h-5 cursor-pointer">
+                           <input type="checkbox" v-model="localShowroomForm.showroom_contact_enabled" class="peer sr-only" />
+                           <span class="absolute inset-0 bg-white/10 rounded-full transition-all peer-checked:bg-emerald-500"></span>
+                           <span class="absolute top-0.5 left-0.5 bg-white w-4 h-4 rounded-full transition-all peer-checked:translate-x-4"></span>
+                         </label>
+                       </div>
+                       
+                       <div v-if="localShowroomForm.showroom_contact_enabled">
+                         <input 
+                           type="email" 
+                           v-model="localShowroomForm.showroom_contact_email"
+                           :placeholder="user.email"
+                           class="w-full px-3 py-2 bg-slate-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+                         />
+                         <p class="text-[10px] text-slate-500 mt-1.5 ml-1">{{ $t('dashboard.settings.showroom.contactEmailHint') }}</p>
+                       </div>
+                       <div v-else>
+                         <p class="text-xs text-slate-500">{{ $t('dashboard.settings.showroom.enableContact') }}</p>
+                       </div>
                     </div>
                  </div>
 
                  <!-- Options Grid -->
-                 <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                 <div class="grid grid-cols-3 gap-4">
                     <!-- Embed Box -->
                     <div class="p-4 bg-slate-900/30 border border-white/5 rounded-xl group hover:border-indigo-500/30 transition-colors">
                        <div class="flex items-center justify-between mb-2">
@@ -253,22 +281,6 @@
                             <span class="absolute top-0.5 left-0.5 bg-white w-3 h-3 rounded-full transition-all peer-checked:translate-x-4"></span>
                           </label>
                           <span class="text-xs text-slate-300">{{ $t('dashboard.settings.showroom.enableStudio') }}</span>
-                       </div>
-                    </div>
-
-                    <!-- Contact Mode Box -->
-                    <div class="p-4 bg-slate-900/30 border border-white/5 rounded-xl group hover:border-emerald-500/30 transition-colors relative overflow-hidden">
-                       <div class="flex items-center justify-between mb-2 z-10 relative">
-                          <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ $t('dashboard.settings.showroom.contactMode') }}</h3>
-                          <span class="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded">✉</span>
-                       </div>
-                       <div class="flex items-center gap-2 z-10 relative">
-                          <label class="relative inline-block w-8 h-4 cursor-pointer">
-                            <input type="checkbox" v-model="localShowroomForm.showroom_contact_enabled" class="peer sr-only" />
-                            <span class="absolute inset-0 bg-white/10 rounded-full transition-all peer-checked:bg-emerald-500"></span>
-                            <span class="absolute top-0.5 left-0.5 bg-white w-3 h-3 rounded-full transition-all peer-checked:translate-x-4"></span>
-                          </label>
-                          <span class="text-xs text-slate-300">{{ $t('dashboard.settings.showroom.enableContact') }}</span>
                        </div>
                     </div>
                  </div>
@@ -494,6 +506,7 @@ const localShowroomForm = ref({
   showroom_intro_enabled: false,
   showroom_studio_enabled: true,
   showroom_contact_enabled: true,
+  showroom_contact_email: '',
   theme_color: '#6366f1',
   showroom_banner: '',
   url_type: 'custom' as 'custom' | 'generated' | 'domain',
@@ -549,6 +562,7 @@ const syncLocalForms = () => {
     showroom_intro_enabled: Boolean(props.user.showroom_intro_enabled),
     showroom_studio_enabled: props.user.showroom_studio_enabled !== false,
     showroom_contact_enabled: props.user.showroom_contact_enabled !== false,
+    showroom_contact_email: props.user.showroom_contact_email || '',
     url_type: props.user.showroom_private_token ? 'generated' : 'custom',
     password_enabled: Boolean(props.user.showroom_password)
   }
@@ -652,6 +666,7 @@ const updateShowroom = async () => {
     formData.append('showroom_intro_enabled', localShowroomForm.value.showroom_intro_enabled ? '1' : '0')
     formData.append('showroom_studio_enabled', localShowroomForm.value.showroom_studio_enabled ? '1' : '0')
     formData.append('showroom_contact_enabled', localShowroomForm.value.showroom_contact_enabled ? '1' : '0')
+    formData.append('showroom_contact_email', localShowroomForm.value.showroom_contact_email || '')
     
     if (newShowroomPassword.value) {
       formData.append('showroom_password', newShowroomPassword.value)

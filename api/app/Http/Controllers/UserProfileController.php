@@ -70,6 +70,7 @@ class UserProfileController extends Controller
             'showroom_intro_enabled' => 'nullable',
             'showroom_studio_enabled' => 'nullable',
             'showroom_contact_enabled' => 'nullable',
+            'showroom_contact_email' => 'nullable|email|max:255',
             'showroom_banner' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'showroom_visibility' => 'nullable|in:public,private,password',
             'showroom_password' => 'nullable|string|min:4',
@@ -86,6 +87,10 @@ class UserProfileController extends Controller
         }
         if (isset($validated['showroom_contact_enabled'])) {
             $validated['showroom_contact_enabled'] = filter_var($validated['showroom_contact_enabled'], FILTER_VALIDATE_BOOLEAN);
+        }
+        // Convert empty string to null for contact email
+        if (isset($validated['showroom_contact_email']) && $validated['showroom_contact_email'] === '') {
+            $validated['showroom_contact_email'] = null;
         }
 
         // Handle banner file upload with compression
