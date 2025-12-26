@@ -342,118 +342,141 @@
       <Transition name="fade">
         <div
           v-if="selectedModel"
-          class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-[100] flex items-center justify-center"
-          @click.self="closeDetail"
+          class="fixed inset-0 bg-[#fdfbf7] z-[100] overflow-hidden flex flex-col"
         >
-          <!-- Close Button -->
-          <button
-            class="absolute top-6 right-6 z-50 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white hover:text-slate-900 transition-all font-light text-2xl"
-            @click="closeDetail"
-          >
-            ✕
-          </button>
+          <!-- Header with close button -->
+          <div class="shrink-0 flex items-center justify-between p-4 lg:p-6">
+            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--theme-color)]">
+              {{ selectedModel.category || 'Collection' }}
+            </span>
+            <button
+              class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-900/10 text-slate-900 hover:bg-slate-900 hover:text-white transition-all text-xl"
+              @click="closeDetail"
+            >
+              ✕
+            </button>
+          </div>
 
-          <div class="w-full h-full flex flex-col lg:flex-row overflow-hidden max-w-[1600px] mx-auto">
-            <!-- Media Section (Left/Top) -->
-            <div class="h-[40vh] lg:h-full lg:w-3/5 relative bg-[#fdfbf7] lg:rounded-r-3xl overflow-hidden">
-              <swiper-container
-                class="w-full h-full"
-                slides-per-view="1"
-                pagination="true"
-                navigation="true"
-                loop="true"
-                :pagination-clickable="true"
-                css-mode="true"
-              >
-                <swiper-slide 
-                  v-for="(item, idx) in mediaList" 
-                  :key="idx" 
-                  class="!flex items-center justify-center bg-[#fdfbf7] w-full h-full"
-                >
-                  <img 
-                    v-if="item.type === 'image'" 
-                    :src="item.url" 
-                    class="w-full h-full object-contain p-8 lg:p-16" 
+          <!-- Scrollable content -->
+          <div class="flex-1 overflow-y-auto">
+            <!-- Media Carousel -->
+            <div class="relative w-full aspect-square bg-[#fdfbf7]">
+              <!-- Current slide -->
+              <div class="w-full h-full">
+                <!-- 3D Model -->
+                <div v-if="currentMediaIndex === 0" class="w-full h-full">
+                  <ClientOnly>
+                    <model-viewer
+                      :src="`/storage/${selectedModel.file_path}`"
+                      ar
+                      camera-controls
+                      auto-rotate
+                      rotation-per-second="10deg"
+                      shadow-intensity="1"
+                      camera-orbit="30deg 75deg 105%"
+                      min-camera-orbit="auto auto 100%"
+                      max-camera-orbit="auto auto 200%"
+                      field-of-view="30deg"
+                      class="w-full h-full"
+                      style="background-color: #fdfbf7;"
+                    >
+                      <button slot="ar-button" class="absolute bottom-20 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-slate-900 text-white rounded-full font-bold text-[10px] uppercase tracking-wider flex items-center gap-2 shadow-xl hover:scale-105 transition-transform">
+                        <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
+                        {{ $t('showroom.public.viewAR') }}
+                      </button>
+                    </model-viewer>
+                  </ClientOnly>
+                </div>
+                <!-- Images -->
+                <div v-else class="w-full h-full flex items-center justify-center p-4">
+                  <img
+                    :src="`/storage/${selectedModel.images[currentMediaIndex - 1]?.file_path}`"
+                    class="max-w-full max-h-full object-contain"
                   />
-                  <!-- 3D Model View -->
-                  <div v-else-if="item.type === '3d'" class="w-full h-full relative">
-                    <ClientOnly>
-                      <model-viewer
-                        :src="`/storage/${selectedModel.file_path}`"
-                        ar
-                        camera-controls
-                        auto-rotate
-                        rotation-per-second="10deg"
-                        shadow-intensity="1"
-                        camera-orbit="30deg 75deg 105%"
-                        min-camera-orbit="auto auto 100%"
-                        max-camera-orbit="auto auto 200%"
-                        field-of-view="30deg"
-                        style="width: 100%; height: 100%;"
-                      >
-                         <button slot="ar-button" class="absolute bottom-8 left-1/2 -translate-x-1/2 px-6 py-3 bg-slate-900 text-white rounded-full font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl hover:scale-105 transition-transform">
-                            <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
-                            {{ $t('showroom.public.viewAR') }}
-                         </button>
-                      </model-viewer>
-                    </ClientOnly>
-                  </div>
-                </swiper-slide>
-              </swiper-container>
-            </div>
-
-            <!-- Content Section (Right/Bottom) -->
-            <div class="flex-1 overflow-y-auto p-8 lg:p-16 xl:p-24 text-white flex flex-col h-full">
-              <div class="mt-auto mb-auto">
-                <div class="flex items-center gap-3 mb-6">
-                   <span class="text-xs font-bold uppercase tracking-[0.2em] text-[var(--theme-color)]">
-                     {{ selectedModel.category || 'Collection' }}
-                   </span>
-                   <span 
-                     v-if="selectedModel.visibility === 'featured'" 
-                     class="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wide rounded"
-                   >
-                     {{ $t('showroom.public.models.featured') }}
-                   </span>
-                </div>
-
-                <h2 class="text-4xl md:text-5xl lg:text-6xl font-serif font-normal mb-6 leading-tight">
-                  {{ selectedModel.name }}
-                </h2>
-
-                <div v-if="selectedModel.price" class="text-2xl md:text-3xl font-light mb-8 text-slate-300">
-                  {{ formatPrice(selectedModel.price, selectedModel.currency) }}
-                </div>
-
-                <div class="space-y-6 text-slate-400 text-lg leading-relaxed font-light mb-10 max-w-xl">
-                  <p>{{ selectedModel.description }}</p>
-                  <p v-if="selectedModel.long_description" class="whitespace-pre-wrap text-base">{{ selectedModel.long_description }}</p>
-                </div>
-
-                <!-- Specifications -->
-                <div 
-                  v-if="selectedModel.specifications && Object.keys(selectedModel.specifications).length > 0"
-                  class="mb-10 p-6 rounded-2xl bg-white/5 border border-white/10"
-                >
-                  <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-4 font-bold">{{ $t('showroom.public.specifications') }}</h3>
-                  <div class="grid grid-cols-2 gap-4">
-                    <div v-for="([key, val], idx) in Object.entries(selectedModel.specifications)" :key="idx">
-                      <div class="text-[10px] uppercase tracking-wider text-slate-600 mb-1">{{ key }}</div>
-                      <div class="text-sm font-medium text-slate-200">{{ val }}</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-white/10">
-                   <button
-                    v-if="showroom.company.showroom_contact_enabled !== false"
-                    @click="openContactFromDetail"
-                    class="flex-1 py-4 bg-white text-slate-900 font-bold text-xs uppercase tracking-[0.2em] hover:bg-slate-200 transition-colors rounded-sm"
-                  >
-                    {{ $t('showroom.story.requestInfo') }}
-                  </button>
                 </div>
               </div>
+
+              <!-- Navigation arrows -->
+              <button
+                v-if="totalMediaCount > 1"
+                @click="prevMedia"
+                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow-lg flex items-center justify-center text-slate-700 hover:bg-white transition-colors"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                v-if="totalMediaCount > 1"
+                @click="nextMedia"
+                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 shadow-lg flex items-center justify-center text-slate-700 hover:bg-white transition-colors"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              <!-- Dots indicator -->
+              <div v-if="totalMediaCount > 1" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                <button
+                  v-for="i in totalMediaCount"
+                  :key="i"
+                  @click="currentMediaIndex = i - 1"
+                  class="w-2 h-2 rounded-full transition-all"
+                  :class="currentMediaIndex === i - 1 ? 'bg-slate-900 w-4' : 'bg-slate-400'"
+                />
+              </div>
+
+              <!-- 3D indicator -->
+              <div
+                v-if="currentMediaIndex === 0"
+                class="absolute top-4 left-4 px-3 py-1.5 bg-slate-900/80 text-white text-[10px] font-bold uppercase tracking-wider rounded-full flex items-center gap-1.5"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                3D
+              </div>
+            </div>
+
+            <!-- Product info -->
+            <div class="p-6 lg:p-8 bg-white">
+              <!-- Name & Price -->
+              <h2 class="text-2xl lg:text-3xl font-serif font-normal mb-2 leading-tight text-slate-900">
+                {{ selectedModel.name }}
+              </h2>
+              <div v-if="selectedModel.price" class="text-xl font-bold mb-4 text-[var(--theme-color)]">
+                {{ formatPrice(selectedModel.price, selectedModel.currency) }}
+              </div>
+
+              <!-- Description -->
+              <div class="text-slate-600 text-sm leading-relaxed mb-6">
+                <p>{{ selectedModel.description }}</p>
+                <p v-if="selectedModel.long_description" class="mt-3 whitespace-pre-wrap text-slate-500">{{ selectedModel.long_description }}</p>
+              </div>
+
+              <!-- Specifications -->
+              <div
+                v-if="selectedModel.specifications && Object.keys(selectedModel.specifications).length > 0"
+                class="mb-6 p-4 rounded-xl bg-slate-50"
+              >
+                <h3 class="text-[10px] uppercase tracking-widest text-slate-400 mb-3 font-bold">{{ $t('showroom.public.specifications') }}</h3>
+                <div class="grid grid-cols-2 gap-3">
+                  <div v-for="([key, val], idx) in Object.entries(selectedModel.specifications)" :key="idx">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">{{ key }}</div>
+                    <div class="text-sm font-medium text-slate-900">{{ val }}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CTA -->
+              <button
+                v-if="showroom.company.showroom_contact_enabled !== false"
+                @click="openContactFromDetail"
+                class="w-full py-4 bg-slate-900 text-white font-bold text-xs uppercase tracking-[0.2em] hover:bg-[var(--theme-color)] transition-colors"
+              >
+                {{ $t('showroom.story.requestInfo') }}
+              </button>
             </div>
           </div>
         </div>
@@ -543,6 +566,7 @@ const showContactModal = ref(false)
 const showStudio = ref(false)
 const submitting = ref(false)
 const isScrolling = ref(false)
+const currentMediaIndex = ref(0)
 
 const contactForm = ref({
   name: '',
@@ -562,17 +586,9 @@ const filteredModels = computed(() => {
   return models
 })
 
-const mediaList = computed(() => {
-  if (!selectedModel.value) return []
-  const list: Array<{type: 'image', url: string} | {type: '3d'}>= []
-
-  if (selectedModel.value.images?.length > 0) {
-    selectedModel.value.images.forEach((img: any) => {
-      list.push({ type: 'image', url: `/storage/${img.file_path}` })
-    })
-  }
-  list.push({ type: '3d' })
-  return list
+const totalMediaCount = computed(() => {
+  if (!selectedModel.value) return 1
+  return 1 + (selectedModel.value.images?.length || 0)
 })
 
 // Methods
@@ -629,6 +645,23 @@ const openDetail = async (model: any) => {
 
 const closeDetail = () => {
   selectedModel.value = null
+  currentMediaIndex.value = 0
+}
+
+const prevMedia = () => {
+  if (currentMediaIndex.value > 0) {
+    currentMediaIndex.value--
+  } else {
+    currentMediaIndex.value = totalMediaCount.value - 1
+  }
+}
+
+const nextMedia = () => {
+  if (currentMediaIndex.value < totalMediaCount.value - 1) {
+    currentMediaIndex.value++
+  } else {
+    currentMediaIndex.value = 0
+  }
 }
 
 const openContactFromDetail = () => {
