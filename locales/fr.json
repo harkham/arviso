@@ -59,7 +59,7 @@
             "badge": "🚀 Nouvelle génération e-commerce",
             "title": "Donnez vie à vos produits grâce à la",
             "titleHighlight": "Réalité Augmentée",
-            "subtitle": "ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application. Augmentez vos conversions de 94%.",
+            "subtitle": "ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application.",
             "cta": "Commencer Gratuitement"
         },
         "features": {
@@ -220,7 +220,24 @@
             "active": "Actif",
             "rejected": "Rejeté",
             "change": "Changer de domaine",
-            "upgradePrompt": "Passez en ENTERPRISE pour avoir votre propre nom de domaine 🌐"
+            "upgradePrompt": "Passez en ENTERPRISE pour avoir votre propre nom de domaine 🌐",
+            "upsell": {
+                "title": "Domaine Personnalisé",
+                "description": "Connectez votre propre nom de domaine pour offrir une expérience totalement intégrée à vos clients.",
+                "example": "showroom.votre-marque.com",
+                "features": {
+                    "whitelabel": {
+                        "title": "Marque Blanche",
+                        "desc": "Supprimez le branding ARVISO"
+                    },
+                    "ssl": {
+                        "title": "SSL Inclus",
+                        "desc": "Certificats HTTPS automatiques"
+                    }
+                },
+                "cta": "✨ Passer au plan Enterprise",
+                "footer": "Inclus dans le forfait Enterprise • Configuration simple"
+            }
         },
         "settings": {
             "title": "Configuration",
@@ -247,6 +264,7 @@
                 "inactive": "Inactif",
                 "statusActive": "Votre showroom est visible par vos clients",
                 "statusInactive": "Activez le showroom pour le rendre accessible",
+                "addressAndSecurity": "Adresse & Sécurité",
                 "accessSection": "Accès & Visibilité",
                 "visibility": "Visibilité",
                 "public": "Public",
@@ -264,7 +282,7 @@
                 "passwordLabel": "Mot de passe d'accès",
                 "passwordPlaceholder": "Définir un nouveau mot de passe",
                 "passwordHint": "Laissez vide pour conserver le mot de passe actuel",
-                "appearanceSection": "Apparence",
+                "appearanceSection": "Apparence & Thème",
                 "themeColor": "Couleur principale",
                 "bannerLabel": "Bannière",
                 "bannerRecommended": "1200×400px recommandé",
@@ -377,6 +395,16 @@
             "passwordLabel": "Mot de passe du showroom",
             "passwordHint": "Laissez vide pour garder le mot de passe actuel",
             "newPasswordPlaceholder": "Nouveau mot de passe...",
+            "urlTypes": {
+                "custom": "Personnalisé",
+                "generated": "Auto-généré",
+                "domain": "Domaine"
+            },
+            "slugHint": "Lettres minuscules, chiffres et tirets uniquement",
+            "lastSaved": "Dernière sauvegarde :",
+            "introPage": "PAGE INTRO",
+            "showIntro": "Afficher l'intro",
+            "visualStyle": "Style visuel",
             "success": "Paramètres showroom mis à jour",
             "error": "Erreur mise à jour showroom",
             "visibility": {
