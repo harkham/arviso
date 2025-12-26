@@ -22,7 +22,8 @@
         "confirmPassword": "Confirm password",
         "all": "All",
         "browse": "Browse",
-        "search": "Search..."
+        "search": "Search...",
+        "optional": "Optional"
     },
     "header": {
         "profile": "My Profile",

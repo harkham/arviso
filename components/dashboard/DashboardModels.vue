@@ -130,7 +130,7 @@
     </div>
 
     <!-- TABLE VIEW -->
-    <div class="bg-slate-900/30 border border-white/10 rounded-xl overflow-hidden">
+    <div class="w-full bg-slate-900/30 border border-white/10 rounded-xl overflow-hidden">
       <!-- Desktop Table -->
       <table class="hidden lg:table w-full text-left">
         <thead class="bg-slate-900/50 border-b border-white/10">

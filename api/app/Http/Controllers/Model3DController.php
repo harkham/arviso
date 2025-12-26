@@ -163,17 +163,31 @@ class Model3DController extends Controller
             'name' => 'sometimes|string|max:255',
             'description' => 'nullable|string|max:500',
             'long_description' => 'nullable|string',
-            'price' => 'nullable|numeric|min:0',
             'currency' => 'nullable|string|max:3',
             'specifications' => 'nullable|array',
-            'category' => 'nullable|string|max:100',
             'collection_id' => 'nullable|integer|exists:collections,id',
-            'status' => 'nullable|in:available,out_of_stock,coming_soon,discontinued',
             'ar_scale_locked' => 'nullable|boolean',
             'embed_enabled' => 'nullable|boolean',
         ]);
 
-        $model->update($validated);
+        // Handle price - allow clearing (set to null)
+        $price = $request->input('price');
+        if ($price === '' || $price === null) {
+            $model->price = null;
+        } elseif (is_numeric($price)) {
+            $model->price = (float) $price;
+        }
+
+        // Handle status - allow clearing (set to null)
+        $status = $request->input('status');
+        if ($status === '' || $status === null) {
+            $model->status = null;
+        } elseif (in_array($status, ['available', 'out_of_stock', 'coming_soon', 'discontinued'])) {
+            $model->status = $status;
+        }
+
+        $model->fill($validated);
+        $model->save();
 
         return response()->json([
             'message' => 'Model updated',

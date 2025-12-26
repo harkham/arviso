@@ -22,21 +22,6 @@
           <textarea v-model="form.long_description" rows="4" :placeholder="$t('dashboard.models.edit.longDescription') + '...'"></textarea>
         </div>
         
-        <div class="form-row-2">
-          <div class="form-group">
-            <label>{{ $t('pricing.price') }}</label>
-            <input v-model.number="form.price" type="number" step="0.01" min="0" placeholder="0.00" />
-          </div>
-          <div class="form-group">
-            <label>{{ $t('dashboard.models.edit.currency') || 'Devise' }}</label>
-            <select v-model="form.currency">
-              <option value="EUR">EUR (€)</option>
-              <option value="USD">USD ($)</option>
-              <option value="GBP">GBP (£)</option>
-            </select>
-          </div>
-        </div>
-        
         <div class="form-group">
           <label>📁 {{ $t('dashboard.models.edit.collection') }}</label>
           <select v-model="form.collection_id">
@@ -46,15 +31,23 @@
             </option>
           </select>
         </div>
-        
+
         <div class="form-row-2">
           <div class="form-group">
-            <label>{{ $t('dashboard.models.edit.category') || 'Catégorie (optionnel)' }}</label>
-            <input v-model="form.category" :placeholder="$t('dashboard.models.edit.category') || 'Badge...'" />
+            <label>{{ $t('pricing.price') }} <span class="optional-label">({{ $t('common.optional') || 'optionnel' }})</span></label>
+            <div class="price-input-group">
+              <input v-model.number="form.price" type="number" step="0.01" min="0" placeholder="0.00" />
+              <select v-model="form.currency" class="currency-select">
+                <option value="EUR">€</option>
+                <option value="USD">$</option>
+                <option value="GBP">£</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
-            <label>{{ $t('dashboard.models.status.label') || 'Statut' }}</label>
+            <label>{{ $t('dashboard.models.status.label') || 'Statut' }} <span class="optional-label">({{ $t('common.optional') || 'optionnel' }})</span></label>
             <select v-model="form.status">
+              <option :value="null">{{ $t('dashboard.models.status.none') || 'Aucun' }}</option>
               <option value="available">✅ {{ $t('dashboard.models.status.available') }}</option>
               <option value="out_of_stock">❌ {{ $t('dashboard.models.status.outOfStock') }}</option>
               <option value="coming_soon">🔜 {{ $t('dashboard.models.status.comingSoon') }}</option>
@@ -163,9 +156,8 @@ const form = ref<any>({
   long_description: '',
   price: null,
   currency: 'EUR',
-  category: '',
   collection_id: null,
-  status: 'available',
+  status: null,
   ar_scale_locked: false,
   embed_enabled: false,
   specifications: []
@@ -180,14 +172,13 @@ watch(() => props.model, (newModel) => {
       long_description: newModel.long_description || '',
       price: newModel.price || null,
       currency: newModel.currency || 'EUR',
-      category: newModel.category || '',
       collection_id: newModel.collection_id || null,
-      status: newModel.status || 'available',
+      status: newModel.status || null,
       ar_scale_locked: Boolean(newModel.ar_scale_locked),
       embed_enabled: Boolean(newModel.embed_enabled),
       // Parse JSON if needed or use existing array
-      specifications: Array.isArray(newModel.specifications) 
-        ? [...newModel.specifications] 
+      specifications: Array.isArray(newModel.specifications)
+        ? [...newModel.specifications]
         : (newModel.specifications ? Object.entries(newModel.specifications).map(([key, value]) => ({ key, value })) : [])
     }
   }
@@ -275,22 +266,28 @@ const copyEmbedCode = (id: number) => {
 }
 
 const save = () => {
-  // specs array back to object if backend expects object, or kept as array?
-  // Frontend previously did: Object.keys(specsObject).length > 0 ? specsObject : null
-  // But wait, "specifications" in form is array of {key, value}.
-  // We should pass the raw form data to parent to handle API call? 
-  // No, let's process it here and emit the clean payload.
-  
   const specsObject: Record<string, string> = {}
   form.value.specifications.forEach((s: any) => {
     if (s.key && s.value) specsObject[s.key] = s.value
   })
 
-  const payload = {
-    ...form.value,
-    specifications: Object.keys(specsObject).length > 0 ? specsObject : null
+  // Build payload
+  const payload: Record<string, any> = {
+    name: form.value.name,
+    description: form.value.description || '',
+    long_description: form.value.long_description || '',
+    currency: form.value.currency || 'EUR',
+    collection_id: form.value.collection_id,
+    ar_scale_locked: form.value.ar_scale_locked,
+    embed_enabled: form.value.embed_enabled,
+    specifications: Object.keys(specsObject).length > 0 ? specsObject : null,
+    // Send price and status to allow clearing them
+    price: (form.value.price !== '' && form.value.price !== null && form.value.price !== undefined)
+      ? Number(form.value.price)
+      : null,
+    status: form.value.status,
   }
-  
+
   emit('save', payload)
 }
 </script>
@@ -398,6 +395,27 @@ const save = () => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
+}
+
+.optional-label {
+  font-weight: normal;
+  opacity: 0.5;
+  font-size: 12px;
+}
+
+.price-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.price-input-group input {
+  flex: 1;
+}
+
+.price-input-group .currency-select {
+  width: 60px;
+  flex-shrink: 0;
+  text-align: center;
 }
 
 .specs-list {
