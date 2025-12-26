@@ -94,10 +94,10 @@
         { 'is-active': currentSection === Number(index) + 1 }
       ]"
     >
-      <div class="h-full w-full grid grid-cols-1 lg:grid-cols-2">
+      <div class="h-full w-full flex flex-col lg:grid lg:grid-cols-2">
         <!-- Image Side -->
-        <div 
-          class="relative h-[50vh] lg:h-full overflow-hidden"
+        <div
+          class="relative flex-1 lg:flex-none lg:h-full overflow-hidden flex items-end justify-center"
           :class="Number(index) % 2 !== 0 ? 'lg:order-2' : ''"
         >
           <!-- 3D Model with Lazy Loading - only render when near current section -->
@@ -115,7 +115,7 @@
               min-camera-orbit="auto auto 100%"
               max-camera-orbit="auto auto 200%"
               field-of-view="30deg"
-              class="w-full h-full"
+              class="w-full h-full absolute inset-0"
               :style="{ backgroundColor: Number(index) % 2 === 0 ? '#fdfbf7' : '#0f172a' }"
               loading="lazy"
             />
@@ -152,14 +152,14 @@
         </div>
 
         <!-- Content Side -->
-        <div 
-          class="flex items-center justify-center p-8 lg:p-16 xl:p-24"
+        <div
+          class="shrink-0 flex items-start lg:items-center justify-center p-6 pt-4 lg:p-16 xl:p-24 pb-32 lg:pb-16 bg-inherit"
           :class="Number(index) % 2 !== 0 ? 'lg:order-1' : ''"
         >
           <div class="max-w-lg w-full">
             <!-- Chapter Label -->
             <span 
-              class="text-xs tracking-[0.3em] uppercase font-bold block mb-4"
+              class="text-[10px] lg:text-xs tracking-[0.3em] uppercase font-bold block mb-2 lg:mb-4"
               :class="Number(index) % 2 === 0 ? 'text-[var(--theme-color)]' : 'text-[var(--theme-color)]'"
             >
               {{ $t('showroom.story.chapter') }} {{ String(Number(index) + 1).padStart(2, '0') }}
@@ -167,7 +167,7 @@
 
             <!-- Model Name -->
             <h2 
-              class="text-2xl md:text-3xl lg:text-4xl font-serif font-normal mb-6 leading-[1.1]"
+              class="text-2xl lg:text-4xl font-serif font-normal mb-3 lg:mb-6 leading-[1.1]"
               :class="Number(index) % 2 === 0 ? 'text-slate-900' : 'text-white'"
             >
               {{ model.name }}
@@ -175,7 +175,7 @@
 
             <!-- Description -->
             <p 
-              class="text-base lg:text-lg leading-relaxed mb-8"
+              class="text-sm lg:text-lg leading-relaxed mb-4 lg:mb-8 line-clamp-3 lg:line-clamp-none"
               :class="Number(index) % 2 === 0 ? 'text-slate-600' : 'text-slate-300'"
             >
               {{ model.description }}
@@ -191,7 +191,7 @@
                 {{ formatPrice(model.price, model.currency) }}
               </span>
               <button
-                class="px-8 py-4 border-2 font-bold text-xs uppercase tracking-widest transition-all duration-300 hover:scale-105"
+                class="px-6 py-3 lg:px-8 lg:py-4 border-2 font-bold text-[10px] lg:text-xs uppercase tracking-widest transition-all duration-300 hover:scale-105"
                 :class="Number(index) % 2 === 0 
                   ? 'border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white' 
                   : 'border-white text-white hover:bg-white hover:text-slate-900'"
@@ -205,7 +205,7 @@
       </div>
 
       <!-- Navigation Arrows -->
-      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-6 z-20">
+      <div class="absolute bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-6 z-20">
         <!-- Previous -->
         <button 
           v-if="Number(index) > 0 || currentSection > 0"
@@ -312,11 +312,11 @@
       <button
         v-if="showroom.company.showroom_studio_enabled !== false && !showStudio"
         @click="showStudio = true"
-        class="fixed bottom-6 right-6 w-14 h-14 bg-[var(--theme-color)] text-white rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 z-50"
+        class="fixed bottom-6 left-6 lg:left-auto lg:right-6 w-14 h-14 bg-[var(--theme-color)] text-white rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 z-50"
         :title="$t('showroom.public.studioMode')"
       >
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
       </button>
 
