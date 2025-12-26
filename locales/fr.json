@@ -266,10 +266,15 @@
                 "statusInactive": "Activez le showroom pour le rendre accessible",
                 "addressAndSecurity": "Adresse & Sécurité",
                 "accessSection": "Accès & Visibilité",
-                "visibility": "Visibilité",
-                "public": "Public",
-                "private": "Privé",
-                "password": "Mot de passe",
+                "visibility": {
+                    "title": "Visibilité & Accès",
+                    "public": "Public",
+                    "publicDesc": "Tout le monde peut voir votre showroom via l'URL publique",
+                    "private": "Lien Privé",
+                    "privateDesc": "Seules les personnes avec le lien peuvent accéder",
+                    "password": "Protégé par Mot de Passe",
+                    "passwordDesc": "Lien privé + mot de passe requis"
+                },
                 "urlLabel": "URL de votre Showroom",
                 "urlPlaceholder": "mon-entreprise",
                 "publicUrl": "URL Publique",
@@ -300,7 +305,16 @@
                 "embedDesc": "Copiez ce code pour intégrer votre showroom directement sur votre site web",
                 "embedHelp": "Compatible avec WordPress, Shopify, Wix, Squarespace...",
                 "embedCopy": "Copier le code",
-                "embedCopied": "Code copié !"
+                "embedCopied": "Code copié !",
+                "urlTypes": {
+                    "custom": "Personnalisé",
+                    "generated": "Auto-généré",
+                    "domain": "Domaine"
+                },
+                "slugHint": "Lettres minuscules, chiffres et tirets uniquement",
+                "introPage": "PAGE INTRO",
+                "showIntro": "Afficher l'intro",
+                "visualStyle": "Style visuel"
             },
             "themes": {
                 "grid": {
