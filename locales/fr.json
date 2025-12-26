@@ -702,7 +702,9 @@
             "interestedInCollection": "Intéressé par notre collection ?",
             "getInTouch": "Nous contacter",
             "requestInfo": "Demander des informations",
-            "contactSubtitle": "Nous serions ravis d'échanger avec vous"
+            "contactSubtitle": "Nous serions ravis d'échanger avec vous",
+            "pieces": "pièces",
+            "backToTop": "Retour en haut"
         }
     },
     "cookies": {

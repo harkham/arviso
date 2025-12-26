@@ -687,7 +687,9 @@
             "interestedInCollection": "Interested in our collection?",
             "getInTouch": "Get in Touch",
             "requestInfo": "Request Information",
-            "contactSubtitle": "We'd love to hear from you"
+            "contactSubtitle": "We'd love to hear from you",
+            "pieces": "pieces",
+            "backToTop": "Back to top"
         }
     },
     "cookies": {
