@@ -699,7 +699,11 @@
         "freePlan": "Free Plan"
     },
     "studio": {
-        "title": "AR Studio",
+        "title": "Studio Mode",
+        "experimental": "WebXR Experience",
+        "infoMessage": "Studio Mode lets you place multiple products simultaneously in your space using augmented reality.",
+        "performanceNote": "To view a single product, use the standard AR button instead (more stable and performant).",
+        "launch": "Launch Studio",
         "arActive": "AR Active",
         "exit": "Exit",
         "scanning": "Scanning for surfaces...",

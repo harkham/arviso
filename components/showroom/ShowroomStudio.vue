@@ -4,6 +4,66 @@
     :class="arSession ? 'bg-transparent' : 'bg-gradient-to-b from-black via-zinc-950 to-black'"
     :style="{ '--theme-color': themeColor, '--theme-rgb': themeColorRgb }"
   >
+    <!-- Info Modal (shown on first open) -->
+    <Transition
+      enter-active-class="transition ease-out duration-200"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
+      leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div v-if="showInfoModal" class="absolute inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+          <!-- Header -->
+          <div class="bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-lg">{{ $t('studio.title') }}</h3>
+                <p class="text-white/80 text-xs">{{ $t('studio.experimental') }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="px-6 py-5">
+            <p class="text-gray-300 text-sm leading-relaxed mb-4">
+              {{ $t('studio.infoMessage') }}
+            </p>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex gap-3">
+              <svg class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p class="text-amber-200 text-xs leading-relaxed">
+                {{ $t('studio.performanceNote') }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="px-6 pb-5 flex gap-3">
+            <button
+              @click="$emit('close')"
+              class="flex-1 py-2.5 px-4 rounded-xl border border-white/20 text-gray-300 text-sm font-semibold hover:bg-white/10 transition-colors"
+            >
+              {{ $t('common.cancel') }}
+            </button>
+            <button
+              @click="showInfoModal = false"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold hover:from-violet-700 hover:to-indigo-700 transition-all"
+            >
+              {{ $t('studio.launch') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
     <!-- Ambient Lighting Effects (visible in preview mode) - Behind canvas -->
     <div v-if="!arSession" class="absolute inset-0 pointer-events-none z-0">
       <!-- Top spotlight -->
@@ -448,6 +508,7 @@ const xrNotSupported = ref(false)
 const startingAR = ref(false)
 const arError = ref(null)
 const showARModelPicker = ref(false)
+const showInfoModal = ref(true)
 let lastModelSelectTime = 0
 
 // Three.js Core
