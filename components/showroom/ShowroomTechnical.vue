@@ -55,19 +55,33 @@
       </nav>
 
       <!-- Sidebar Actions -->
-      <div class="p-4 border-t border-gray-100 space-y-2">
-        <button class="w-full py-2.5 px-4 rounded-md border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      <div class="p-4 border-t border-gray-100 space-y-3">
+        <!-- Studio Mode Button - Premium Feature -->
+        <button
+          @click="showStudio = true; sidebarOpen = false"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold hover:from-violet-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2.5 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-[0.98]"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
           </svg>
-          {{ $t('showroom.public.downloadCatalog') || 'Download Catalog' }}
+          {{ $t('studio.title') || 'Mode Studio' }}
+          <span class="ml-auto px-1.5 py-0.5 text-[10px] font-bold bg-white/20 rounded">AR</span>
         </button>
-        <button @click="openContactModal()" class="w-full py-2.5 px-4 rounded-md bg-[var(--theme-color)] text-white text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-md">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-          {{ $t('showroom.public.contact.title') || 'Contact Sales' }}
-        </button>
+
+        <div class="border-t border-gray-100 pt-3 space-y-2">
+          <button class="w-full py-2.5 px-4 rounded-md border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            {{ $t('showroom.public.downloadCatalog') || 'Download Catalog' }}
+          </button>
+          <button @click="openContactModal()" class="w-full py-2.5 px-4 rounded-md bg-[var(--theme-color)] text-white text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 shadow-md">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            {{ $t('showroom.public.contact.title') || 'Contact Sales' }}
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -591,6 +605,13 @@
         </div>
       </div>
     </transition>
+
+    <!-- Studio Mode Overlay -->
+    <ShowroomStudio
+      v-if="showStudio"
+      :showroom="showroom"
+      @close="showStudio = false"
+    />
   </div>
 </template>
 
@@ -598,6 +619,7 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IconAR from '~/components/icons/IconAR.vue'
+import ShowroomStudio from '~/components/showroom/ShowroomStudio.vue'
 
 onMounted(async () => {
   const { register } = await import('swiper/element/bundle')
@@ -624,6 +646,7 @@ const contactModel = ref<any>(null)
 const sidebarOpen = ref(false)
 const detailSwiperRef = ref<any>(null)
 const viewMode = ref<'table' | 'cards'>('table')
+const showStudio = ref(false)
 
 // Contact Form
 const contactForm = ref({
