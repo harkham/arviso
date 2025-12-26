@@ -718,11 +718,29 @@ const formatPrice = (price: any, currency: string) => {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency || 'EUR' }).format(price)
 }
 
-const launchAR = () => {
-  // Find the model-viewer element and activate AR
+const launchAR = async () => {
+  // If we have a swiper with multiple slides, navigate to the 3D slide first (last slide)
+  if (detailSwiperRef.value?.swiper && mediaList.value.length > 1) {
+    const threeDSlideIndex = mediaList.value.length - 1
+    detailSwiperRef.value.swiper.slideTo(threeDSlideIndex)
+    // Wait for slide transition
+    await new Promise(resolve => setTimeout(resolve, 350))
+  }
+
+  // Find the model-viewer and activate AR
+  await nextTick()
   const modelViewer = document.querySelector(`model-viewer[data-model-id="${activeModel.value?.id}"]`) as any
-  if (modelViewer?.activateAR) {
-    modelViewer.activateAR()
+
+  if (modelViewer) {
+    // Ensure model-viewer is ready
+    if (modelViewer.loaded) {
+      modelViewer.activateAR()
+    } else {
+      // Wait for model to load then activate AR
+      modelViewer.addEventListener('load', () => {
+        modelViewer.activateAR()
+      }, { once: true })
+    }
   }
 }
 

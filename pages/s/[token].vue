@@ -1,9 +1,17 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import ShowroomIntro from '~/components/showroom/ShowroomIntro.vue'
 
 const route = useRoute()
 const token = route.params.token as string
 const toast = useToast()
+const { locale } = useI18n()
+
+// Auto-detect language: French if browser is French, otherwise English
+const detectLanguage = () => {
+  const browserLang = navigator.language || (navigator as any).userLanguage || 'en'
+  locale.value = browserLang.startsWith('fr') ? 'fr' : 'en'
+}
 
 const showroom = ref<any>(null)
 const loading = ref(true)
@@ -28,6 +36,9 @@ const contactForm = ref({
 })
 
 onMounted(async () => {
+  // Detect browser language
+  detectLanguage()
+
   try {
     const data = await $fetch(`/api/showroom/private/${token}`)
 

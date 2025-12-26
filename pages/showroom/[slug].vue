@@ -15,7 +15,13 @@ import ShowroomIntro from '~/components/showroom/ShowroomIntro.vue'
 
 const route = useRoute()
 const slug = route.params.slug as string
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+// Auto-detect language: French if browser is French, otherwise English
+const detectLanguage = () => {
+  const browserLang = navigator.language || (navigator as any).userLanguage || 'en'
+  locale.value = browserLang.startsWith('fr') ? 'fr' : 'en'
+}
 
 const showroom = ref<any>(null)
 const loading = ref(true)
@@ -23,6 +29,9 @@ const error = ref<string | null>(null)
 const showIntro = ref(false)
 
 onMounted(async () => {
+  // Detect browser language
+  detectLanguage()
+
   try {
     const data = await $fetch(`/api/showroom/${slug}`)
     showroom.value = data
