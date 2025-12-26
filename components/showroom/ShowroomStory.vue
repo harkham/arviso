@@ -153,7 +153,7 @@
 
         <!-- Content Side -->
         <div
-          class="shrink-0 flex items-start lg:items-center justify-center p-6 pt-4 lg:p-16 xl:p-24 pb-32 lg:pb-16 bg-inherit"
+          class="shrink-0 flex items-start lg:items-center justify-center p-6 pt-4 lg:p-16 xl:p-24 pb-44 lg:pb-16"
           :class="Number(index) % 2 !== 0 ? 'lg:order-1' : ''"
         >
           <div class="max-w-lg w-full">
