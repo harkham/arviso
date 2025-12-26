@@ -66,7 +66,7 @@ return [
         'limits' => [
             'models' => 25,
             'views' => 10000,
-            'collections' => 999999,
+            'collections' => -1,
             'max_file_size_mb' => 15,
             'analytics' => 'full',
             'custom_domain' => true,
@@ -102,9 +102,9 @@ return [
         ],
         'limitations' => [],
         'limits' => [
-            'models' => 999999, // unlimited representation
-            'views' => 999999999,
-            'collections' => 999999,
+            'models' => -1, // unlimited
+            'views' => -1,
+            'collections' => -1,
             'max_file_size_mb' => 15,
             'analytics' => 'full',
             'custom_domain' => true,

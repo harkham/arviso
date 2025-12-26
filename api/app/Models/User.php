@@ -162,7 +162,7 @@ class User extends Authenticatable implements JWTSubject
     {
         $limits = $this->getPlanLimits();
         $limit = $limits['models'] ?? 3;
-        if ($limit >= 999999) return true; // Unlimited
+        if ($limit === -1) return true; // Unlimited
         return $this->countPublicModels() < $limit;
     }
 
@@ -175,7 +175,7 @@ class User extends Authenticatable implements JWTSubject
         $limits = $this->getPlanLimits();
         $limit = $limits['models'] ?? 3;
         
-        if ($limit >= 999999) return 0; // Unlimited
+        if ($limit === -1) return 0; // Unlimited
         
         $publicModels = $this->models3d()
             ->whereIn('visibility', ['public', 'featured'])
