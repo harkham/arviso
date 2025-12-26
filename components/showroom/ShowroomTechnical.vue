@@ -31,25 +31,25 @@
         <p class="text-sm text-gray-600 leading-relaxed">{{ showroom.company.description }}</p>
       </div>
 
-      <!-- Category Navigation -->
+      <!-- Collection Navigation -->
       <nav class="flex-1 overflow-y-auto p-4">
-        <h3 class="text-xs uppercase font-semibold text-gray-400 mb-3 px-2 tracking-wider">{{ $t('dashboard.tabs.categories') || 'Categories' }}</h3>
+        <h3 class="text-xs uppercase font-semibold text-gray-400 mb-3 px-2 tracking-wider">{{ $t('dashboard.stats.collections') || 'Collections' }}</h3>
         <ul class="space-y-1">
           <li
             class="px-3 py-2 rounded-md cursor-pointer text-sm font-medium transition-all duration-200"
-            :class="!selectedCategory ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'"
-            @click="selectedCategory = null; sidebarOpen = false"
+            :class="selectedCollection === null ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'"
+            @click="selectedCollection = null; sidebarOpen = false"
           >
             {{ $t('common.all') }}
           </li>
           <li
-            v-for="cat in categories"
-            :key="cat"
+            v-for="col in showroom.collections"
+            :key="col.id"
             class="px-3 py-2 rounded-md cursor-pointer text-sm font-medium transition-all duration-200"
-            :class="selectedCategory === cat ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'"
-            @click="selectedCategory = cat; sidebarOpen = false"
+            :class="selectedCollection === col.id ? 'bg-gray-900 text-white shadow-sm' : 'text-gray-700 hover:bg-gray-100'"
+            @click="selectedCollection = col.id; sidebarOpen = false"
           >
-            {{ cat }}
+            {{ col.name }}
           </li>
         </ul>
       </nav>
@@ -404,7 +404,7 @@
                 <model-viewer
                   :src="`/storage/${activeModel.file_path}`"
                   ar
-                  ar-modes="webxr scene-viewer quick-look"
+                  ar-modes="scene-viewer quick-look"
                   camera-controls
                   auto-rotate
                   autoplay
@@ -420,7 +420,7 @@
             <model-viewer
               :src="`/storage/${activeModel.file_path}`"
               ar
-              ar-modes="webxr scene-viewer quick-look"
+              ar-modes="scene-viewer quick-look"
               camera-controls
               auto-rotate
               autoplay
@@ -617,7 +617,7 @@ const statusLabels = computed(() => ({
 
 // State
 const searchQuery = ref('')
-const selectedCategory = ref<string | null>(null)
+const selectedCollection = ref<number | null>(null)
 const activeModel = ref<any>(null)
 const showContactForm = ref(false)
 const contactModel = ref<any>(null)
@@ -636,18 +636,13 @@ const contactForm = ref({
 // Computed
 const allModels = computed(() => props.showroom?.models || [])
 
-const categories = computed(() => {
-  const cats = new Set(allModels.value.map((m: any) => m.category).filter(Boolean))
-  return Array.from(cats) as string[]
-})
-
 const filteredModels = computed(() => {
   return allModels.value.filter((m: any) => {
     const matchesSearch = !searchQuery.value ||
       m.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
       m.id.toString().includes(searchQuery.value)
-    const matchesCat = !selectedCategory.value || m.category === selectedCategory.value
-    return matchesSearch && matchesCat
+    const matchesCollection = selectedCollection.value === null || m.collection_id === selectedCollection.value
+    return matchesSearch && matchesCollection
   })
 })
 
