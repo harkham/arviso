@@ -76,34 +76,37 @@
           class="relative h-[50vh] lg:h-full overflow-hidden"
           :class="Number(index) % 2 !== 0 ? 'lg:order-2' : ''"
         >
-          <!-- Thumbnail -->
-          <img
-            v-if="model.images && model.images.find((i: any) => i.is_thumbnail)"
-            :src="`/storage/${model.images.find((i: any) => i.is_thumbnail).file_path}`"
-            class="w-full h-full object-cover transition-transform duration-1000"
-            :class="currentSection === Number(index) + 1 ? 'scale-100' : 'scale-110'"
-            alt=""
-          />
-          <img
-            v-else-if="model.images && model.images.length > 0"
-            :src="`/storage/${model.images[0].file_path}`"
-            class="w-full h-full object-cover transition-transform duration-1000"
-            :class="currentSection === Number(index) + 1 ? 'scale-100' : 'scale-110'"
-            alt=""
-          />
-          <ClientOnly v-else>
+          <!-- 3D Model with Lazy Loading - only render when near current section -->
+          <ClientOnly v-if="shouldLoadModel(Number(index) + 1)">
             <model-viewer
               :src="`/storage/${model.file_path}`"
               auto-rotate
-              autoplay
+              rotation-per-second="10deg"
+              camera-controls
               disable-zoom
+              disable-pan
               interaction-prompt="none"
               shadow-intensity="1"
-              camera-orbit="45deg 55deg 3m"
+              camera-orbit="30deg 75deg 105%"
+              min-camera-orbit="auto auto 100%"
+              max-camera-orbit="auto auto 200%"
+              field-of-view="30deg"
               class="w-full h-full"
               :style="{ backgroundColor: Number(index) % 2 === 0 ? '#fdfbf7' : '#0f172a' }"
+              loading="lazy"
             />
           </ClientOnly>
+          <!-- Placeholder when model not yet loaded (lazy loading) -->
+          <div 
+            v-else 
+            class="w-full h-full flex items-center justify-center"
+            :style="{ backgroundColor: Number(index) % 2 === 0 ? '#fdfbf7' : '#0f172a' }"
+          >
+            <div class="text-center opacity-50">
+              <div class="w-16 h-16 border-4 border-slate-300 border-t-transparent rounded-full animate-spin mb-4 mx-auto"></div>
+              <p class="text-sm" :class="Number(index) % 2 === 0 ? 'text-slate-400' : 'text-slate-500'">Chargement...</p>
+            </div>
+          </div>
 
           <!-- Chapter Number Overlay -->
           <div class="absolute top-6 left-6 lg:top-10 lg:left-10 z-10">
@@ -477,6 +480,12 @@ const mediaList = computed(() => {
 })
 
 // Methods
+
+// Lazy loading: only load 3D models when within 1 section of current view
+const shouldLoadModel = (sectionIndex: number): boolean => {
+  return Math.abs(currentSection.value - sectionIndex) <= 1
+}
+
 const formatPrice = (price: any, currency: string) => {
   if (!price) return ''
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency || 'EUR' }).format(price)
