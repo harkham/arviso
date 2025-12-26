@@ -328,7 +328,7 @@
               </p>
 
               <!-- Contact Button/Form -->
-              <div class="mt-auto">
+              <div v-if="showroom.company.showroom_contact_enabled !== false" class="mt-auto">
                 <button
                   v-if="!showContactForm"
                   @click="showContactForm = true"

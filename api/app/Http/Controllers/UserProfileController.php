@@ -69,6 +69,7 @@ class UserProfileController extends Controller
             'theme_color' => 'nullable|string|max:7|regex:/^#[0-9A-Fa-f]{6}$/',
             'showroom_intro_enabled' => 'nullable',
             'showroom_studio_enabled' => 'nullable',
+            'showroom_contact_enabled' => 'nullable',
             'showroom_banner' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:5120',
             'showroom_visibility' => 'nullable|in:public,private,password',
             'showroom_password' => 'nullable|string|min:4',
@@ -82,6 +83,9 @@ class UserProfileController extends Controller
         }
         if (isset($validated['showroom_studio_enabled'])) {
             $validated['showroom_studio_enabled'] = filter_var($validated['showroom_studio_enabled'], FILTER_VALIDATE_BOOLEAN);
+        }
+        if (isset($validated['showroom_contact_enabled'])) {
+            $validated['showroom_contact_enabled'] = filter_var($validated['showroom_contact_enabled'], FILTER_VALIDATE_BOOLEAN);
         }
 
         // Handle banner file upload with compression

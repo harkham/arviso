@@ -313,7 +313,9 @@
                 "showIntro": "Show Intro",
                 "visualStyle": "Visual Style",
                 "studioMode": "STUDIO MODE",
-                "enableStudio": "Enable AR Studio"
+                "enableStudio": "Enable AR Studio",
+                "contactMode": "CONTACT FORM",
+                "enableContact": "Enable contact form"
             },
             "themes": {
                 "grid": {

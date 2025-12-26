@@ -297,7 +297,7 @@
               </div>
 
               <!-- CTA (Sticky Bottom on Mobile) -->
-              <div class="mt-auto pt-3 md:pt-4 sticky bottom-0 bg-white/95 backdrop-blur-sm pb-2 md:pb-0 z-10 border-t border-slate-100/50 md:border-0">
+              <div v-if="showroom.company.showroom_contact_enabled !== false" class="mt-auto pt-3 md:pt-4 sticky bottom-0 bg-white/95 backdrop-blur-sm pb-2 md:pb-0 z-10 border-t border-slate-100/50 md:border-0">
                 <button
                   v-if="!showContactForm"
                   @click="showContactForm = true"

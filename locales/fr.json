@@ -317,7 +317,9 @@
                 "showIntro": "Afficher l'intro",
                 "visualStyle": "Style visuel",
                 "studioMode": "MODE STUDIO",
-                "enableStudio": "Activer le Studio AR"
+                "enableStudio": "Activer le Studio AR",
+                "contactMode": "FORMULAIRE CONTACT",
+                "enableContact": "Activer le contact"
             },
             "themes": {
                 "grid": {

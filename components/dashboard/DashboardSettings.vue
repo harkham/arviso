@@ -255,6 +255,22 @@
                           <span class="text-xs text-slate-300">{{ $t('dashboard.settings.showroom.enableStudio') }}</span>
                        </div>
                     </div>
+
+                    <!-- Contact Mode Box -->
+                    <div class="p-4 bg-slate-900/30 border border-white/5 rounded-xl group hover:border-emerald-500/30 transition-colors relative overflow-hidden">
+                       <div class="flex items-center justify-between mb-2 z-10 relative">
+                          <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{{ $t('dashboard.settings.showroom.contactMode') }}</h3>
+                          <span class="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded">✉</span>
+                       </div>
+                       <div class="flex items-center gap-2 z-10 relative">
+                          <label class="relative inline-block w-8 h-4 cursor-pointer">
+                            <input type="checkbox" v-model="localShowroomForm.showroom_contact_enabled" class="peer sr-only" />
+                            <span class="absolute inset-0 bg-white/10 rounded-full transition-all peer-checked:bg-emerald-500"></span>
+                            <span class="absolute top-0.5 left-0.5 bg-white w-3 h-3 rounded-full transition-all peer-checked:translate-x-4"></span>
+                          </label>
+                          <span class="text-xs text-slate-300">{{ $t('dashboard.settings.showroom.enableContact') }}</span>
+                       </div>
+                    </div>
                  </div>
               </div>
             </div>
@@ -477,6 +493,7 @@ const localShowroomForm = ref({
   showroom_theme: 'grid',
   showroom_intro_enabled: false,
   showroom_studio_enabled: true,
+  showroom_contact_enabled: true,
   theme_color: '#6366f1',
   showroom_banner: '',
   url_type: 'custom' as 'custom' | 'generated' | 'domain',
@@ -531,6 +548,7 @@ const syncLocalForms = () => {
     showroom_theme: props.user.showroom_theme || 'grid',
     showroom_intro_enabled: Boolean(props.user.showroom_intro_enabled),
     showroom_studio_enabled: props.user.showroom_studio_enabled !== false,
+    showroom_contact_enabled: props.user.showroom_contact_enabled !== false,
     url_type: props.user.showroom_private_token ? 'generated' : 'custom',
     password_enabled: Boolean(props.user.showroom_password)
   }
@@ -633,6 +651,7 @@ const updateShowroom = async () => {
     formData.append('showroom_theme', localShowroomForm.value.showroom_theme)
     formData.append('showroom_intro_enabled', localShowroomForm.value.showroom_intro_enabled ? '1' : '0')
     formData.append('showroom_studio_enabled', localShowroomForm.value.showroom_studio_enabled ? '1' : '0')
+    formData.append('showroom_contact_enabled', localShowroomForm.value.showroom_contact_enabled ? '1' : '0')
     
     if (newShowroomPassword.value) {
       formData.append('showroom_password', newShowroomPassword.value)

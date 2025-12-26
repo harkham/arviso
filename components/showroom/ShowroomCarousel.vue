@@ -8,7 +8,7 @@
       <h1 v-else class="text-2xl font-bold tracking-tight">{{ showroom.company.name }}</h1>
       
       <div class="header-nav">
-        <button v-if="!showContactForm" @click="showContactForm = true" class="px-6 py-2.5 bg-white/10 border border-white/20 rounded-full text-white font-medium hover:bg-white hover:text-black transition-all duration-300 backdrop-blur-sm">
+        <button v-if="!showContactForm && showroom.company.showroom_contact_enabled !== false" @click="showContactForm = true" class="px-6 py-2.5 bg-white/10 border border-white/20 rounded-full text-white font-medium hover:bg-white hover:text-black transition-all duration-300 backdrop-blur-sm">
           👋 {{ $t('showroom.public.contact.title') || 'Contact' }}
         </button>
       </div>
