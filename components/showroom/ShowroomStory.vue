@@ -57,6 +57,30 @@
           </svg>
         </div>
       </button>
+
+      <!-- Collection Selector (Floating) -->
+      <div v-if="showroom.collections?.length > 0" class="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex gap-2 p-1.5 bg-white/80 backdrop-blur-md rounded-full shadow-lg border border-slate-200/50 overflow-x-auto max-w-[90vw] no-scrollbar">
+        <button
+          class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap"
+          :class="selectedCollection === null
+            ? 'bg-slate-900 text-white shadow-md'
+            : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
+          @click="selectCollection(null)"
+        >
+          {{ $t('common.all') }}
+        </button>
+        <button
+          v-for="col in showroom.collections"
+          :key="col.id"
+          class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap"
+          :class="selectedCollection === col.id
+            ? 'bg-[var(--theme-color)] text-white shadow-md'
+            : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'"
+          @click="selectCollection(col.id)"
+        >
+          {{ col.name }}
+        </button>
+      </div>
     </section>
 
     <!-- Product Sections -->
@@ -315,82 +339,121 @@
 
     <!-- Detail Modal -->
     <Teleport to="body">
-      <Transition name="modal">
+      <Transition name="fade">
         <div
           v-if="selectedModel"
-          class="fixed inset-0 bg-white/95 backdrop-blur-sm z-[100] flex items-center justify-center p-4 sm:p-6 lg:p-10"
+          class="fixed inset-0 bg-slate-900/95 backdrop-blur-md z-[100] flex items-center justify-center"
           @click.self="closeDetail"
         >
-          <div class="w-full max-w-6xl max-h-[90vh] bg-white shadow-2xl relative flex flex-col lg:flex-row overflow-hidden border border-slate-200 rounded-lg">
-            <!-- Close Button -->
-            <button
-              class="absolute top-4 right-4 z-20 w-12 h-12 flex items-center justify-center text-2xl text-slate-400 hover:text-slate-900 transition-colors bg-white/80 backdrop-blur-sm rounded-full shadow-lg"
-              @click="closeDetail"
-            >
-              ✕
-            </button>
+          <!-- Close Button -->
+          <button
+            class="absolute top-6 right-6 z-50 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white hover:text-slate-900 transition-all font-light text-2xl"
+            @click="closeDetail"
+          >
+            ✕
+          </button>
 
-            <!-- Media Section -->
-            <div class="flex-1 bg-[#fdfbf7] relative min-h-[40vh] lg:min-h-0">
-              <div v-if="mediaList.length > 0" class="w-full h-full min-h-[40vh]">
-                <swiper-container
-                  class="w-full h-full min-h-[40vh]"
-                  slides-per-view="1"
-                  pagination="true"
-                  navigation="true"
-                  loop="true"
+          <div class="w-full h-full flex flex-col lg:flex-row overflow-hidden max-w-[1600px] mx-auto">
+            <!-- Media Section (Left/Top) -->
+            <div class="h-[40vh] lg:h-full lg:w-3/5 relative bg-[#fdfbf7] lg:rounded-r-3xl overflow-hidden">
+              <swiper-container
+                class="w-full h-full"
+                slides-per-view="1"
+                pagination="true"
+                navigation="true"
+                loop="true"
+                :pagination-clickable="true"
+                css-mode="true"
+              >
+                <swiper-slide 
+                  v-for="(item, idx) in mediaList" 
+                  :key="idx" 
+                  class="!flex items-center justify-center bg-[#fdfbf7] w-full h-full"
                 >
-                  <swiper-slide 
-                    v-for="(item, idx) in mediaList" 
-                    :key="idx" 
-                    class="!flex items-center justify-center bg-[#fdfbf7] min-h-[40vh]"
-                  >
-                    <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-4" />
-                    <ClientOnly v-else-if="item.type === '3d'">
+                  <img 
+                    v-if="item.type === 'image'" 
+                    :src="item.url" 
+                    class="w-full h-full object-contain p-8 lg:p-16" 
+                  />
+                  <!-- 3D Model View -->
+                  <div v-else-if="item.type === '3d'" class="w-full h-full relative">
+                    <ClientOnly>
                       <model-viewer
                         :src="`/storage/${selectedModel.file_path}`"
                         ar
                         camera-controls
                         auto-rotate
-                        autoplay
-                        camera-orbit="0deg 75deg 105%"
-                        :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
-                        style="width: 100%; height: 100%; min-height: 40vh;"
+                        rotation-per-second="10deg"
+                        shadow-intensity="1"
+                        camera-orbit="30deg 75deg 105%"
+                        min-camera-orbit="auto auto 100%"
+                        max-camera-orbit="auto auto 200%"
+                        field-of-view="30deg"
+                        style="width: 100%; height: 100%;"
                       >
-                        <button
-                          slot="ar-button"
-                          class="absolute bottom-6 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 rounded-full font-bold text-sm shadow-xl flex items-center gap-2"
-                        >
-                          <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
-                          {{ $t('showroom.public.viewAR') }}
-                        </button>
+                         <button slot="ar-button" class="absolute bottom-8 left-1/2 -translate-x-1/2 px-6 py-3 bg-slate-900 text-white rounded-full font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-xl hover:scale-105 transition-transform">
+                            <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
+                            {{ $t('showroom.public.viewAR') }}
+                         </button>
                       </model-viewer>
                     </ClientOnly>
-                  </swiper-slide>
-                </swiper-container>
-              </div>
+                  </div>
+                </swiper-slide>
+              </swiper-container>
             </div>
 
-            <!-- Info Section -->
-            <div class="w-full lg:w-[450px] p-8 lg:p-12 flex flex-col justify-center bg-white overflow-y-auto">
-              <h2 class="text-3xl lg:text-4xl font-serif font-normal mb-6 text-slate-900">
-                {{ selectedModel.name }}
-              </h2>
-              <p class="text-base text-slate-600 mb-8">
-                {{ selectedModel.long_description || selectedModel.description }}
-              </p>
-              
-              <div v-if="selectedModel.price" class="text-2xl font-bold text-slate-900 mb-8">
-                {{ formatPrice(selectedModel.price, selectedModel.currency) }}
-              </div>
+            <!-- Content Section (Right/Bottom) -->
+            <div class="flex-1 overflow-y-auto p-8 lg:p-16 xl:p-24 text-white flex flex-col h-full">
+              <div class="mt-auto mb-auto">
+                <div class="flex items-center gap-3 mb-6">
+                   <span class="text-xs font-bold uppercase tracking-[0.2em] text-[var(--theme-color)]">
+                     {{ selectedModel.category || 'Collection' }}
+                   </span>
+                   <span 
+                     v-if="selectedModel.visibility === 'featured'" 
+                     class="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wide rounded"
+                   >
+                     {{ $t('showroom.public.models.featured') }}
+                   </span>
+                </div>
 
-              <button
-                v-if="showroom.company.showroom_contact_enabled !== false"
-                @click="openContactFromDetail"
-                class="w-full py-4 border-2 border-slate-900 text-slate-900 font-bold text-xs uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-colors"
-              >
-                {{ $t('showroom.story.requestInfo') }}
-              </button>
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-serif font-normal mb-6 leading-tight">
+                  {{ selectedModel.name }}
+                </h2>
+
+                <div v-if="selectedModel.price" class="text-2xl md:text-3xl font-light mb-8 text-slate-300">
+                  {{ formatPrice(selectedModel.price, selectedModel.currency) }}
+                </div>
+
+                <div class="space-y-6 text-slate-400 text-lg leading-relaxed font-light mb-10 max-w-xl">
+                  <p>{{ selectedModel.description }}</p>
+                  <p v-if="selectedModel.long_description" class="whitespace-pre-wrap text-base">{{ selectedModel.long_description }}</p>
+                </div>
+
+                <!-- Specifications -->
+                <div 
+                  v-if="selectedModel.specifications && Object.keys(selectedModel.specifications).length > 0"
+                  class="mb-10 p-6 rounded-2xl bg-white/5 border border-white/10"
+                >
+                  <h3 class="text-xs uppercase tracking-widest text-slate-500 mb-4 font-bold">{{ $t('showroom.story.specifications') || 'Specifications' }}</h3>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div v-for="([key, val], idx) in Object.entries(selectedModel.specifications)" :key="idx">
+                      <div class="text-[10px] uppercase tracking-wider text-slate-600 mb-1">{{ key }}</div>
+                      <div class="text-sm font-medium text-slate-200">{{ val }}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-white/10">
+                   <button
+                    v-if="showroom.company.showroom_contact_enabled !== false"
+                    @click="openContactFromDetail"
+                    class="flex-1 py-4 bg-white text-slate-900 font-bold text-xs uppercase tracking-[0.2em] hover:bg-slate-200 transition-colors rounded-sm"
+                  >
+                    {{ $t('showroom.story.requestInfo') }}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -475,6 +538,7 @@ const containerRef = ref<HTMLElement | null>(null)
 const sectionRefs = ref<Record<number, HTMLElement | null>>({})
 const currentSection = ref(0)
 const selectedModel = ref<any>(null)
+const selectedCollection = ref<number | null>(null)
 const showContactModal = ref(false)
 const showStudio = ref(false)
 const submitting = ref(false)
@@ -491,7 +555,11 @@ const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366
 
 const filteredModels = computed(() => {
   if (!props.showroom?.models) return []
-  return props.showroom.models
+  let models = props.showroom.models
+  if (selectedCollection.value !== null) {
+    models = models.filter((m: any) => m.collection_id === selectedCollection.value)
+  }
+  return models
 })
 
 const mediaList = computed(() => {
@@ -512,6 +580,12 @@ const mediaList = computed(() => {
 // Lazy loading: only load 3D models when within 1 section of current view
 const shouldLoadModel = (sectionIndex: number): boolean => {
   return Math.abs(currentSection.value - sectionIndex) <= 1
+}
+
+const selectCollection = (colId: number | null) => {
+  selectedCollection.value = colId
+  currentSection.value = 1 // Scroll to first product
+  scrollToSection(1)
 }
 
 const formatPrice = (price: any, currency: string) => {
