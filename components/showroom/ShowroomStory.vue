@@ -97,7 +97,7 @@
       <div class="h-full w-full flex flex-col lg:grid lg:grid-cols-2">
         <!-- Image Side -->
         <div
-          class="relative flex-1 lg:flex-none lg:h-full overflow-hidden flex items-end justify-center"
+          class="relative flex-1 lg:flex-none lg:h-full overflow-hidden"
           :class="Number(index) % 2 !== 0 ? 'lg:order-2' : ''"
         >
           <!-- 3D Model with Lazy Loading - only render when near current section -->
@@ -115,7 +115,7 @@
               min-camera-orbit="auto auto 100%"
               max-camera-orbit="auto auto 200%"
               field-of-view="30deg"
-              class="w-full h-full absolute inset-0"
+              class="w-full h-full absolute inset-0 top-12 lg:top-0"
               :style="{ backgroundColor: Number(index) % 2 === 0 ? '#fdfbf7' : '#0f172a' }"
               loading="lazy"
             />
