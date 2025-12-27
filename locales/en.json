@@ -499,6 +499,15 @@
                 "error": "Conversion failed",
                 "success": "{format} conversion complete!",
                 "failed": "Conversion failed for {name}"
+            },
+            "files3d": {
+                "title": "3D Files",
+                "replace": "Replace",
+                "add": "Add",
+                "conversionInProgress": "Conversion in progress...",
+                "conversionFailed": "Conversion failed",
+                "convertTo": "Convert to",
+                "allFormatsAvailable": "All formats available"
             }
         },
         "profile": {

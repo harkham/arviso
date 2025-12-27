@@ -70,7 +70,7 @@
 
         <!-- 3D Files Section -->
         <div class="form-group files-section">
-          <label>📦 Fichiers 3D</label>
+          <label>📦 {{ $t('dashboard.models.files3d.title') }}</label>
 
           <div class="files-grid">
             <!-- GLB/GLTF File -->
@@ -81,19 +81,13 @@
                   {{ model?.file_path ? '✓' : '✗' }}
                 </span>
               </div>
-              <div class="file-info" v-if="model?.file_path">
-                <span class="file-name">{{ getFileName(model.file_path) }}</span>
-              </div>
-              <div class="file-info" v-else>
-                <span class="file-missing">Aucun fichier</span>
-              </div>
               <div class="file-actions">
                 <label class="btn-upload-file" :class="{ disabled: uploadingGlb }">
                   <input type="file" accept=".glb,.gltf" @change="handleGlbUpload" :disabled="uploadingGlb" hidden />
                   <span v-if="uploadingGlb">⏳</span>
-                  <span v-else>{{ model?.file_path ? '🔄 Remplacer' : '+ Ajouter' }}</span>
+                  <span v-else>{{ model?.file_path ? $t('dashboard.models.files3d.replace') : $t('dashboard.models.files3d.add') }}</span>
                 </label>
-                <button v-if="model?.file_path" type="button" @click="deleteGlbFile" class="btn-delete-file" title="Supprimer">
+                <button v-if="model?.file_path" type="button" @click="deleteGlbFile" class="btn-delete-file" :title="$t('common.delete')">
                   ✕
                 </button>
               </div>
@@ -107,19 +101,13 @@
                   {{ model?.usdz_path ? '✓' : '✗' }}
                 </span>
               </div>
-              <div class="file-info" v-if="model?.usdz_path">
-                <span class="file-name">{{ getFileName(model.usdz_path) }}</span>
-              </div>
-              <div class="file-info" v-else>
-                <span class="file-missing">Aucun fichier</span>
-              </div>
               <div class="file-actions">
                 <label class="btn-upload-file" :class="{ disabled: uploadingUsdz }">
                   <input type="file" accept=".usdz" @change="handleUsdzUpload" :disabled="uploadingUsdz" hidden />
                   <span v-if="uploadingUsdz">⏳</span>
-                  <span v-else>{{ model?.usdz_path ? '🔄 Remplacer' : '+ Ajouter' }}</span>
+                  <span v-else>{{ model?.usdz_path ? $t('dashboard.models.files3d.replace') : $t('dashboard.models.files3d.add') }}</span>
                 </label>
-                <button v-if="model?.usdz_path" type="button" @click="deleteUsdzFile" class="btn-delete-file" title="Supprimer">
+                <button v-if="model?.usdz_path" type="button" @click="deleteUsdzFile" class="btn-delete-file" :title="$t('common.delete')">
                   ✕
                 </button>
               </div>
@@ -130,11 +118,11 @@
           <div class="conversion-section" v-if="model">
             <div class="conversion-status" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'">
               <span class="conversion-indicator processing"></span>
-              <span>Conversion en cours...</span>
+              <span>{{ $t('dashboard.models.files3d.conversionInProgress') }}</span>
             </div>
             <div class="conversion-status" v-else-if="model.conversion_status === 'failed'">
               <span class="conversion-indicator failed"></span>
-              <span>Échec de la conversion</span>
+              <span>{{ $t('dashboard.models.files3d.conversionFailed') }}</span>
             </div>
             <div class="conversion-actions" v-else>
               <button
@@ -144,7 +132,7 @@
                 class="btn-convert"
                 :disabled="convertingFormat !== null"
               >
-                {{ convertingFormat === 'usdz' ? '⏳' : '🔄' }} Convertir en USDZ
+                {{ convertingFormat === 'usdz' ? '⏳' : '🔄' }} {{ $t('dashboard.models.files3d.convertTo') }} USDZ
               </button>
               <button
                 v-if="model.usdz_path && !model.file_path"
@@ -153,10 +141,10 @@
                 class="btn-convert"
                 :disabled="convertingFormat !== null"
               >
-                {{ convertingFormat === 'glb' ? '⏳' : '🔄' }} Convertir en GLB
+                {{ convertingFormat === 'glb' ? '⏳' : '🔄' }} {{ $t('dashboard.models.files3d.convertTo') }} GLB
               </button>
               <span v-if="model.file_path && model.usdz_path" class="all-formats-available">
-                ✓ Tous les formats disponibles
+                ✓ {{ $t('dashboard.models.files3d.allFormatsAvailable') }}
               </span>
             </div>
           </div>
@@ -301,12 +289,6 @@ watch(() => props.model, (newModel) => {
 const uploadingGlb = ref(false)
 const uploadingUsdz = ref(false)
 const convertingFormat = ref<string | null>(null)
-
-// Helper to get filename from path
-const getFileName = (path: string) => {
-  if (!path) return ''
-  return path.split('/').pop() || path
-}
 
 // GLB File Handlers
 const handleGlbUpload = async (event: Event) => {
@@ -889,8 +871,11 @@ const save = () => {
 .file-card {
   background: rgba(0, 0, 0, 0.2);
   border-radius: 10px;
-  padding: 12px;
+  padding: 14px;
   border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .file-card.has-file {
@@ -901,7 +886,6 @@ const save = () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
 }
 
 .file-format {
@@ -911,9 +895,10 @@ const save = () => {
 }
 
 .file-status {
-  font-size: 12px;
-  padding: 2px 8px;
+  font-size: 11px;
+  padding: 3px 8px;
   border-radius: 4px;
+  font-weight: 600;
 }
 
 .file-status.active {
@@ -922,29 +907,14 @@ const save = () => {
 }
 
 .file-status.missing {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.15);
   color: #ef4444;
-}
-
-.file-info {
-  margin-bottom: 10px;
-}
-
-.file-name {
-  font-size: 11px;
-  color: var(--text-muted);
-  word-break: break-all;
-}
-
-.file-missing {
-  font-size: 12px;
-  color: var(--text-muted);
-  opacity: 0.6;
 }
 
 .file-actions {
   display: flex;
   gap: 8px;
+  align-items: stretch;
 }
 
 .btn-upload-file {
@@ -953,10 +923,10 @@ const save = () => {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--glass-border);
   color: white;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 12px;
@@ -964,7 +934,7 @@ const save = () => {
 }
 
 .btn-upload-file:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.12);
   border-color: var(--primary);
 }
 
@@ -979,8 +949,11 @@ const save = () => {
   border: 1px solid rgba(239, 68, 68, 0.3);
   border-radius: 8px;
   cursor: pointer;
-  padding: 0 12px;
-  font-size: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-delete-file:hover {

@@ -513,6 +513,15 @@
                 "error": "Échec de la conversion",
                 "success": "Conversion {format} terminée !",
                 "failed": "Échec de conversion pour {name}"
+            },
+            "files3d": {
+                "title": "Fichiers 3D",
+                "replace": "Remplacer",
+                "add": "Ajouter",
+                "conversionInProgress": "Conversion en cours...",
+                "conversionFailed": "Échec de la conversion",
+                "convertTo": "Convertir en",
+                "allFormatsAvailable": "Tous les formats disponibles"
             }
         },
         "status": {
