@@ -65,6 +65,13 @@ class ModelConversionService
         string $storagePath,
         string $outputType
     ): bool {
+        // Check if already cancelled before starting
+        $model->refresh();
+        if ($model->conversion_status === 'cancelled') {
+            Log::info("Conversion for model {$model->id} was cancelled before processing");
+            return false;
+        }
+
         $model->update(['conversion_status' => 'processing']);
 
         $command = sprintf(
@@ -81,6 +88,17 @@ class ModelConversionService
 
         $outputStr = implode("\n", $output);
         Log::info("Blender output: {$outputStr}");
+
+        // Re-check if cancelled during conversion (don't overwrite cancelled status)
+        $model->refresh();
+        if ($model->conversion_status === 'cancelled') {
+            Log::info("Conversion for model {$model->id} was cancelled during processing");
+            // Clean up the output file if it was created
+            if (file_exists($outputPath)) {
+                unlink($outputPath);
+            }
+            return false;
+        }
 
         if ($returnCode === 0 && file_exists($outputPath)) {
             // Update model with new file path

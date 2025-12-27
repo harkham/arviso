@@ -45,6 +45,12 @@ class ConvertModelFormat implements ShouldQueue
             return;
         }
 
+        // Check if conversion was cancelled before starting
+        if ($model->conversion_status === 'cancelled') {
+            Log::info("Conversion for model {$this->modelId} was cancelled, skipping");
+            return;
+        }
+
         Log::info("Starting Blender conversion for model {$this->modelId} to {$this->targetFormat}");
 
         $success = match ($this->targetFormat) {
