@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import * as THREE from 'three'
-import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 const currentScene = ref<'chair' | 'phone'>('chair')
+const animationTime = ref(0)
 
 let renderer: THREE.WebGLRenderer | null = null
 let scene: THREE.Scene | null = null
@@ -24,9 +25,12 @@ let chairVelocity = 0
 let chairLanded = false
 
 // Scene switching
-const SCENE_DURATION = 6 // seconds per scene
+const SCENE_DURATION = 7
 let lastSwitch = 0
-let transitionProgress = 1
+
+// Computed for text animations
+const chairTextVisible = computed(() => currentScene.value === 'chair' && animationTime.value > 1.5)
+const phoneTextVisible = computed(() => currentScene.value === 'phone')
 
 function init() {
   if (!canvas.value) return
@@ -37,13 +41,11 @@ function init() {
   const width = parent.clientWidth
   const height = parent.clientHeight
 
-  // Renderer
   renderer = new THREE.WebGLRenderer({ canvas: canvas.value, alpha: true, antialias: true })
   renderer.setSize(width, height)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
 
-  // Scene & Camera
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100)
   camera.position.set(0, 3, 8)
@@ -60,13 +62,8 @@ function init() {
   sun.shadow.mapSize.set(1024, 1024)
   scene.add(sun)
 
-  const accent1 = new THREE.PointLight(0x6366f1, 2, 15)
-  accent1.position.set(-4, 5, 4)
-  scene.add(accent1)
-
-  const accent2 = new THREE.PointLight(0x22d3ee, 1.5, 15)
-  accent2.position.set(4, 3, -2)
-  scene.add(accent2)
+  scene.add(new THREE.PointLight(0x6366f1, 2, 15).translateX(-4).translateY(5).translateZ(4))
+  scene.add(new THREE.PointLight(0x22d3ee, 1.5, 15).translateX(4).translateY(3).translateZ(-2))
 
   // Floor
   const floor = new THREE.Mesh(
@@ -78,11 +75,9 @@ function init() {
   floor.receiveShadow = true
   scene.add(floor)
 
-  // Create both scenes
   createChairScene()
   createPhoneScene()
 
-  // Initially show chair, hide phone
   phoneGroup.visible = false
   phoneMarker.visible = false
 
@@ -93,7 +88,6 @@ function init() {
 function createChairScene() {
   if (!scene) return
 
-  // AR Marker for chair
   chairMarker = new THREE.Group()
 
   const ring = new THREE.Mesh(
@@ -121,7 +115,6 @@ function createChairScene() {
 
   scene.add(chairMarker)
 
-  // Chair
   chairGroup = new THREE.Group()
   const orange = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6 })
   const yellow = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.7 })
@@ -185,7 +178,6 @@ function createChairScene() {
 function createPhoneScene() {
   if (!scene) return
 
-  // Phone marker (subtle glow on floor)
   phoneMarker = new THREE.Group()
 
   const glow = new THREE.Mesh(
@@ -198,10 +190,8 @@ function createPhoneScene() {
 
   scene.add(phoneMarker)
 
-  // Phone
   phoneGroup = new THREE.Group()
 
-  // Phone frame (dark, sleek)
   const phoneFrame = new THREE.Mesh(
     new THREE.BoxGeometry(1.4, 2.8, 0.12),
     new THREE.MeshStandardMaterial({ color: 0x0f0f0f, metalness: 0.95, roughness: 0.05 })
@@ -209,7 +199,6 @@ function createPhoneScene() {
   phoneFrame.castShadow = true
   phoneGroup.add(phoneFrame)
 
-  // Screen bezel
   const bezel = new THREE.Mesh(
     new THREE.PlaneGeometry(1.3, 2.65),
     new THREE.MeshBasicMaterial({ color: 0x000000 })
@@ -217,7 +206,6 @@ function createPhoneScene() {
   bezel.position.z = 0.061
   phoneGroup.add(bezel)
 
-  // Screen background
   const screenBg = new THREE.Mesh(
     new THREE.PlaneGeometry(1.25, 2.55),
     new THREE.MeshBasicMaterial({ color: 0x0f172a })
@@ -225,7 +213,6 @@ function createPhoneScene() {
   screenBg.position.z = 0.062
   phoneGroup.add(screenBg)
 
-  // Status bar
   const statusBar = new THREE.Mesh(
     new THREE.PlaneGeometry(1.25, 0.08),
     new THREE.MeshBasicMaterial({ color: 0x1e293b })
@@ -233,7 +220,6 @@ function createPhoneScene() {
   statusBar.position.set(0, 1.2, 0.063)
   phoneGroup.add(statusBar)
 
-  // Header "AR2000"
   const header = new THREE.Mesh(
     new THREE.PlaneGeometry(1.25, 0.18),
     new THREE.MeshBasicMaterial({ color: 0x6366f1 })
@@ -241,7 +227,6 @@ function createPhoneScene() {
   header.position.set(0, 1.05, 0.063)
   phoneGroup.add(header)
 
-  // Showroom cards (2 columns x 3 rows)
   const cardColors = [0x334155, 0x3f4f5f, 0x2d3d4d, 0x384858, 0x3a4a5a, 0x2f3f4f]
   const accentColors = [0xf59e0b, 0x22d3ee, 0x8b5cf6, 0x10b981, 0xec4899, 0x14b8a6]
 
@@ -249,7 +234,6 @@ function createPhoneScene() {
     for (let col = 0; col < 2; col++) {
       const idx = row * 2 + col
 
-      // Card
       const card = new THREE.Mesh(
         new THREE.PlaneGeometry(0.55, 0.7),
         new THREE.MeshBasicMaterial({ color: cardColors[idx] })
@@ -259,7 +243,6 @@ function createPhoneScene() {
       card.position.set(x, y, 0.064)
       phoneGroup.add(card)
 
-      // Image placeholder (colored rectangle)
       const img = new THREE.Mesh(
         new THREE.PlaneGeometry(0.48, 0.4),
         new THREE.MeshBasicMaterial({ color: accentColors[idx], transparent: true, opacity: 0.3 })
@@ -267,11 +250,9 @@ function createPhoneScene() {
       img.position.set(x, y + 0.1, 0.065)
       phoneGroup.add(img)
 
-      // Furniture icon silhouette
       const icon = new THREE.Group()
       const iconMat = new THREE.MeshBasicMaterial({ color: accentColors[idx] })
 
-      // Simple chair silhouette
       const iconSeat = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.06), iconMat)
       iconSeat.position.y = -0.02
       icon.add(iconSeat)
@@ -288,7 +269,6 @@ function createPhoneScene() {
       icon.position.set(x, y + 0.1, 0.066)
       phoneGroup.add(icon)
 
-      // Text lines placeholder
       const textLine1 = new THREE.Mesh(
         new THREE.PlaneGeometry(0.35, 0.04),
         new THREE.MeshBasicMaterial({ color: 0x94a3b8 })
@@ -305,7 +285,6 @@ function createPhoneScene() {
     }
   }
 
-  // Bottom nav bar
   const navBar = new THREE.Mesh(
     new THREE.PlaneGeometry(1.25, 0.15),
     new THREE.MeshBasicMaterial({ color: 0x1e293b })
@@ -313,7 +292,6 @@ function createPhoneScene() {
   navBar.position.set(0, -1.15, 0.063)
   phoneGroup.add(navBar)
 
-  // Nav icons
   for (let i = 0; i < 4; i++) {
     const navIcon = new THREE.Mesh(
       new THREE.PlaneGeometry(0.06, 0.06),
@@ -323,7 +301,6 @@ function createPhoneScene() {
     phoneGroup.add(navIcon)
   }
 
-  // Camera notch
   const notch = new THREE.Mesh(
     new THREE.CircleGeometry(0.03, 16),
     new THREE.MeshBasicMaterial({ color: 0x1e293b })
@@ -331,7 +308,6 @@ function createPhoneScene() {
   notch.position.set(0, 1.2, 0.064)
   phoneGroup.add(notch)
 
-  // Side button
   const sideBtn = new THREE.Mesh(
     new THREE.BoxGeometry(0.02, 0.15, 0.08),
     new THREE.MeshStandardMaterial({ color: 0x1f1f1f, metalness: 0.9, roughness: 0.1 })
@@ -348,6 +324,7 @@ function resetChairAnimation() {
   chairY = 4
   chairVelocity = 0
   chairLanded = false
+  animationTime.value = 0
 }
 
 function switchScene() {
@@ -365,7 +342,6 @@ function switchScene() {
     phoneGroup.visible = false
     phoneMarker.visible = false
   }
-  transitionProgress = 0
 }
 
 function animate() {
@@ -374,18 +350,14 @@ function animate() {
 
   const t = clock.getElapsedTime()
 
-  // Scene switching
   if (t - lastSwitch > SCENE_DURATION) {
     lastSwitch = t
     switchScene()
   }
 
-  // Transition fade
-  if (transitionProgress < 1) {
-    transitionProgress = Math.min(1, transitionProgress + 0.02)
-  }
+  // Track time since scene switch for text animations
+  animationTime.value = t - lastSwitch
 
-  // Animate current scene
   if (currentScene.value === 'chair') {
     animateChair(t)
   } else {
@@ -421,12 +393,10 @@ function animateChair(t: number) {
 }
 
 function animatePhone(t: number) {
-  // Phone floating and subtle rotation
   phoneGroup.position.y = 1.4 + Math.sin(t * 1.2) * 0.06
   phoneGroup.rotation.y = -0.2 + Math.sin(t * 0.5) * 0.15
   phoneGroup.rotation.x = 0.15 + Math.sin(t * 0.8) * 0.03
 
-  // Glow pulse
   const s = 1 + Math.sin(t * 2) * 0.05
   phoneMarker.scale.set(s, 1, s)
 }
@@ -465,15 +435,87 @@ onBeforeUnmount(() => {
   <div class="w-full h-full min-h-[400px] relative">
     <canvas ref="canvas" class="w-full h-full" />
 
+    <!-- Chair scene text overlay -->
+    <Transition name="slide-fade">
+      <div
+        v-if="chairTextVisible"
+        class="absolute right-8 lg:right-16 top-1/2 -translate-y-1/2 text-white max-w-[200px] lg:max-w-[280px]"
+      >
+        <div class="bg-slate-800/80 backdrop-blur-md rounded-2xl p-4 lg:p-6 border border-white/10 shadow-2xl">
+          <div class="text-xs lg:text-sm text-indigo-400 font-medium mb-2">Fauteuil Confort</div>
+          <div class="space-y-2 text-xs lg:text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Dimensions</span>
+              <span class="text-white font-medium">85 × 90 × 95 cm</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Matériaux</span>
+              <span class="text-white font-medium">Velours, Chêne</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Couleur</span>
+              <span class="flex items-center gap-1">
+                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                <span class="text-white font-medium">Ambre</span>
+              </span>
+            </div>
+            <div class="flex justify-between pt-2 border-t border-white/10">
+              <span class="text-slate-400">Prix</span>
+              <span class="text-indigo-400 font-bold">890 €</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 text-center">
+          <div class="inline-flex items-center gap-2 text-xs text-slate-400">
+            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            Infos affichées en AR
+          </div>
+        </div>
+      </div>
+    </Transition>
+
+    <!-- Phone scene text overlay -->
+    <Transition name="slide-fade">
+      <div
+        v-if="phoneTextVisible"
+        class="absolute left-8 lg:left-16 top-1/2 -translate-y-1/2 text-white max-w-[200px] lg:max-w-[280px]"
+      >
+        <div class="space-y-4">
+          <div>
+            <div class="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+              Showroom
+            </div>
+            <div class="text-slate-400 text-sm lg:text-base mt-1">
+              Votre catalogue virtuel
+            </div>
+          </div>
+          <div class="space-y-2 text-xs lg:text-sm">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
+              <span class="text-slate-300">Tous vos produits en 3D</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
+              <span class="text-slate-300">Partage par QR code</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
+              <span class="text-slate-300">Statistiques en temps réel</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
     <!-- Scene indicator -->
     <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
       <div
-        class="w-2 h-2 rounded-full transition-all duration-300"
-        :class="currentScene === 'chair' ? 'bg-indigo-500 w-6' : 'bg-white/30'"
+        class="h-1.5 rounded-full transition-all duration-500"
+        :class="currentScene === 'chair' ? 'bg-indigo-500 w-8' : 'bg-white/30 w-1.5'"
       />
       <div
-        class="w-2 h-2 rounded-full transition-all duration-300"
-        :class="currentScene === 'phone' ? 'bg-indigo-500 w-6' : 'bg-white/30'"
+        class="h-1.5 rounded-full transition-all duration-500"
+        :class="currentScene === 'phone' ? 'bg-indigo-500 w-8' : 'bg-white/30 w-1.5'"
       />
     </div>
 
@@ -492,5 +534,20 @@ onBeforeUnmount(() => {
 }
 .fade-leave-to {
   opacity: 0;
+}
+
+.slide-fade-enter-active {
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.slide-fade-leave-active {
+  transition: all 0.4s ease-in;
+}
+.slide-fade-enter-from {
+  opacity: 0;
+  transform: translateX(30px) translateY(-50%);
+}
+.slide-fade-leave-to {
+  opacity: 0;
+  transform: translateX(-30px) translateY(-50%);
 }
 </style>
