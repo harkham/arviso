@@ -91,7 +91,7 @@ onUnmounted(() => {
     <!-- PHASE 1: SELECT (Phone UI) -->
     <Transition name="slide-fade">
         <div v-if="phase === 'select'" class="absolute z-30">
-             <div class="relative w-[260px] h-[500px] bg-slate-900 border border-white/10 rounded-[40px] shadow-2xl overflow-hidden transform transition-all duration-700">
+             <div class="relative w-[280px] h-[540px] bg-slate-900 border border-white/10 rounded-[45px] shadow-2xl overflow-hidden transform transition-all duration-700">
                  <!-- Header -->
                  <div class="h-14 bg-slate-800/50 backdrop-blur flex items-center px-6 justify-between">
                      <div class="w-16 h-4 bg-white/10 rounded-full"></div>
@@ -164,9 +164,7 @@ onUnmounted(() => {
                     <div class="absolute inset-0 bg-indigo-500/30 blur-xl rounded-full transform scale-50"></div>
                 </div>
             </div>
-             <div class="absolute -bottom-20 left-1/2 -translate-x-1/2 text-white/30 text-xs font-bold tracking-widest whitespace-nowrap">
-                DRAG TO ROTATE
-            </div>
+             <!-- Text removed as requested -->
         </div>
     </Transition>
 
