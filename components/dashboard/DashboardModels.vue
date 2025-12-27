@@ -334,12 +334,13 @@
     </div>
 
     <!-- Edit Modal Component -->
-    <DashboardModelEditModal 
+    <DashboardModelEditModal
       :show="showEditModal"
       :model="editingModel"
       :collections="collections"
       @close="closeEditModal"
       @save="saveModel"
+      @update-model="handleModelUpdate"
     />
   </div>
 </template>
@@ -537,7 +538,7 @@ const closeEditModal = () => {
 
 const saveModel = async (payload: any) => {
   if (!editingModel.value) return
-  
+
   try {
     await useApi(`/api/models/${editingModel.value.id}`, {
       method: 'PUT',
@@ -549,5 +550,14 @@ const saveModel = async (payload: any) => {
   } catch (e) {
     toast.error(t('dashboard.models.saveError'))
   }
+}
+
+const handleModelUpdate = (updatedModel: any) => {
+  // Update the editing model with the new data
+  if (editingModel.value && updatedModel) {
+    editingModel.value = updatedModel
+  }
+  // Also refresh the list to show updated file status
+  emit('refresh')
 }
 </script>

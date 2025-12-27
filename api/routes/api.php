@@ -28,12 +28,16 @@ Route::group([
     
     // Models
     Route::get('models', [App\Http\Controllers\Model3DController::class, 'index']);
+    Route::get('models/{id}', [App\Http\Controllers\Model3DController::class, 'show']);
     Route::post('models', [App\Http\Controllers\Model3DController::class, 'store']);
     Route::put('models/{id}', [App\Http\Controllers\Model3DController::class, 'update']);
     Route::delete('models/{id}', [App\Http\Controllers\Model3DController::class, 'destroy']);
     Route::patch('models/{id}/visibility', [App\Http\Controllers\Model3DController::class, 'updateVisibility']);
     Route::post('models/{id}/convert', [App\Http\Controllers\Model3DController::class, 'convert']);
-    
+    Route::post('models/{id}/file', [App\Http\Controllers\Model3DController::class, 'updateFile']);
+    Route::delete('models/{id}/file/glb', [App\Http\Controllers\Model3DController::class, 'deleteGlbFile']);
+    Route::delete('models/{id}/file/usdz', [App\Http\Controllers\Model3DController::class, 'deleteUsdzFile']);
+
     // Model Images
     Route::post('models/{id}/images', [App\Http\Controllers\ModelImageController::class, 'store']);
     Route::delete('models/images/{id}', [App\Http\Controllers\ModelImageController::class, 'destroy']);

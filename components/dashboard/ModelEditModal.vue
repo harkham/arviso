@@ -62,9 +62,103 @@
             <div v-for="(spec, index) in form.specifications" :key="index" class="spec-row">
               <input v-model="spec.key" :placeholder="$t('dashboard.models.edit.specKey') || 'Nom (ex: Dimensions)'" />
               <input v-model="spec.value" :placeholder="$t('dashboard.models.edit.specValue') || 'Valeur (ex: 120x80x40 cm)'" />
-              <button type="button" @click="removeSpec(index)" class="btn-remove-spec">✕</button>
+              <button type="button" @click="removeSpec(Number(index))" class="btn-remove-spec">✕</button>
             </div>
             <button type="button" @click="addSpec" class="btn-add-spec">+ {{ $t('dashboard.models.edit.addSpec') || 'Ajouter une caractéristique' }}</button>
+          </div>
+        </div>
+
+        <!-- 3D Files Section -->
+        <div class="form-group files-section">
+          <label>📦 Fichiers 3D</label>
+
+          <div class="files-grid">
+            <!-- GLB/GLTF File -->
+            <div class="file-card" :class="{ 'has-file': model?.file_path }">
+              <div class="file-header">
+                <span class="file-format">GLB</span>
+                <span class="file-status" :class="model?.file_path ? 'active' : 'missing'">
+                  {{ model?.file_path ? '✓' : '✗' }}
+                </span>
+              </div>
+              <div class="file-info" v-if="model?.file_path">
+                <span class="file-name">{{ getFileName(model.file_path) }}</span>
+              </div>
+              <div class="file-info" v-else>
+                <span class="file-missing">Aucun fichier</span>
+              </div>
+              <div class="file-actions">
+                <label class="btn-upload-file" :class="{ disabled: uploadingGlb }">
+                  <input type="file" accept=".glb,.gltf" @change="handleGlbUpload" :disabled="uploadingGlb" hidden />
+                  <span v-if="uploadingGlb">⏳</span>
+                  <span v-else>{{ model?.file_path ? '🔄 Remplacer' : '+ Ajouter' }}</span>
+                </label>
+                <button v-if="model?.file_path" type="button" @click="deleteGlbFile" class="btn-delete-file" title="Supprimer">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- USDZ File -->
+            <div class="file-card" :class="{ 'has-file': model?.usdz_path }">
+              <div class="file-header">
+                <span class="file-format">USDZ</span>
+                <span class="file-status" :class="model?.usdz_path ? 'active' : 'missing'">
+                  {{ model?.usdz_path ? '✓' : '✗' }}
+                </span>
+              </div>
+              <div class="file-info" v-if="model?.usdz_path">
+                <span class="file-name">{{ getFileName(model.usdz_path) }}</span>
+              </div>
+              <div class="file-info" v-else>
+                <span class="file-missing">Aucun fichier</span>
+              </div>
+              <div class="file-actions">
+                <label class="btn-upload-file" :class="{ disabled: uploadingUsdz }">
+                  <input type="file" accept=".usdz" @change="handleUsdzUpload" :disabled="uploadingUsdz" hidden />
+                  <span v-if="uploadingUsdz">⏳</span>
+                  <span v-else>{{ model?.usdz_path ? '🔄 Remplacer' : '+ Ajouter' }}</span>
+                </label>
+                <button v-if="model?.usdz_path" type="button" @click="deleteUsdzFile" class="btn-delete-file" title="Supprimer">
+                  ✕
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conversion Section -->
+          <div class="conversion-section" v-if="model">
+            <div class="conversion-status" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'">
+              <span class="conversion-indicator processing"></span>
+              <span>Conversion en cours...</span>
+            </div>
+            <div class="conversion-status" v-else-if="model.conversion_status === 'failed'">
+              <span class="conversion-indicator failed"></span>
+              <span>Échec de la conversion</span>
+            </div>
+            <div class="conversion-actions" v-else>
+              <button
+                v-if="model.file_path && !model.usdz_path"
+                type="button"
+                @click="triggerConversion('usdz')"
+                class="btn-convert"
+                :disabled="convertingFormat !== null"
+              >
+                {{ convertingFormat === 'usdz' ? '⏳' : '🔄' }} Convertir en USDZ
+              </button>
+              <button
+                v-if="model.usdz_path && !model.file_path"
+                type="button"
+                @click="triggerConversion('glb')"
+                class="btn-convert"
+                :disabled="convertingFormat !== null"
+              >
+                {{ convertingFormat === 'glb' ? '⏳' : '🔄' }} Convertir en GLB
+              </button>
+              <span v-if="model.file_path && model.usdz_path" class="all-formats-available">
+                ✓ Tous les formats disponibles
+              </span>
+            </div>
           </div>
         </div>
 
@@ -137,7 +231,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onUnmounted } from 'vue'
 import { useToast } from '~/composables/useToast'
 import { useApi } from '~/composables/useApi'
 
@@ -147,7 +241,7 @@ const props = defineProps<{
   collections: any[]
 }>()
 
-const emit = defineEmits(['close', 'save'])
+const emit = defineEmits(['close', 'save', 'update-model'])
 const toast = useToast()
 
 const form = ref<any>({
@@ -203,11 +297,175 @@ watch(() => props.model, (newModel) => {
   }
 }, { immediate: true, deep: true })
 
+// 3D Files State
+const uploadingGlb = ref(false)
+const uploadingUsdz = ref(false)
+const convertingFormat = ref<string | null>(null)
+
+// Helper to get filename from path
+const getFileName = (path: string) => {
+  if (!path) return ''
+  return path.split('/').pop() || path
+}
+
+// GLB File Handlers
+const handleGlbUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !props.model) return
+
+  const formData = new FormData()
+  formData.append('file', file)
+
+  uploadingGlb.value = true
+  try {
+    const res = await useApi<any>(`/api/models/${props.model.id}/file`, {
+      method: 'POST',
+      body: formData
+    })
+    toast.success('Fichier GLB mis à jour')
+    emit('update-model', res)
+  } catch (e: any) {
+    console.error(e)
+    toast.error(e.data?.message || 'Erreur lors de l\'upload du fichier GLB')
+  } finally {
+    uploadingGlb.value = false
+    input.value = ''
+  }
+}
+
+const deleteGlbFile = async () => {
+  if (!props.model || !confirm('Êtes-vous sûr de vouloir supprimer le fichier GLB ?')) return
+
+  try {
+    const res = await useApi<any>(`/api/models/${props.model.id}/file/glb`, {
+      method: 'DELETE'
+    })
+    toast.success('Fichier GLB supprimé')
+    emit('update-model', res)
+  } catch (e) {
+    toast.error('Erreur lors de la suppression')
+  }
+}
+
+// USDZ File Handlers
+const handleUsdzUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !props.model) return
+
+  const formData = new FormData()
+  formData.append('file_usdz', file)
+
+  uploadingUsdz.value = true
+  try {
+    const res = await useApi<any>(`/api/models/${props.model.id}/file`, {
+      method: 'POST',
+      body: formData
+    })
+    toast.success('Fichier USDZ mis à jour')
+    emit('update-model', res)
+  } catch (e: any) {
+    console.error(e)
+    toast.error(e.data?.message || 'Erreur lors de l\'upload du fichier USDZ')
+  } finally {
+    uploadingUsdz.value = false
+    input.value = ''
+  }
+}
+
+const deleteUsdzFile = async () => {
+  if (!props.model || !confirm('Êtes-vous sûr de vouloir supprimer le fichier USDZ ?')) return
+
+  try {
+    const res = await useApi<any>(`/api/models/${props.model.id}/file/usdz`, {
+      method: 'DELETE'
+    })
+    toast.success('Fichier USDZ supprimé')
+    emit('update-model', res)
+  } catch (e) {
+    toast.error('Erreur lors de la suppression')
+  }
+}
+
+// Conversion Handler
+const triggerConversion = async (targetFormat: string) => {
+  if (!props.model) return
+
+  convertingFormat.value = targetFormat
+  try {
+    const res = await useApi<any>(`/api/models/${props.model.id}/convert`, {
+      method: 'POST',
+      body: { target_format: targetFormat }
+    })
+    toast.success(`Conversion vers ${targetFormat.toUpperCase()} lancée`)
+    emit('update-model', res.model)
+    startPolling() // Start polling to check conversion status
+  } catch (e: any) {
+    toast.error(e.data?.error || 'Erreur lors du lancement de la conversion')
+  } finally {
+    convertingFormat.value = null
+  }
+}
+
+// Polling for conversion status
+let pollingInterval: ReturnType<typeof setInterval> | null = null
+
+const startPolling = () => {
+  if (pollingInterval) return
+
+  pollingInterval = setInterval(async () => {
+    if (!props.model || !props.show) {
+      stopPolling()
+      return
+    }
+
+    try {
+      const res = await useApi<any>(`/api/models/${props.model.id}`)
+      if (res) {
+        emit('update-model', res)
+
+        // Stop polling if conversion is complete or failed
+        if (res.conversion_status !== 'pending' && res.conversion_status !== 'processing') {
+          stopPolling()
+          if (res.conversion_status === 'completed') {
+            toast.success('Conversion terminée !')
+          } else if (res.conversion_status === 'failed') {
+            toast.error('La conversion a échoué')
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Polling error:', e)
+    }
+  }, 3000) // Poll every 3 seconds
+}
+
+const stopPolling = () => {
+  if (pollingInterval) {
+    clearInterval(pollingInterval)
+    pollingInterval = null
+  }
+}
+
+// Watch for modal opening with conversion in progress
+watch(() => [props.show, props.model?.conversion_status], ([show, status]) => {
+  if (show && (status === 'pending' || status === 'processing')) {
+    startPolling()
+  } else if (!show) {
+    stopPolling()
+  }
+}, { immediate: true })
+
+onUnmounted(() => {
+  stopPolling()
+})
+
 const handleImageUpload = async (event: Event) => {
   const input = event.target as HTMLInputElement
-  if (!input.files || input.files.length === 0) return
-  
-  const file = input.files[0]
+  const file = input.files?.[0]
+  if (!file) return
+
   const formData = new FormData()
   formData.append('file', file)
   
@@ -241,7 +499,7 @@ const deleteImage = async (id: number) => {
 
 const setThumbnail = async (id: number) => {
   try {
-    const res = await useApi<any>(`/api/models/images/${id}/thumbnail`, { method: 'POST' })
+    await useApi<any>(`/api/models/images/${id}/thumbnail`, { method: 'POST' })
     currentImages.value = currentImages.value.map(img => ({
       ...img,
       is_thumbnail: img.id === id
@@ -611,5 +869,191 @@ const save = () => {
 .add-photo-btn.disabled {
   opacity: 0.5;
   cursor: wait;
+}
+
+/* 3D Files Section Styles */
+.files-section {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.file-card {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid var(--glass-border);
+}
+
+.file-card.has-file {
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.file-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.file-format {
+  font-weight: 700;
+  font-size: 14px;
+  color: white;
+}
+
+.file-status {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.file-status.active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.file-status.missing {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.file-info {
+  margin-bottom: 10px;
+}
+
+.file-name {
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.file-missing {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.file-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-upload-file {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.btn-upload-file:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--primary);
+}
+
+.btn-upload-file.disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.btn-delete-file {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.btn-delete-file:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+/* Conversion Section */
+.conversion-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.conversion-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.conversion-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.conversion-indicator.processing {
+  background: #f59e0b;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.conversion-indicator.failed {
+  background: #ef4444;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.conversion-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-convert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #a5b4fc;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.btn-convert:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: var(--primary);
+}
+
+.btn-convert:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.all-formats-available {
+  color: #22c55e;
+  font-size: 13px;
 }
 </style>

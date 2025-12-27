@@ -13,6 +13,17 @@ class Model3DController extends Controller
         return response()->json(auth()->user()->models3d()->with('images')->get());
     }
 
+    public function show($id)
+    {
+        $model = auth()->user()->models3d()->with('images')->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        return response()->json($model);
+    }
+
     public function store(Request $request)
     {
         $user = auth()->user();
@@ -238,5 +249,131 @@ class Model3DController extends Controller
             'message' => 'Conversion started',
             'model' => $model->fresh(),
         ]);
+    }
+
+    /**
+     * Update model files (GLB or USDZ)
+     */
+    public function updateFile(Request $request, $id)
+    {
+        $user = auth()->user();
+        $model = $user->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        // Check file size limit
+        $limits = $user->getPlanLimits();
+        $maxSizeMB = $limits['max_file_size_mb'] ?? 5;
+        $maxSizeBytes = $maxSizeMB * 1024 * 1024;
+
+        // Handle GLB file
+        if ($request->hasFile('file')) {
+            if ($request->file('file')->getSize() > $maxSizeBytes) {
+                $fileSizeMB = round($request->file('file')->getSize() / 1024 / 1024, 1);
+                return response()->json([
+                    'error' => 'Fichier trop volumineux',
+                    'message' => "Le fichier GLB ({$fileSizeMB} MB) dépasse la limite de {$maxSizeMB} MB pour votre plan.",
+                    'upgrade' => true
+                ], 413);
+            }
+
+            // Delete old file if exists
+            if ($model->file_path && Storage::disk('public')->exists($model->file_path)) {
+                Storage::disk('public')->delete($model->file_path);
+            }
+
+            // Store new file
+            $model->file_path = $request->file('file')->store('models', 'public');
+            $model->conversion_status = null; // Reset conversion status
+        }
+
+        // Handle USDZ file
+        if ($request->hasFile('file_usdz')) {
+            if ($request->file('file_usdz')->getSize() > $maxSizeBytes) {
+                $fileSizeMB = round($request->file('file_usdz')->getSize() / 1024 / 1024, 1);
+                return response()->json([
+                    'error' => 'Fichier trop volumineux',
+                    'message' => "Le fichier USDZ ({$fileSizeMB} MB) dépasse la limite de {$maxSizeMB} MB pour votre plan.",
+                    'upgrade' => true
+                ], 413);
+            }
+
+            // Delete old file if exists
+            if ($model->usdz_path && Storage::disk('public')->exists($model->usdz_path)) {
+                Storage::disk('public')->delete($model->usdz_path);
+            }
+
+            // Store new file
+            $model->usdz_path = $request->file('file_usdz')->store('models', 'public');
+            $model->conversion_status = null; // Reset conversion status
+        }
+
+        $model->save();
+
+        return response()->json($model->fresh()->load('images'));
+    }
+
+    /**
+     * Delete GLB file
+     */
+    public function deleteGlbFile($id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        // Cannot delete if it's the only file
+        if (!$model->usdz_path) {
+            return response()->json([
+                'error' => 'Impossible de supprimer',
+                'message' => 'Vous ne pouvez pas supprimer le seul fichier du modèle. Ajoutez d\'abord un fichier USDZ.'
+            ], 400);
+        }
+
+        // Delete file from storage
+        if ($model->file_path && Storage::disk('public')->exists($model->file_path)) {
+            Storage::disk('public')->delete($model->file_path);
+        }
+
+        $model->file_path = null;
+        $model->conversion_status = null;
+        $model->save();
+
+        return response()->json($model->fresh()->load('images'));
+    }
+
+    /**
+     * Delete USDZ file
+     */
+    public function deleteUsdzFile($id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        // Cannot delete if it's the only file
+        if (!$model->file_path) {
+            return response()->json([
+                'error' => 'Impossible de supprimer',
+                'message' => 'Vous ne pouvez pas supprimer le seul fichier du modèle. Ajoutez d\'abord un fichier GLB.'
+            ], 400);
+        }
+
+        // Delete file from storage
+        if ($model->usdz_path && Storage::disk('public')->exists($model->usdz_path)) {
+            Storage::disk('public')->delete($model->usdz_path);
+        }
+
+        $model->usdz_path = null;
+        $model->conversion_status = null;
+        $model->save();
+
+        return response()->json($model->fresh()->load('images'));
     }
 }
