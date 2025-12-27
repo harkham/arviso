@@ -25,6 +25,8 @@ let phoneMarker: THREE.Group
 let chairY = 4
 let chairVelocity = 0
 let chairLanded = false
+let chairLandedTime = 0
+let chairLandedRotation = 0
 
 // Scene switching
 const SCENE_DURATION = 7
@@ -326,9 +328,12 @@ function resetChairAnimation() {
   chairY = 4
   chairVelocity = 0
   chairLanded = false
+  chairLandedTime = 0
+  chairLandedRotation = 0
   animationTime.value = 0
   if (chairGroup) {
     chairGroup.position.set(0, chairY, 0)
+    chairGroup.rotation.set(0, 0, 0)
   }
 }
 
@@ -381,14 +386,19 @@ function animateChair(t: number) {
       chairVelocity *= -0.35
       if (Math.abs(chairVelocity) < 0.015) {
         chairLanded = true
+        // Capture current rotation and time at landing for smooth transition
+        chairLandedTime = t
+        chairLandedRotation = chairGroup.rotation.y
       }
     }
     chairGroup.position.y = chairY
     chairGroup.rotation.y = t * 2
     chairGroup.rotation.z = Math.sin(t * 5) * 0.03
   } else {
+    // Continue rotation from where it landed, at slower speed
+    const timeSinceLanding = t - chairLandedTime
     chairGroup.position.y = Math.sin(t * 1.2) * 0.04
-    chairGroup.rotation.y = t * 0.5
+    chairGroup.rotation.y = chairLandedRotation + timeSinceLanding * 0.5
     chairGroup.rotation.z = 0
   }
 
