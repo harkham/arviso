@@ -37,6 +37,9 @@ export default defineNuxtConfig({
       isCustomElement: (tag) => tag === 'model-viewer'
     }
   },
+  build: {
+    transpile: ['three']
+  },
   vite: {
     server: {
       allowedHosts: true,

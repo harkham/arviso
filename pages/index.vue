@@ -129,22 +129,8 @@ const toggleFaq = (index: number) => {
             </div>
           </div>
           
-          <div class="flex justify-center">
-            <div class="w-[300px] h-[600px] bg-gradient-to-br from-[#1a1a2e] to-[#0a0a15] rounded-[40px] border-[3px] border-slate-800 p-2.5 shadow-2xl relative">
-              <!-- Notch -->
-              <div class="absolute top-[15px] left-1/2 -translate-x-1/2 w-[100px] h-[30px] bg-[#0a0a15] rounded-full z-20"></div>
-              
-              <!-- Screen -->
-              <div class="w-full h-full bg-gradient-to-b from-[#1a1a2e] to-[#0f0f1a] rounded-[30px] overflow-hidden flex items-center justify-center relative">
-                <div class="relative w-full h-full">
-                  <!-- Floating Object -->
-                  <div class="absolute top-1/2 left-1/2 w-[120px] h-[120px] bg-gradient-to-br from-indigo-500 to-purple-400 rounded-3xl shadow-2xl shadow-indigo-500/50 animate-float"></div>
-                  
-                  <!-- Grid Floor -->
-                  <div class="absolute bottom-0 left-0 right-0 h-[200px] bg-[linear-gradient(90deg,rgba(99,102,241,0.1)_1px,transparent_1px),linear-gradient(rgba(99,102,241,0.1)_1px,transparent_1px)] bg-[size:30px_30px] [transform:perspective(500px)_rotateX(60deg)] origin-bottom"></div>
-                </div>
-              </div>
-            </div>
+          <div class="flex justify-center h-[500px] lg:h-[600px] w-full relative z-20">
+            <LandingHero3D />
           </div>
         </div>
         
