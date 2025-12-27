@@ -155,6 +155,9 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/voku/portable-ascii" />
       <excludeFolder url="file://$MODULE_DIR$/api/storage/app" />
       <excludeFolder url="file://$MODULE_DIR$/api/storage/framework" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/gif" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/image" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/image-laravel" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

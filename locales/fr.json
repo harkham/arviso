@@ -81,11 +81,11 @@
                 "arInfo": "Infos affichées en AR"
             },
             "showroom": {
-                "title": "Showroom",
-                "subtitle": "Votre catalogue virtuel",
-                "feature1": "Tous vos produits en 3D",
-                "feature2": "Partage par QR code",
-                "feature3": "Statistiques en temps réel"
+                "title": "Votre Showroom",
+                "subtitle": "Créez votre vitrine virtuelle",
+                "feature1": "Ajoutez vos produits",
+                "feature2": "Générez un lien ou QR code",
+                "feature3": "C'est prêt !"
             }
         },
         "features": {

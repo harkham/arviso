@@ -168,6 +168,9 @@
       <path value="$PROJECT_DIR$/api/vendor/laravel/cashier" />
       <path value="$PROJECT_DIR$/api/vendor/stripe/stripe-php" />
       <path value="$PROJECT_DIR$/api/vendor/symfony/polyfill-intl-icu" />
+      <path value="$PROJECT_DIR$/api/vendor/intervention/image-laravel" />
+      <path value="$PROJECT_DIR$/api/vendor/intervention/gif" />
+      <path value="$PROJECT_DIR$/api/vendor/intervention/image" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2" />
