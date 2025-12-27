@@ -14,7 +14,7 @@ return [
         'popular' => false,
         'cta_key' => 'pricing.cta.free',
         'features' => [
-            ['key' => 'pricing.features.models', 'value' => 3],
+            ['key' => 'pricing.features.models', 'value' => 10],
             ['key' => 'pricing.features.arViews', 'value' => 500],
             ['key' => 'pricing.features.collections', 'value' => 1],
             ['key' => 'pricing.features.basicShowroom'],
@@ -27,7 +27,7 @@ return [
         ],
         // Logic limits for Backend
         'limits' => [
-            'models' => 3,
+            'models' => 10,
             'views' => 500,
             'collections' => 1,
             'max_file_size_mb' => 5,

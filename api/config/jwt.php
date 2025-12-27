@@ -89,7 +89,7 @@ return [
     |
     */
 
-    'ttl' => (int) env('JWT_TTL', 60),
+    'ttl' => (int) env('JWT_TTL', 10080), // 7 days (7 * 24 * 60)
 
     /*
     |--------------------------------------------------------------------------
@@ -117,7 +117,7 @@ return [
     |
     */
 
-    'refresh_iat' => env('JWT_REFRESH_IAT', false),
+    'refresh_iat' => env('JWT_REFRESH_IAT', true),
     'refresh_ttl' => (int) env('JWT_REFRESH_TTL', 20160),
 
     /*

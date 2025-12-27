@@ -17,28 +17,54 @@
       class="absolute z-20 flex flex-col items-center gap-6 transition-all duration-1000 ease-out"
       :class="logoVisible ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-150 blur-xl'"
     >
-      <img 
-        v-if="showroom.company.logo" 
-        :src="`/storage/${showroom.company.logo}`" 
-        class="h-32 w-auto drop-shadow-2xl"
-      />
-      <h1 v-else class="text-6xl font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-br from-slate-900 to-slate-500 drop-shadow-2xl">
-        {{ showroom.company.name }}
-      </h1>
-      
-      <div class="flex flex-col items-center gap-2">
-        <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-[var(--theme-color)] to-transparent"></div>
-        <div class="text-xs tracking-[0.8em] text-[var(--theme-color)] font-bold">IMMERSIVE EXPERIENCE</div>
-      </div>
+      <!-- Client Branding (Paid) -->
+      <template v-if="!isFree">
+        <img 
+          v-if="showroom.company.logo" 
+          :src="`/storage/${showroom.company.logo}`" 
+          class="h-32 w-auto drop-shadow-2xl"
+        />
+        <h1 v-else class="text-6xl font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-br from-slate-900 to-slate-500 drop-shadow-2xl">
+          {{ showroom.company.name }}
+        </h1>
+        
+        <div class="flex flex-col items-center gap-2">
+          <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-[var(--theme-color)] to-transparent"></div>
+          <div class="text-xs tracking-[0.8em] text-[var(--theme-color)] font-bold">IMMERSIVE EXPERIENCE</div>
+        </div>
+      </template>
 
-      <!-- Free Plan Badge -->
-      <div v-if="showroom.company?.plan === 'free'" class="mt-4 px-3 py-1 bg-black/5 rounded-full border border-black/10">
-        <span class="text-[10px] font-bold tracking-widest text-neutral-400 uppercase">Version Gratuite</span>
-      </div>
+      <!-- Platform Branding (Free Plan Ad) -->
+      <template v-else>
+        <h1 class="text-6xl font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-br from-slate-900 to-slate-400 drop-shadow-2xl text-center">
+          ARVISO
+          <span class="block text-sm tracking-[0.5em] text-slate-400 mt-2 font-light">IMMERSIVE SHOWROOMS</span>
+        </h1>
+        
+        <div class="flex flex-col items-center gap-4 mt-2">
+          <div class="h-[1px] w-24 bg-gradient-to-r from-transparent via-slate-400 to-transparent"></div>
+          
+          <a 
+            href="/" 
+            target="_blank"
+            @click.stop
+            class="group flex items-center gap-2 px-6 py-2 bg-slate-900 text-white rounded-full text-xs hover:bg-slate-800 transition-all cursor-pointer hover:scale-105"
+          >
+            <span>Create your own</span>
+            <svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+        </div>
+      </template>
     </div>
 
     <!-- Skip Button (Subtle) -->
-    <button class="absolute bottom-8 text-neutral-600 text-[10px] tracking-widest hover:text-white transition-colors z-30 uppercase">
+    <button 
+      v-if="!isFree"
+      class="absolute bottom-8 text-neutral-600 text-[10px] tracking-widest hover:text-white transition-colors z-30 uppercase"
+      @click.stop="skip"
+    >
       Click to Skip
     </button>
   </div>
@@ -54,6 +80,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['complete'])
 const themeColor = computed(() => props.showroom?.company?.theme_color || '#6366f1')
+const isFree = computed(() => props.showroom?.company?.plan === 'free')
 
 // State
 const canvasContainer = ref<HTMLElement | null>(null)
@@ -75,6 +102,7 @@ let tunnelParticles: THREE.Points
 let phase = 'build' // build, charge, dive, reveal
 
 const skip = () => {
+  if (isFree.value) return 
   emit('complete')
 }
 
@@ -206,29 +234,29 @@ const animate = () => {
 }
 
 const startTimeline = () => {
-  // Phase 1: Build (0-2.5s) - Handled in animate loop via time check
+  // Phase 1: Build (0-1.5s) - Handled in animate loop via time check
   
-  // Phase 2: Dive (2.5s)
+  // Phase 2: Dive (1.5s) - Reduced from 2.5s
   setTimeout(() => {
     phase = 'dive'
-  }, 2500)
+  }, 1500)
 
-  // Phase 3: Flash (3.5s)
+  // Phase 3: Flash (2.5s) - Adjusted
   setTimeout(() => {
     whiteFlash.value = true 
-  }, 3500)
+  }, 2500)
 
-  // Phase 4: Reveal (3.8s)
+  // Phase 4: Reveal (2.8s) - Adjusted
   setTimeout(() => {
     whiteFlash.value = false 
     canvasContainer.value!.style.opacity = '0' 
     logoVisible.value = true 
-  }, 3800)
+  }, 2800)
 
-  // Phase 5: End (6.5s)
+  // Phase 5: End (8.0s) - Increased duration (was 6.5s) so logo stays longer
   setTimeout(() => {
     emit('complete')
-  }, 6500)
+  }, 8000)
 }
 
 const onWindowResize = () => {

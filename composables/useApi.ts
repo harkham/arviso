@@ -1,9 +1,11 @@
 export const useApi = async <T>(request: any, opts: any = {}) => {
     const token = useCookie('auth_token');
+    const user = useState<any>('auth_user');
 
     // Helper to logout and redirect
     const handleAuthError = () => {
         token.value = null;
+        user.value = null;
         navigateTo('/login');
     };
 
@@ -27,7 +29,13 @@ export const useApi = async <T>(request: any, opts: any = {}) => {
         // toString check helps if request is an object (URL)
         const requestUrl = typeof request === 'string' ? request : request.toString();
 
-        if (error.response?.status === 401 && !requestUrl.includes('/auth/refresh')) {
+        // If this is a refresh request that failed, logout immediately
+        if (error.response?.status === 401 && requestUrl.includes('/auth/refresh')) {
+            handleAuthError();
+            throw error;
+        }
+
+        if (error.response?.status === 401) {
             try {
                 // Attempt refresh
                 const refreshResponse = await $fetch<any>('/api/auth/refresh', {
