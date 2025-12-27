@@ -35,6 +35,7 @@ Route::group([
     Route::patch('models/{id}/visibility', [App\Http\Controllers\Model3DController::class, 'updateVisibility']);
     Route::post('models/{id}/convert', [App\Http\Controllers\Model3DController::class, 'convert']);
     Route::post('models/{id}/conversion/cancel', [App\Http\Controllers\Model3DController::class, 'cancelConversion']);
+    Route::get('models/{id}/queue-position', [App\Http\Controllers\Model3DController::class, 'getQueuePosition']);
     Route::post('models/{id}/file', [App\Http\Controllers\Model3DController::class, 'updateFile']);
     Route::delete('models/{id}/file/glb', [App\Http\Controllers\Model3DController::class, 'deleteGlbFile']);
     Route::delete('models/{id}/file/usdz', [App\Http\Controllers\Model3DController::class, 'deleteUsdzFile']);

@@ -120,7 +120,12 @@
             <div class="conversion-status-row" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'">
               <div class="conversion-status">
                 <span class="conversion-indicator processing"></span>
-                <span>{{ $t('dashboard.models.files3d.conversionInProgress') }}</span>
+                <div class="conversion-info">
+                  <span>{{ $t('dashboard.models.files3d.conversionInProgress') }}</span>
+                  <span class="queue-position" v-if="queuePosition">
+                    {{ queuePosition.is_processing ? '⚙️ Traitement en cours' : `📋 Position ${queuePosition.position}/${queuePosition.total_pending}` }}
+                  </span>
+                </div>
               </div>
               <button type="button" @click="cancelConversion" class="btn-cancel-conversion" :disabled="cancellingConversion">
                 {{ cancellingConversion ? '⏳' : '✕' }} {{ $t('dashboard.models.files3d.cancel') }}
@@ -310,6 +315,7 @@ const uploadingGlb = ref(false)
 const uploadingUsdz = ref(false)
 const convertingFormat = ref<string | null>(null)
 const cancellingConversion = ref(false)
+const queuePosition = ref<{ position: number; total_pending: number; is_processing: boolean } | null>(null)
 
 // GLB File Handlers
 const handleGlbUpload = async (event: Event) => {
@@ -452,19 +458,28 @@ const startPolling = () => {
     }
 
     try {
-      const res = await useApi<any>(`/api/models/${props.model.id}`)
+      const [res, posRes] = await Promise.all([
+        useApi<any>(`/api/models/${props.model.id}`),
+        useApi<any>(`/api/models/${props.model.id}/queue-position`)
+      ])
+      
       if (res) {
         emit('update-model', res)
 
         // Stop polling if conversion is complete or failed
         if (res.conversion_status !== 'pending' && res.conversion_status !== 'processing') {
           stopPolling()
+          queuePosition.value = null
           if (res.conversion_status === 'completed') {
             toast.success('Conversion terminée !')
           } else if (res.conversion_status === 'failed') {
             toast.error('La conversion a échoué')
           }
         }
+      }
+      
+      if (posRes?.in_queue) {
+        queuePosition.value = posRes
       }
     } catch (e) {
       console.error('Polling error:', e)
@@ -1029,6 +1044,17 @@ const save = () => {
   gap: 8px;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+.conversion-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.queue-position {
+  font-size: 11px;
+  opacity: 0.7;
 }
 
 .btn-cancel-conversion {

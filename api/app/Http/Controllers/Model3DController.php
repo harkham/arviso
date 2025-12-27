@@ -274,6 +274,44 @@ class Model3DController extends Controller
     }
 
     /**
+     * Get queue position for a model's conversion
+     */
+    public function getQueuePosition($id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        // If not pending, no queue position
+        if (!in_array($model->conversion_status, ['pending', 'processing'])) {
+            return response()->json([
+                'in_queue' => false,
+                'position' => 0,
+                'total_pending' => 0,
+            ]);
+        }
+
+        // Count models with pending/processing status that were updated before this one
+        // (they are ahead in the queue)
+        $ahead = \App\Models\Model3D::whereIn('conversion_status', ['pending', 'processing'])
+            ->where('updated_at', '<', $model->updated_at)
+            ->count();
+
+        // Total pending conversions
+        $totalPending = \App\Models\Model3D::whereIn('conversion_status', ['pending', 'processing'])
+            ->count();
+
+        return response()->json([
+            'in_queue' => true,
+            'position' => $ahead + 1, // 1-indexed position
+            'total_pending' => $totalPending,
+            'is_processing' => $model->conversion_status === 'processing',
+        ]);
+    }
+
+    /**
      * Update model files (GLB or USDZ)
      */
     public function updateFile(Request $request, $id)

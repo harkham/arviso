@@ -117,7 +117,8 @@ docker-compose exec app php artisan config:clear
 docker-compose exec app php artisan route:clear
 
 # Lancer les queues (pour les jobs de conversion)
-docker-compose exec app php artisan queue:work
+# Note: Le container 'worker' gère automatiquement les queues
+docker-compose logs -f worker
 
 # Timeout manuel des conversions bloquées
 docker-compose exec app php artisan conversions:timeout --minutes=10
