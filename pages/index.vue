@@ -130,9 +130,7 @@ const toggleFaq = (index: number) => {
           </div>
           
           <div class="flex justify-center h-[500px] lg:h-[600px] w-full relative z-20">
-            <ClientOnly>
-              <LandingHero3D />
-            </ClientOnly>
+            <LandingHeroVisual />
           </div>
         </div>
         
@@ -153,6 +151,8 @@ const toggleFaq = (index: number) => {
           </div>
         </div>
       </section>
+
+
 
       <!-- Features Carousel -->
       <section class="py-32 overflow-hidden relative">

@@ -67,6 +67,10 @@
             "subtitle": "ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application.",
             "cta": "Commencer Gratuitement"
         },
+        "showroom": {
+            "title": "Showroom Immersif",
+            "subtitle": "Découvrez la qualité de nos rendus 3D en temps réel."
+        },
         "hero3d": {
             "chair": {
                 "title": "Expérience Immersive",

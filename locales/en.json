@@ -67,6 +67,10 @@
             "subtitle": "ARVISO transforms your catalog into an immersive experience. Your customers visualize products in their space, no app needed.",
             "cta": "Start Free"
         },
+        "showroom": {
+            "title": "Immersive Showroom",
+            "subtitle": "Experience the quality of our 3D rendering in real time."
+        },
         "hero3d": {
             "chair": {
                 "title": "Immersive Experience",
