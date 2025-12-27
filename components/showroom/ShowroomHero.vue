@@ -260,6 +260,7 @@
                       >
                         <button
                           slot="ar-button"
+                          @click="trackAR(selectedModel.id)"
                           class="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-slate-800 rounded-full text-sm sm:text-base font-bold cursor-pointer shadow-xl transition-all duration-300 flex items-center gap-2 hover:scale-105 active:scale-95"
                         >
                           <IconAR class="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-color)]" />
@@ -301,6 +302,7 @@
                 >
                   <button
                     slot="ar-button"
+                    @click="trackAR(selectedModel.id)"
                     class="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 px-6 sm:px-8 py-3 sm:py-4 bg-white text-slate-800 rounded-full text-sm sm:text-base font-bold cursor-pointer shadow-xl transition-all duration-300 flex items-center gap-2 hover:scale-105 active:scale-95"
                   >
                     <IconAR class="w-4 h-4 sm:w-5 sm:h-5 text-[var(--theme-color)]" />
@@ -443,6 +445,7 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IconAR from '~/components/icons/IconAR.vue'
+import { useTracking } from '~/composables/useTracking'
 
 const props = defineProps<{
   showroom: any
@@ -523,6 +526,18 @@ const openDetail = (model: any) => {
   contactForm.value = { name: '', email: '', message: '' }
   // Prevent body scroll when modal is open
   document.body.style.overflow = 'hidden'
+
+  try {
+    const { trackView } = useTracking()
+    trackView(model.id)
+  } catch (e) {}
+}
+
+const trackAR = (modelId: number) => {
+  try {
+    const { trackEvent } = useTracking()
+    trackEvent('ar_activation', modelId)
+  } catch (e) {}
 }
 
 const closeDetail = () => {

@@ -93,7 +93,7 @@
                       class="w-full h-full"
                       :data-model-id="selectedModel.id"
                     >
-                      <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-bold text-sm shadow-xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 hover:shadow-2xl">
+                      <button slot="ar-button" @click="trackAR(selectedModel.id)" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-bold text-sm shadow-xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 hover:shadow-2xl">
                         <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
                         {{ $t('showroom.public.viewAR') }}
                       </button>
@@ -122,7 +122,7 @@
                class="w-full h-full"
                :data-model-id="selectedModel.id"
              >
-               <button slot="ar-button" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-bold text-sm shadow-xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 hover:shadow-2xl">
+               <button slot="ar-button" @click="trackAR(selectedModel.id)" class="absolute bottom-10 left-1/2 -translate-x-1/2 px-8 py-3.5 bg-white text-slate-900 border-none rounded-full font-bold text-sm shadow-xl flex items-center gap-2.5 z-10 transition-all hover:scale-105 hover:shadow-2xl">
                  <IconAR class="w-5 h-5 text-[var(--theme-color)]" />
                  {{ $t('showroom.public.viewAR') }}
                </button>
@@ -165,6 +165,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import IconAR from '~/components/icons/IconAR.vue'
+import { useTracking } from '~/composables/useTracking'
 
 onMounted(async () => {
   const { register } = await import('swiper/element/bundle')
@@ -218,8 +219,20 @@ const formatPrice = (price: any, currency: string) => {
 const openDetail = (model: any) => { 
   selectedModel.value = model
   currentSlide.value = 0
+  
+  try {
+    const { trackView } = useTracking()
+    trackView(model.id)
+  } catch (e) {}
 }
 const closeDetail = () => { selectedModel.value = null }
+
+const trackAR = (modelId: number) => {
+  try {
+    const { trackEvent } = useTracking()
+    trackEvent('ar_activation', modelId)
+  } catch (e) {}
+}
 
 const submitContact = async () => { /* Logic same as others */ showContactForm.value = false }
 

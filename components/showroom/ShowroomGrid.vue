@@ -339,6 +339,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
+import { useTracking } from '~/composables/useTracking'
 import IconAR from '~/components/icons/IconAR.vue'
 import ShowroomStudio from '~/components/showroom/ShowroomStudio.vue'
 import { register } from 'swiper/element/bundle'
@@ -454,7 +455,8 @@ const openDetail = async (model: any) => {
   currentVariant.value = null
 
   try {
-    await $fetch(`/api/track/${model.id}`, { method: 'POST' })
+    const { trackView } = useTracking()
+    await trackView(model.id)
   } catch (e) {}
 }
 

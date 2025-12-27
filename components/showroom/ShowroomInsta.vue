@@ -256,6 +256,7 @@
                         >
                           <button
                             slot="ar-button"
+                            @click="trackAR(selectedModel.id)"
                             class="absolute bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-white text-black rounded-full font-bold text-sm shadow-xl flex items-center gap-2 z-20 hover:scale-105 transition-transform active:scale-95"
                           >
                             <IconAR class="w-5 h-5" :style="{ color: 'var(--theme-color)' }" />
@@ -494,6 +495,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import IconAR from '~/components/icons/IconAR.vue'
+import { useTracking } from '~/composables/useTracking'
 
 const props = defineProps<{
   showroom: any
@@ -585,6 +587,18 @@ const openDetail = (model: any) => {
   selectedModel.value = model
   currentSlide.value = 0
   document.body.style.overflow = 'hidden'
+
+  try {
+    const { trackView } = useTracking()
+    trackView(model.id)
+  } catch (e) {}
+}
+
+const trackAR = (modelId: number) => {
+  try {
+    const { trackEvent } = useTracking()
+    trackEvent('ar_activation', modelId)
+  } catch (e) {}
 }
 
 const closeModal = () => {

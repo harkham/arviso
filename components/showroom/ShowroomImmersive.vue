@@ -80,6 +80,7 @@
                       <!-- AR Button Slot -->
                       <button
                         slot="ar-button"
+                        @click="trackAR(activeModel.id)"
                         class="absolute bottom-3 right-3 md:bottom-4 md:right-4 min-h-[44px] px-4 py-2.5 md:px-6 md:py-3 bg-white text-black font-semibold rounded-full shadow-2xl hover:shadow-[0_0_25px_rgba(255,255,255,0.4)] transition-all duration-300 flex items-center gap-2 text-xs md:text-sm active:scale-95"
                       >
                         <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -310,6 +311,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ShowroomStudio from './ShowroomStudio.vue'
+import { useTracking } from '~/composables/useTracking'
 
 const props = defineProps<{
   showroom: any
@@ -349,6 +351,10 @@ const currentModelIndex = computed(() =>
 onMounted(() => {
   if (filteredModels.value.length > 0) {
     activeModel.value = filteredModels.value[0]
+    try {
+      const { trackView } = useTracking()
+      trackView(activeModel.value.id)
+    } catch (e) {}
   }
 })
 
@@ -393,6 +399,11 @@ const selectModel = (model: any) => {
     activeModel.value = model
     visibleVariants.value = []
     currentVariant.value = null
+
+    try {
+      const { trackView } = useTracking()
+      trackView(model.id)
+    } catch (e) {}
   }
 }
 
@@ -408,6 +419,11 @@ const formatPrice = (price: any, currency: string) => {
 // AR functionality
 const openAR = (model: any) => {
   console.log('Opening AR for:', model.name)
+  
+  try {
+    const { trackEvent } = useTracking()
+    trackEvent('ar_activation', model.id)
+  } catch (e) {}
 
   // If model-viewer AR button exists, trigger it
   const modelViewer = document.querySelector('model-viewer')
@@ -417,6 +433,12 @@ const openAR = (model: any) => {
     // Fallback: show instruction or open AR in new way
     alert('AR viewing is available on supported devices. Please use the AR button on the 3D model.')
   }
+}
+const trackAR = (modelId: number) => {
+  try {
+    const { trackEvent } = useTracking()
+    trackEvent('ar_activation', modelId)
+  } catch (e) {}
 }
 </script>
 

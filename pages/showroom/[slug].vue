@@ -28,6 +28,12 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const showIntro = ref(false)
 
+import { useTracking } from '~/composables/useTracking'
+
+// ...
+
+const { trackShowroomVisit } = useTracking()
+
 onMounted(async () => {
   // Detect browser language
   detectLanguage()
@@ -36,6 +42,11 @@ onMounted(async () => {
     const data = await $fetch(`/api/showroom/${slug}`)
     showroom.value = data
     console.log('Current Showroom Theme:', showroom.value?.company?.showroom_theme)
+
+    // Track Visit
+    if (showroom.value?.company?.id) {
+        trackShowroomVisit(showroom.value.company.id)
+    }
 
     // Check for intro (Enabled config OR Free plan forced)
     if (showroom.value?.company?.showroom_intro_enabled || showroom.value?.company?.plan === 'free') {

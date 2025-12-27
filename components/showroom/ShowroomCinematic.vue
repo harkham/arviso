@@ -301,6 +301,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import * as THREE from 'three'
+import { useTracking } from '~/composables/useTracking'
 
 // Props Interface
 const props = defineProps<{
@@ -527,6 +528,11 @@ const switchModel = (model: any) => {
     )
     material.emissive.copy(newColor)
   }
+  
+  try {
+    const { trackView } = useTracking()
+    trackView(model.id)
+  } catch (e) {}
 }
 
 // Open Contact Modal
@@ -564,6 +570,10 @@ onMounted(() => {
   // Set initial active model
   if (filteredModels.value.length > 0) {
     activeModel.value = filteredModels.value[0]
+    try {
+      const { trackView } = useTracking()
+      trackView(activeModel.value.id)
+    } catch (e) {}
   }
 
   // Initialize Three.js

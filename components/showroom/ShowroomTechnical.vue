@@ -621,6 +621,7 @@ import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IconAR from '~/components/icons/IconAR.vue'
 import ShowroomStudio from '~/components/showroom/ShowroomStudio.vue'
+import { useTracking } from '~/composables/useTracking'
 
 onMounted(async () => {
   const { register } = await import('swiper/element/bundle')
@@ -698,6 +699,11 @@ const openDetailPanel = (model: any) => {
       detailSwiperRef.value.swiper.slideTo(0)
     }
   })
+  
+  try {
+    const { trackView } = useTracking()
+    trackView(model.id)
+  } catch (e) {}
 }
 
 const closeDetailPanel = () => {
@@ -748,6 +754,12 @@ const launchAR = async () => {
 
   // Find the model-viewer and activate AR
   await nextTick()
+  
+  try {
+    const { trackEvent } = useTracking()
+    trackEvent('ar_activation', activeModel.value?.id)
+  } catch (e) {}
+
   const modelViewer = document.querySelector(`model-viewer[data-model-id="${activeModel.value?.id}"]`) as any
 
   if (modelViewer) {

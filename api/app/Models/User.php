@@ -267,9 +267,10 @@ class User extends Authenticatable implements JWTSubject
         $resetDate = $this->getResetDate();
         $startDate = $resetDate->copy()->subMonth(); // Period started 1 month ago
 
-        return \App\Models\ModelView::join('models_3d', 'model_views.model_id', '=', 'models_3d.id')
-            ->where('models_3d.user_id', $this->id)
-            ->whereBetween('model_views.created_at', [$startDate, $resetDate])
+        // Count "Showroom Visits" (AnalyticsEvent) for this user
+        return \App\Models\AnalyticsEvent::where('user_id', $this->id)
+            ->where('event_type', 'showroom_visit')
+            ->whereBetween('created_at', [$startDate, $resetDate])
             ->count();
     }
 

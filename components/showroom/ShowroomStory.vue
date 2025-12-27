@@ -380,7 +380,7 @@
                       class="w-full h-full"
                       style="background-color: #fdfbf7;"
                     >
-                      <button slot="ar-button" class="absolute bottom-20 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-slate-900 text-white rounded-full font-bold text-[10px] uppercase tracking-wider flex items-center gap-2 shadow-xl hover:scale-105 transition-transform">
+                      <button slot="ar-button" @click="trackAR(selectedModel.id)" class="absolute bottom-20 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-slate-900 text-white rounded-full font-bold text-[10px] uppercase tracking-wider flex items-center gap-2 shadow-xl hover:scale-105 transition-transform">
                         <IconAR class="w-4 h-4 text-[var(--theme-color)]" />
                         {{ $t('showroom.public.viewAR') }}
                       </button>
@@ -543,6 +543,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
+import { useTracking } from '~/composables/useTracking'
 import IconAR from '~/components/icons/IconAR.vue'
 import { register } from 'swiper/element/bundle'
 
@@ -637,10 +638,18 @@ const handleWheel = (e: WheelEvent) => {
 const openDetail = async (model: any) => {
   selectedModel.value = model
   try {
-    await $fetch(`/api/track/${model.id}`, { method: 'POST' })
+    const { trackView } = useTracking()
+    trackView(model.id)
   } catch (e) {
     // Silent fail
   }
+}
+
+const trackAR = (modelId: number) => {
+  try {
+    const { trackEvent } = useTracking()
+    trackEvent('ar_activation', modelId)
+  } catch (e) {}
 }
 
 const closeDetail = () => {

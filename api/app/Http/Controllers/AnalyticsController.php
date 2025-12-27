@@ -95,30 +95,40 @@ class AnalyticsController extends Controller
         $request->validate([
             'event_type' => 'required|string',
             'model_id' => 'nullable|exists:models_3d,id',
+            'owner_id' => 'nullable|exists:users,id', // NEW: Support explicit owner ID
             'metadata' => 'nullable|array'
         ]);
 
         $modelId = $request->input('model_id');
-        $userId = null;
+        $ownerId = $request->input('owner_id');
+        $userId = $ownerId; // Default to explicit owner if provided
         $model = null;
 
         if ($modelId) {
             $model = Model3D::find($modelId);
-            $userId = $model->user_id;
-            
-            // 🚫 Exclude owner from analytics
-            try {
-                $authUser = auth('api')->user();
-                if ($authUser && $model && $authUser->id === $model->user_id) {
-                    return response()->json(['success' => true, 'owner_excluded' => true]);
-                }
-            } catch (\Exception $e) {
-                // No auth token or invalid - continue tracking as visitor
+            $userId = $model->user_id; // Override with model owner if model exists
+        }
+
+        // 🚫 Exclude owner from analytics
+        try {
+            $authUser = auth('api')->user();
+            if ($authUser && $userId && $authUser->id === $userId) {
+                return response()->json(['success' => true, 'owner_excluded' => true]);
             }
+        } catch (\Exception $e) {
+            // No auth token or invalid - continue tracking as visitor
+        }
+
+        if (!$userId) {
+             // Should verify if this case is valid - for now maybe return error or allow generic events?
+             // Assuming showroom_visit MUST have an owner_id passed.
+             if ($request->input('event_type') === 'showroom_visit' && !$ownerId) {
+                 return response()->json(['error' => 'Owner ID required for showroom visit'], 400);
+             }
         }
 
         \App\Models\AnalyticsEvent::create([
-            'user_id' => $userId, // Can be null if generic event, but usually tied to model owner
+            'user_id' => $userId,
             'model_id' => $modelId,
             'event_type' => $request->input('event_type'),
             'metadata' => $request->input('metadata'),
