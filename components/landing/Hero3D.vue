@@ -2,6 +2,8 @@
 import * as THREE from 'three'
 import { onMounted, onBeforeUnmount, ref, computed } from 'vue'
 
+const { t } = useI18n()
+
 const canvas = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 const currentScene = ref<'chair' | 'phone'>('chair')
@@ -170,7 +172,7 @@ function createChairScene() {
     chairGroup.add(leg)
   })
 
-  chairGroup.position.y = chairY
+  chairGroup.position.set(0, chairY, 0)
   chairGroup.scale.setScalar(1.2)
   scene.add(chairGroup)
 }
@@ -325,6 +327,9 @@ function resetChairAnimation() {
   chairVelocity = 0
   chairLanded = false
   animationTime.value = 0
+  if (chairGroup) {
+    chairGroup.position.set(0, chairY, 0)
+  }
 }
 
 function switchScene() {
@@ -439,36 +444,36 @@ onBeforeUnmount(() => {
     <Transition name="slide-fade">
       <div
         v-if="chairTextVisible"
-        class="absolute right-8 lg:right-16 top-1/2 -translate-y-1/2 text-white max-w-[200px] lg:max-w-[280px]"
+        class="absolute -right-32 lg:-right-48 xl:-right-56 top-1/2 -translate-y-1/2 text-white max-w-[220px] lg:max-w-[260px]"
       >
-        <div class="bg-slate-800/80 backdrop-blur-md rounded-2xl p-4 lg:p-6 border border-white/10 shadow-2xl">
-          <div class="text-xs lg:text-sm text-indigo-400 font-medium mb-2">Fauteuil Confort</div>
-          <div class="space-y-2 text-xs lg:text-sm">
-            <div class="flex justify-between">
-              <span class="text-slate-400">Dimensions</span>
-              <span class="text-white font-medium">85 × 90 × 95 cm</span>
+        <div class="bg-slate-800/80 backdrop-blur-md rounded-2xl p-5 lg:p-7 border border-white/10 shadow-2xl">
+          <div class="text-sm lg:text-base text-indigo-400 font-semibold mb-3">{{ t('home.hero3d.chair.title') }}</div>
+          <div class="space-y-3 text-sm lg:text-base">
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">{{ t('home.hero3d.chair.dimensions') }}</span>
+              <span class="text-white font-medium">{{ t('home.hero3d.chair.dimensionsValue') }}</span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">Matériaux</span>
-              <span class="text-white font-medium">Velours, Chêne</span>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">{{ t('home.hero3d.chair.materials') }}</span>
+              <span class="text-white font-medium">{{ t('home.hero3d.chair.materialsValue') }}</span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">Couleur</span>
-              <span class="flex items-center gap-1">
-                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
-                <span class="text-white font-medium">Ambre</span>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">{{ t('home.hero3d.chair.color') }}</span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span>
+                <span class="text-white font-medium">{{ t('home.hero3d.chair.colorValue') }}</span>
               </span>
             </div>
-            <div class="flex justify-between pt-2 border-t border-white/10">
-              <span class="text-slate-400">Prix</span>
-              <span class="text-indigo-400 font-bold">890 €</span>
+            <div class="flex justify-between gap-4 pt-3 border-t border-white/10">
+              <span class="text-slate-400">{{ t('home.hero3d.chair.price') }}</span>
+              <span class="text-indigo-400 font-bold text-lg">{{ t('home.hero3d.chair.priceValue') }}</span>
             </div>
           </div>
         </div>
-        <div class="mt-3 text-center">
-          <div class="inline-flex items-center gap-2 text-xs text-slate-400">
-            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-            Infos affichées en AR
+        <div class="mt-4 text-center">
+          <div class="inline-flex items-center gap-2 text-sm text-slate-400">
+            <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></span>
+            {{ t('home.hero3d.chair.arInfo') }}
           </div>
         </div>
       </div>
@@ -478,29 +483,29 @@ onBeforeUnmount(() => {
     <Transition name="slide-fade">
       <div
         v-if="phoneTextVisible"
-        class="absolute left-8 lg:left-16 top-1/2 -translate-y-1/2 text-white max-w-[200px] lg:max-w-[280px]"
+        class="absolute left-4 lg:left-8 xl:left-12 top-1/2 -translate-y-1/2 text-white max-w-[240px] lg:max-w-[320px]"
       >
-        <div class="space-y-4">
+        <div class="space-y-5">
           <div>
-            <div class="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-              Showroom
+            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+              {{ t('home.hero3d.showroom.title') }}
             </div>
-            <div class="text-slate-400 text-sm lg:text-base mt-1">
-              Votre catalogue virtuel
+            <div class="text-slate-400 text-base lg:text-lg mt-2">
+              {{ t('home.hero3d.showroom.subtitle') }}
             </div>
           </div>
-          <div class="space-y-2 text-xs lg:text-sm">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
-              <span class="text-slate-300">Tous vos produits en 3D</span>
+          <div class="space-y-3 text-sm lg:text-base">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
+              <span class="text-slate-300">{{ t('home.hero3d.showroom.feature1') }}</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
-              <span class="text-slate-300">Partage par QR code</span>
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
+              <span class="text-slate-300">{{ t('home.hero3d.showroom.feature2') }}</span>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
-              <span class="text-slate-300">Statistiques en temps réel</span>
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center text-indigo-400">✓</span>
+              <span class="text-slate-300">{{ t('home.hero3d.showroom.feature3') }}</span>
             </div>
           </div>
         </div>

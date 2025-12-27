@@ -67,6 +67,27 @@
             "subtitle": "ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application.",
             "cta": "Commencer Gratuitement"
         },
+        "hero3d": {
+            "chair": {
+                "title": "Fauteuil Confort",
+                "dimensions": "Dimensions",
+                "dimensionsValue": "85 × 90 × 95 cm",
+                "materials": "Matériaux",
+                "materialsValue": "Velours, Chêne",
+                "color": "Couleur",
+                "colorValue": "Ambre",
+                "price": "Prix",
+                "priceValue": "890 €",
+                "arInfo": "Infos affichées en AR"
+            },
+            "showroom": {
+                "title": "Showroom",
+                "subtitle": "Votre catalogue virtuel",
+                "feature1": "Tous vos produits en 3D",
+                "feature2": "Partage par QR code",
+                "feature3": "Statistiques en temps réel"
+            }
+        },
         "features": {
             "title": "Tout ce qu'il vous faut pour",
             "titleHighlight": "réussir",
