@@ -49,7 +49,14 @@
              <!-- Active Item -->
              <div class="flex gap-3 p-3 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 relative overflow-hidden">
                 <div class="absolute inset-0 bg-indigo-500/10 animate-pulse"></div>
-               <div class="w-12 h-12 rounded-lg bg-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg relative z-10">🛋️</div>
+               <div class="w-12 h-12 rounded-lg bg-indigo-500 flex items-center justify-center relative z-10 shadow-lg p-2">
+                 <!-- Small Cube Icon -->
+                  <svg viewBox="0 0 24 24" fill="none" class="w-full h-full text-white" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                  </svg>
+               </div>
                <div class="flex-1 py-1 relative z-10">
                  <div class="h-2 w-24 bg-white rounded-full mb-2 shadow-[0_0_10px_rgba(255,255,255,0.3)]"></div>
                  <div class="flex items-center gap-2">
@@ -78,9 +85,14 @@
               <div class="w-40 h-40 relative flex items-center justify-center">
                  <div class="absolute inset-0 bg-indigo-500 rounded-full blur-3xl opacity-20 animate-pulse"></div>
                  
-                 <!-- Centered Sofa Icon -->
-                 <div class="relative z-10 text-7xl drop-shadow-2xl filter drop-shadow-[0_0_20px_rgba(99,102,241,0.5)] transform hover:scale-110 transition-transform cursor-pointer flex items-center justify-center w-24 h-24">
-                   🛋️
+                 <!-- Centered Tech Cube -->
+                 <div class="relative z-10 w-24 h-24 flex items-center justify-center transform hover:scale-110 transition-transform cursor-pointer drop-shadow-[0_0_15px_rgba(99,102,241,0.5)]">
+                    <svg viewBox="0 0 24 24" fill="none" class="w-full h-full text-indigo-400" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <!-- Inner Cube -->
+                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" class="animate-pulse"></path>
+                      <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                      <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
                  </div>
                  
                  <!-- Selection Ring (Centered) -->
