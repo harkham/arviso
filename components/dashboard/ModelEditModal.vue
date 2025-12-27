@@ -470,11 +470,7 @@ const startPolling = () => {
         if (res.conversion_status !== 'pending' && res.conversion_status !== 'processing') {
           stopPolling()
           queuePosition.value = null
-          if (res.conversion_status === 'completed') {
-            toast.success('Conversion terminée !')
-          } else if (res.conversion_status === 'failed') {
-            toast.error('La conversion a échoué')
-          }
+          // Note: Toast notifications are handled by the dashboard global polling
         }
       }
       

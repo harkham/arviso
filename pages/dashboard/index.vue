@@ -130,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 import { useToast } from '~/composables/useToast'
 import { useI18n } from 'vue-i18n'
@@ -283,6 +283,86 @@ onMounted(async () => {
 
   // Initial Fetch
   await refreshData()
+})
+// ==========================================
+// Conversion Polling (Global)
+// ==========================================
+const activeConversions = ref<Set<number>>(new Set())
+let conversionPollingInterval: ReturnType<typeof setInterval> | null = null
+
+const checkConversionsStatus = async () => {
+  try {
+    const data = await useApi<any>('/api/models/conversions-status')
+    const currentIds = new Set(data.converting.map((m: any) => m.id))
+    
+    // Check for completed conversions (were in activeConversions, now not in currentIds)
+    if (activeConversions.value.size > 0) {
+      const completedIds: number[] = []
+      activeConversions.value.forEach(id => {
+        if (!currentIds.has(id)) {
+          completedIds.push(id)
+        }
+      })
+      
+      // If any conversions completed, refresh models to get new status
+      if (completedIds.length > 0) {
+        await fetchModels()
+        
+        // Now check the status of each completed conversion
+        completedIds.forEach(id => {
+          const model = models.value.find(m => m.id === id)
+          if (model) {
+            if (model.conversion_status === 'completed') {
+              toast.success(`✅ Conversion terminée : ${model.name}`)
+            } else if (model.conversion_status === 'failed') {
+              toast.error(`❌ Conversion échouée : ${model.name}`)
+            } else if (model.conversion_status === 'cancelled') {
+              toast.info(`🚫 Conversion annulée : ${model.name}`)
+            }
+          }
+        })
+      }
+    }
+    
+    // Update active conversions
+    activeConversions.value = new Set(data.converting.map((m: any) => m.id as number))
+    
+    // Stop polling if no more conversions
+    if (data.count === 0) {
+      stopConversionPolling()
+    }
+  } catch (e) {
+    console.error('Failed to check conversions status', e)
+  }
+}
+
+const startConversionPolling = () => {
+  if (conversionPollingInterval) return
+  conversionPollingInterval = setInterval(checkConversionsStatus, 5000)
+  // Also check immediately
+  checkConversionsStatus()
+}
+
+const stopConversionPolling = () => {
+  if (conversionPollingInterval) {
+    clearInterval(conversionPollingInterval)
+    conversionPollingInterval = null
+  }
+}
+
+// Watch models to detect new conversions starting
+watch(models, (newModels) => {
+  const hasActiveConversions = newModels.some(m => 
+    m.conversion_status === 'pending' || m.conversion_status === 'processing'
+  )
+  
+  if (hasActiveConversions && !conversionPollingInterval) {
+    startConversionPolling()
+  }
+}, { deep: true })
+
+onUnmounted(() => {
+  stopConversionPolling()
 })
 </script>
 

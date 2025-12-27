@@ -13,6 +13,22 @@ class Model3DController extends Controller
         return response()->json(auth()->user()->models3d()->with('images')->get());
     }
 
+    /**
+     * Get all models with active conversions for the current user
+     */
+    public function getConversionsStatus()
+    {
+        $models = auth()->user()->models3d()
+            ->whereIn('conversion_status', ['pending', 'processing'])
+            ->select('id', 'name', 'conversion_status', 'updated_at')
+            ->get();
+
+        return response()->json([
+            'converting' => $models,
+            'count' => $models->count(),
+        ]);
+    }
+
     public function show($id)
     {
         $model = auth()->user()->models3d()->with('images')->find($id);

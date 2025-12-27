@@ -27,6 +27,7 @@ Route::group([
     });
     
     // Models
+    Route::get('models/conversions-status', [App\Http\Controllers\Model3DController::class, 'getConversionsStatus']);
     Route::get('models', [App\Http\Controllers\Model3DController::class, 'index']);
     Route::get('models/{id}', [App\Http\Controllers\Model3DController::class, 'show']);
     Route::post('models', [App\Http\Controllers\Model3DController::class, 'store']);
