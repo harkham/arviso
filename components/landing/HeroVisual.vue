@@ -1,70 +1,177 @@
 <script setup lang="ts">
-// Simple, abstract visual for the hero section to replace the heavy 3D scene
+// Visual representation: High-end Mobile App experience (Catalogue + AR)
 </script>
 
 <template>
-  <div class="relative w-full h-full min-h-[400px] flex items-center justify-center">
-    <!-- Abstract composed visual using CSS/SVG elements -->
-    <div class="relative w-[300px] h-[400px] lg:w-[380px] lg:h-[500px]">
+  <div class="relative w-full h-full min-h-[500px] flex items-center justify-center -ml-10 lg:ml-0">
+    <div class="relative w-[300px] h-[500px]">
       
-      <!-- Levitating Glass Cards -->
-      <div class="absolute top-10 left-0 w-full h-full bg-gradient-to-br from-white/5 to-white/0 border border-white/10 rounded-[40px] backdrop-blur-xl transform -rotate-6 transition-transform duration-[3s] ease-in-out hover:rotate-0 hover:scale-105 z-10 shadow-2xl shadow-indigo-500/20"></div>
-      
-      <div class="absolute top-0 right-10 w-full h-full bg-gradient-to-tr from-indigo-500/10 to-purple-500/10 border border-white/10 rounded-[40px] backdrop-blur-lg transform rotate-6 transition-transform duration-[4s] ease-in-out hover:rotate-0 z-20 shadow-2xl shadow-purple-500/20 flex flex-col overflow-hidden">
-        <!-- Mock UI Elements -->
-        <div class="h-full w-full relative overflow-hidden">
-           <div class="absolute -top-[100px] -right-[100px] w-[300px] h-[300px] bg-indigo-500/30 rounded-full blur-[80px]"></div>
-           <div class="absolute bottom-[50px] -left-[50px] w-[200px] h-[200px] bg-purple-500/30 rounded-full blur-[60px]"></div>
-           
-           <div class="relative z-10 p-8 flex flex-col h-full justify-between">
-              <div class="space-y-4">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-3xl shadow-lg">✨</div>
-                <div class="h-4 w-2/3 bg-white/10 rounded-full"></div>
-                <div class="h-4 w-1/2 bg-white/10 rounded-full"></div>
-              </div>
+      <!-- Phone 1 (Showroom List) -->
+      <!-- Animation: Starts at back, moves to front, then back -->
+      <div class="absolute top-0 left-0 w-[240px] h-[480px] bg-slate-900 border border-white/10 rounded-[35px] transform transition-all duration-1000 ease-in-out z-10 shadow-2xl shadow-indigo-500/20 overflow-hidden group animate-cycle-1">
+        <!-- Shine Effect -->
+        <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent skew-x-12 translate-x-[-200%] animate-shine opacity-50"></div>
+        
+        <!-- Screen Content -->
+        <div class="w-full h-full bg-slate-800/50 backdrop-blur-md flex flex-col relative z-10">
+           <!-- StatusBar -->
+           <div class="h-8 w-full flex items-center justify-between px-6 pt-2">
+             <div class="w-12 h-3 bg-white/10 rounded-full"></div>
+             <div class="flex gap-1.5">
+               <div class="w-2 h-2 rounded-full bg-white/20"></div>
+               <div class="w-2 h-2 rounded-full bg-white/20"></div>
+             </div>
+           </div>
 
-              <div class="space-y-3">
-                 <div class="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">AR</div>
-                    <div class="flex-1">
-                      <div class="h-2 w-20 bg-white/10 rounded-full mb-1.5"></div>
-                      <div class="h-2 w-12 bg-white/5 rounded-full"></div>
-                    </div>
+           <!-- App Header -->
+           <div class="px-6 py-4 border-b border-white/5">
+             <div class="w-8 h-8 rounded-lg bg-indigo-500/20 mb-3 flex items-center justify-center text-indigo-400 text-xs font-bold">AR</div>
+             <div class="h-3 w-2/3 bg-white/20 rounded-full mb-2"></div>
+             <div class="h-2 w-1/3 bg-white/10 rounded-full"></div>
+           </div>
+
+           <!-- Product List -->
+           <div class="p-4 space-y-4 flex-1">
+             <div class="flex gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
+               <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-500/20 to-purple-500/20"></div>
+               <div class="flex-1 py-1">
+                 <div class="h-2 w-20 bg-white/20 rounded-full mb-2"></div>
+                 <div class="h-2 w-12 bg-white/10 rounded-full"></div>
+               </div>
+             </div>
+             <div class="flex gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
+               <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-500/20 to-cyan-500/20"></div>
+               <div class="flex-1 py-1">
+                 <div class="h-2 w-20 bg-white/20 rounded-full mb-2"></div>
+                 <div class="h-2 w-12 bg-white/10 rounded-full"></div>
+               </div>
+             </div>
+             <!-- Active Item -->
+             <div class="flex gap-3 p-3 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 relative overflow-hidden">
+                <div class="absolute inset-0 bg-indigo-500/10 animate-pulse"></div>
+               <div class="w-12 h-12 rounded-lg bg-indigo-500 flex items-center justify-center text-white font-bold text-lg shadow-lg relative z-10">🛋️</div>
+               <div class="flex-1 py-1 relative z-10">
+                 <div class="h-2 w-24 bg-white rounded-full mb-2 shadow-[0_0_10px_rgba(255,255,255,0.3)]"></div>
+                 <div class="flex items-center gap-2">
+                    <div class="h-2 w-16 bg-indigo-300/50 rounded-full"></div>
+                    <div class="px-1.5 py-0.5 rounded text-[8px] bg-indigo-500 text-white font-bold">VIEW</div>
                  </div>
-                 <div class="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400">3D</div>
-                    <div class="flex-1">
-                      <div class="h-2 w-20 bg-white/10 rounded-full mb-1.5"></div>
-                      <div class="h-2 w-12 bg-white/5 rounded-full"></div>
-                    </div>
+               </div>
+             </div>
+           </div>
+        </div>
+      </div>
+      
+      <!-- Phone 2 (AR Experience) -->
+      <!-- Animation: Starts at front, moves to back, then front -->
+      <div class="absolute top-0 left-0 w-[240px] h-[480px] bg-slate-900 border border-indigo-500/30 rounded-[35px] transform transition-all duration-1000 ease-in-out z-20 shadow-2xl shadow-indigo-500/30 overflow-hidden ring-1 ring-white/10 animate-cycle-2">
+        <!-- Floating Glow behind -->
+        <div class="absolute inset-0 bg-indigo-500/20 blur-xl -z-10"></div>
+        
+        <!-- Camera View Background -->
+        <div class="w-full h-full bg-gradient-to-b from-slate-800 to-slate-900 relative">
+           <!-- Grid Overlay (AR Plane) -->
+           <div class="absolute bottom-0 w-full h-1/2 bg-[linear-gradient(rgba(99,102,241,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.1)_1px,transparent_1px)] bg-[size:20px_20px] [transform:perspective(500px)_rotateX(60deg)] origin-bottom opacity-50"></div>
+           
+           <!-- 3D Object Representation -->
+           <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-40 h-40 relative flex items-center justify-center">
+                 <div class="absolute inset-0 bg-indigo-500 rounded-full blur-3xl opacity-20 animate-pulse"></div>
+                 
+                 <!-- Centered Sofa Icon -->
+                 <div class="relative z-10 text-7xl drop-shadow-2xl filter drop-shadow-[0_0_20px_rgba(99,102,241,0.5)] transform hover:scale-110 transition-transform cursor-pointer flex items-center justify-center w-24 h-24">
+                   🛋️
                  </div>
+                 
+                 <!-- Selection Ring (Centered) -->
+                 <div class="absolute inset-0 m-auto w-32 h-32 border-2 border-indigo-500/50 rounded-full animate-ping opacity-20 pointer-events-none"></div>
+                 <div class="absolute inset-0 m-auto w-32 h-32 border border-dashed border-indigo-400 rounded-full animate-spin-slow pointer-events-none"></div>
+              </div>
+           </div>
+
+           <!-- Scan Line -->
+           <div class="absolute top-0 w-full h-[2px] bg-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.8)] animate-scan opacity-80 z-30"></div>
+
+           <!-- UI Overlay -->
+           <div class="absolute bottom-8 left-0 w-full px-6 text-center">
+              <div class="inline-flex items-center gap-2 px-4 py-2 bg-slate-900/80 backdrop-blur-md rounded-full border border-indigo-500/50 text-indigo-300 text-xs font-bold shadow-xl">
+                 <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                 AR ACTIVE
               </div>
            </div>
         </div>
       </div>
 
       <!-- Floating Particles -->
-      <div class="absolute -top-10 -right-10 w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-2xl rotate-12 blur-sm opacity-60 animate-float-slow"></div>
-      <div class="absolute -bottom-5 -left-12 w-16 h-16 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-full blur-md opacity-40 animate-float-delayed"></div>
+      <div class="absolute -top-5 -right-5 w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full blur-xl opacity-40 animate-float-slow"></div>
+      <div class="absolute bottom-20 -left-10 w-24 h-24 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-full blur-[80px] opacity-20"></div>
 
     </div>
   </div>
 </template>
 
 <style scoped>
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(12deg); }
-  50% { transform: translateY(-20px) rotate(15deg); }
+/* Keyframes for alternating phones */
+@keyframes cycle-1 {
+  0%, 45% { transform: translateX(0) scale(0.9) rotate(-3deg); z-index: 10; opacity: 0.8; filter: blur(1px); } /* Back */
+  50%, 95% { transform: translateX(40px) scale(1) rotate(0deg); z-index: 20; opacity: 1; filter: blur(0); } /* Front */
+  100% { transform: translateX(0) scale(0.9) rotate(-3deg); z-index: 10; opacity: 0.8; filter: blur(1px); } /* Back */
 }
+
+@keyframes cycle-2 {
+  0%, 45% { transform: translateX(40px) scale(1) rotate(0deg); z-index: 20; opacity: 1; filter: blur(0); } /* Front */
+  50%, 95% { transform: translateX(0) scale(0.9) rotate(-3deg); z-index: 10; opacity: 0.8; filter: blur(1px); } /* Back */
+  100% { transform: translateX(40px) scale(1) rotate(0deg); z-index: 20; opacity: 1; filter: blur(0); } /* Front */
+}
+
+.animate-cycle-1 {
+  animation: cycle-1 8s ease-in-out infinite;
+}
+
+.animate-cycle-2 {
+  animation: cycle-2 8s ease-in-out infinite;
+}
+
+@keyframes shine {
+  0% { transform: translateX(-200%) skewX(12deg); }
+  20% { transform: translateX(200%) skewX(12deg); }
+  100% { transform: translateX(200%) skewX(12deg); }
+}
+
+@keyframes scan {
+  0% { top: 10%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 90%; opacity: 0; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @keyframes float-delayed {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-15px) scale(1.1); }
+  0%, 100% { transform: translateY(0) rotate(3deg) translateX(1rem); }
+  50% { transform: translateY(-15px) rotate(0deg) translateX(1rem); }
+}
+
+.animate-shine {
+  animation: shine 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-scan {
+  animation: scan 3s linear infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 10s linear infinite;
+}
+
+.animate-float-delayed {
+  animation: float-delayed 7s ease-in-out infinite;
 }
 
 .animate-float-slow {
-  animation: float 6s ease-in-out infinite;
-}
-.animate-float-delayed {
-  animation: float-delayed 7s ease-in-out infinite 1s;
+  animation: float-delayed 8s ease-in-out infinite reverse;
 }
 </style>
