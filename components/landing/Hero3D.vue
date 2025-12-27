@@ -6,7 +6,7 @@ const { t } = useI18n()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
-const currentScene = ref<'chair' | 'phone'>('chair')
+const currentScene = ref<'chair' | 'phone'>('phone')
 const animationTime = ref(0)
 
 let renderer: THREE.WebGLRenderer | null = null
@@ -52,7 +52,7 @@ function init() {
 
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100)
-  camera.position.set(0, 3, 8)
+  camera.position.set(0, 3, 12)
   camera.lookAt(0, 0.5, 0)
 
   clock = new THREE.Clock()
@@ -82,17 +82,30 @@ function init() {
   createChairScene()
   createPhoneScene()
 
-  phoneGroup.visible = false
-  phoneMarker.visible = false
+  // Initial state driven by default currentScene='phone'
+  if (currentScene.value === 'phone') {
+      chairGroup.visible = false
+      chairMarker.visible = false
+      phoneGroup.visible = true
+      phoneMarker.visible = true
+  } else {
+      phoneGroup.visible = false
+      phoneMarker.visible = false
+      chairGroup.visible = true
+      chairMarker.visible = true
+  }
 
   ready.value = true
   animate()
 }
 
+
 function createChairScene() {
   if (!scene) return
 
   chairMarker = new THREE.Group()
+  // Move marker to the left
+  chairMarker.position.x = -2.8
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(1.6, 1.8, 64),
@@ -174,7 +187,8 @@ function createChairScene() {
     chairGroup.add(leg)
   })
 
-  chairGroup.position.set(0, chairY, 0)
+  // Move Chair to LEFT
+  chairGroup.position.set(-2.8, chairY, 0)
   chairGroup.scale.setScalar(1.2)
   scene.add(chairGroup)
 }
@@ -183,6 +197,8 @@ function createPhoneScene() {
   if (!scene) return
 
   phoneMarker = new THREE.Group()
+  // Move marker to the RIGHT
+  phoneMarker.position.x = 2.8
 
   const glow = new THREE.Mesh(
     new THREE.RingGeometry(0.5, 2, 64),
@@ -319,7 +335,8 @@ function createPhoneScene() {
   sideBtn.position.set(0.71, 0.3, 0)
   phoneGroup.add(sideBtn)
 
-  phoneGroup.position.set(0, 1.4, 0)
+  // Move Phone to RIGHT
+  phoneGroup.position.set(2.8, 1.4, 0)
   phoneGroup.rotation.set(0.15, -0.2, 0)
   scene.add(phoneGroup)
 }
@@ -332,10 +349,11 @@ function resetChairAnimation() {
   chairLandedRotation = 0
   animationTime.value = 0
   if (chairGroup) {
-    chairGroup.position.set(0, chairY, 0)
+    chairGroup.position.set(-2.8, chairY, 0)
     chairGroup.rotation.set(0, 0, 0)
   }
 }
+
 
 function switchScene() {
   if (currentScene.value === 'chair') {
@@ -450,57 +468,18 @@ onBeforeUnmount(() => {
   <div class="w-full h-full min-h-[400px] relative">
     <canvas ref="canvas" class="w-full h-full" />
 
-    <!-- Chair scene text overlay -->
-    <Transition name="slide-fade">
-      <div
-        v-if="chairTextVisible"
-        class="absolute -right-32 lg:-right-48 xl:-right-56 top-1/2 -translate-y-1/2 text-white max-w-[220px] lg:max-w-[260px]"
-      >
-        <div class="bg-slate-800/80 backdrop-blur-md rounded-2xl p-5 lg:p-7 border border-white/10 shadow-2xl">
-          <div class="text-sm lg:text-base text-indigo-400 font-semibold mb-3">{{ t('home.hero3d.chair.title') }}</div>
-          <div class="space-y-3 text-sm lg:text-base">
-            <div class="flex justify-between gap-4">
-              <span class="text-slate-400">{{ t('home.hero3d.chair.dimensions') }}</span>
-              <span class="text-white font-medium">{{ t('home.hero3d.chair.dimensionsValue') }}</span>
-            </div>
-            <div class="flex justify-between gap-4">
-              <span class="text-slate-400">{{ t('home.hero3d.chair.materials') }}</span>
-              <span class="text-white font-medium">{{ t('home.hero3d.chair.materialsValue') }}</span>
-            </div>
-            <div class="flex justify-between gap-4">
-              <span class="text-slate-400">{{ t('home.hero3d.chair.color') }}</span>
-              <span class="flex items-center gap-1.5">
-                <span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span>
-                <span class="text-white font-medium">{{ t('home.hero3d.chair.colorValue') }}</span>
-              </span>
-            </div>
-            <div class="flex justify-between gap-4 pt-3 border-t border-white/10">
-              <span class="text-slate-400">{{ t('home.hero3d.chair.price') }}</span>
-              <span class="text-indigo-400 font-bold text-lg">{{ t('home.hero3d.chair.priceValue') }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="mt-4 text-center">
-          <div class="inline-flex items-center gap-2 text-sm text-slate-400">
-            <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></span>
-            {{ t('home.hero3d.chair.arInfo') }}
-          </div>
-        </div>
-      </div>
-    </Transition>
-
-    <!-- Phone scene text overlay -->
+    <!-- Phone scene text overlay (First scene) -->
     <Transition name="slide-fade">
       <div
         v-if="phoneTextVisible"
-        class="absolute left-4 lg:left-8 xl:left-12 top-1/2 -translate-y-1/2 text-white max-w-[240px] lg:max-w-[320px]"
+        class="absolute left-4 lg:left-12 xl:left-24 top-1/2 -translate-y-1/2 text-white max-w-[260px] lg:max-w-[320px]"
       >
         <div class="space-y-5">
           <div>
-            <div class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+            <div class="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
               {{ t('home.hero3d.showroom.title') }}
             </div>
-            <div class="text-slate-400 text-base lg:text-lg mt-2">
+            <div class="text-slate-400 text-base mt-2">
               {{ t('home.hero3d.showroom.subtitle') }}
             </div>
           </div>
@@ -522,15 +501,48 @@ onBeforeUnmount(() => {
       </div>
     </Transition>
 
+    <!-- Chair scene text overlay (Second scene) -->
+    <Transition name="slide-fade">
+      <div
+        v-if="chairTextVisible"
+        class="absolute right-2 lg:right-6 xl:right-12 top-1/2 -translate-y-1/2 text-white max-w-[260px] lg:max-w-[320px]"
+      >
+        <div class="space-y-5">
+          <div>
+            <div class="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
+              {{ t('home.hero3d.chair.title') }}
+            </div>
+            <div class="text-slate-400 text-base mt-2">
+              {{ t('home.hero3d.chair.subtitle') }}
+            </div>
+          </div>
+          <div class="space-y-3 text-sm lg:text-base">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-500">✓</span>
+              <span class="text-slate-300">{{ t('home.hero3d.chair.feature1') }}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-500">✓</span>
+              <span class="text-slate-300">{{ t('home.hero3d.chair.feature2') }}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-500">✓</span>
+              <span class="text-slate-300">{{ t('home.hero3d.chair.feature3') }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
     <!-- Scene indicator -->
     <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
       <div
         class="h-1.5 rounded-full transition-all duration-500"
-        :class="currentScene === 'chair' ? 'bg-indigo-500 w-8' : 'bg-white/30 w-1.5'"
+        :class="currentScene === 'phone' ? 'bg-indigo-500 w-8' : 'bg-white/30 w-1.5'"
       />
       <div
         class="h-1.5 rounded-full transition-all duration-500"
-        :class="currentScene === 'phone' ? 'bg-indigo-500 w-8' : 'bg-white/30 w-1.5'"
+        :class="currentScene === 'chair' ? 'bg-indigo-500 w-8' : 'bg-white/30 w-1.5'"
       />
     </div>
 

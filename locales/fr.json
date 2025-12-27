@@ -69,16 +69,11 @@
         },
         "hero3d": {
             "chair": {
-                "title": "Fauteuil Confort",
-                "dimensions": "Dimensions",
-                "dimensionsValue": "85 × 90 × 95 cm",
-                "materials": "Matériaux",
-                "materialsValue": "Velours, Chêne",
-                "color": "Couleur",
-                "colorValue": "Ambre",
-                "price": "Prix",
-                "priceValue": "890 €",
-                "arInfo": "Infos affichées en AR"
+                "title": "Expérience Immersive",
+                "subtitle": "Bluffez vos clients instantanément",
+                "feature1": "Projection à taille réelle",
+                "feature2": "Textures ultra-réalistes",
+                "feature3": "Accélérez la décision"
             },
             "showroom": {
                 "title": "Votre Showroom",

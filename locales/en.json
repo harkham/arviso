@@ -69,16 +69,11 @@
         },
         "hero3d": {
             "chair": {
-                "title": "Comfort Armchair",
-                "dimensions": "Dimensions",
-                "dimensionsValue": "85 × 90 × 95 cm",
-                "materials": "Materials",
-                "materialsValue": "Velvet, Oak",
-                "color": "Color",
-                "colorValue": "Amber",
-                "price": "Price",
-                "priceValue": "€890",
-                "arInfo": "Info displayed in AR"
+                "title": "Immersive Experience",
+                "subtitle": "Impress clients instantly",
+                "feature1": "True-to-scale projection",
+                "feature2": "Ultra-realistic textures",
+                "feature3": "Accelerate decision making"
             },
             "showroom": {
                 "title": "Your Showroom",
