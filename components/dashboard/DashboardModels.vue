@@ -82,6 +82,15 @@
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-3 w-full sm:w-auto ml-auto sm:ml-0">
+           <!-- Viewer Button -->
+           <NuxtLink 
+             to="/viewer"
+             class="flex items-center gap-2 px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-sm font-medium transition-all border border-white/5 hover:border-white/20 shadow-lg shadow-black/20"
+           >
+             <span>🕶️</span>
+             <span class="hidden sm:inline">{{ $t('dashboard.models.openViewer') || 'Ouvrir le Viewer' }}</span>
+           </NuxtLink>
+
            <!-- Add Model Button -->
            <button
             type="button"
