@@ -108,7 +108,7 @@
 
           <!-- Info -->
           <div class="p-3 sm:p-4 lg:p-5">
-            <h3 class="text-base sm:text-lg font-semibold text-white mb-1 line-clamp-1">{{ model.name }}</h3>
+            <h3 class="text-sm sm:text-lg font-semibold text-white mb-1 line-clamp-2 leading-tight">{{ model.name }}</h3>
             <p v-if="model.description" class="text-slate-400 text-xs sm:text-sm line-clamp-2 mb-2 sm:mb-3">{{ model.description }}</p>
             <div class="flex flex-wrap gap-1.5 sm:gap-2 items-center">
               <span v-if="model.price" class="px-2 sm:px-3 py-0.5 sm:py-1 bg-emerald-500/15 text-emerald-400 text-xs sm:text-sm font-semibold rounded-lg">
