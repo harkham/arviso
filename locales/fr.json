@@ -152,6 +152,25 @@
                 }
             ]
         },
+        "noModels": {
+            "title": "Pas de modèle",
+            "titleHighlight": "3D ?",
+            "subtitle": "Pas de panique ! Voici comment obtenir vos fichiers 3D facilement.",
+            "options": [
+                {
+                    "title": "Scannez avec votre iPhone",
+                    "description": "Utilisez des applications gratuites comme Luma AI ou Polycam pour scanner vos produits en quelques minutes."
+                },
+                {
+                    "title": "Engagez un artiste 3D",
+                    "description": "Des plateformes comme Fiverr ou Upwork regorgent de talents capables de modéliser vos produits."
+                },
+                {
+                    "title": "Utilisez vos fichiers CAD",
+                    "description": "Vous avez déjà des plans techniques ? Exportez-les simplement au format GLB ou OBJ."
+                }
+            ]
+        },
         "faq": {
             "title": "Questions",
             "titleHighlight": "fréquentes",

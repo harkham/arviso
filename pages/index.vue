@@ -67,6 +67,22 @@ const useCases = computed(() => {
   }))
 })
 
+// No Models - merge translated text with static data
+const noModelsData = [
+  { icon: '📱', color: '#3b82f6' },
+  { icon: '🎨', color: '#8b5cf6' },
+  { icon: '📐', color: '#10b981' }
+]
+
+const noModels = computed(() => {
+  const list = tm('home.noModels.options') as any[]
+  return list.map((item, index) => ({
+    title: rt(item.title),
+    description: rt(item.description),
+    ...noModelsData[index]
+  }))
+})
+
 // FAQ - from translations with open state
 const faqsData = computed(() => {
   const list = tm('home.faq.items') as any[]
@@ -263,6 +279,27 @@ const toggleFaq = (index: number) => {
               <div class="text-4xl mb-4">{{ useCase.icon }}</div>
               <h3 class="text-lg font-bold mb-2 text-white">{{ useCase.title }}</h3>
               <p class="text-slate-400 text-sm leading-relaxed">{{ useCase.description }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- No Models Section -->
+      <section class="py-24 bg-gradient-to-b from-slate-900 to-indigo-900/10">
+        <div class="max-w-[1200px] mx-auto px-5">
+          <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4 text-white">
+              {{ $t('home.noModels.title') }} 
+              <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">{{ $t('home.noModels.titleHighlight') }}</span>
+            </h2>
+            <p class="text-lg text-slate-400">{{ $t('home.noModels.subtitle') }}</p>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div v-for="option in noModels" :key="option.title" class="p-8 bg-slate-800/50 border border-white/10 rounded-2xl hover:border-emerald-500/30 hover:bg-slate-800/80 transition-all group text-center relative overflow-hidden">
+              <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl mb-6 bg-slate-700/50 group-hover:scale-110 transition-transform duration-300" :style="{ color: option.color }">{{ option.icon }}</div>
+              <h3 class="text-xl font-bold mb-3 text-white">{{ option.title }}</h3>
+              <p class="text-slate-400 leading-relaxed">{{ option.description }}</p>
             </div>
           </div>
         </div>
