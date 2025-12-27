@@ -54,6 +54,11 @@
             <p class="text-slate-300 text-sm">{{ $t('auth.signup.hasAccount') }}</p>
           </div>
 
+          <!-- Promo Reminder -->
+          <div class="mb-8 p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center justify-center gap-2 text-sm text-indigo-200">
+            <span>🎟️ {{ $t('home.promo.prefix') }} <span class="text-white font-bold mx-1">EARLYBIRD50</span> (-50%)</span>
+          </div>
+
           <!-- Plan Selection -->
           <div class="mb-8">
             <h3 class="text-center text-xl font-medium text-slate-400 mb-6">{{ token ? 'Confirmez votre choix' : 'Choisissez votre plan' }}</h3>

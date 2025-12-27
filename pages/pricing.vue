@@ -99,7 +99,10 @@ const selectPlan = async (plan: string) => {
             {{ $t('pricing.title') }} 
             <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">{{ $t('pricing.titleHighlight') }}</span>
           </h1>
-          <p class="text-xl text-slate-400 max-w-2xl mx-auto">{{ $t('pricing.subtitle') }}</p>
+          <p class="text-xl text-slate-400 max-w-2xl mx-auto mb-6">{{ $t('pricing.subtitle') }}</p>
+          <div class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-indigo-300 text-sm font-medium animate-pulse">
+            <span>🎁 Coupon: <span class="text-white font-bold select-all">EARLYBIRD50</span> (-50% / 3 {{ $t('pricing.months') || 'mois' }})</span>
+          </div>
         </div>
 
         <!-- Billing Toggle -->

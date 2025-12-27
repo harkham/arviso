@@ -211,6 +211,10 @@
             "name": "Your name",
             "email": "Your email",
             "message": "How can we help you?"
+        },
+        "promo": {
+            "prefix": "Early Adopter Offer:",
+            "text": "50% off for 3 months on Pro & Enterprise plans with code"
         }
     },
     "dashboard": {

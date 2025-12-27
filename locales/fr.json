@@ -211,6 +211,10 @@
             "name": "Votre nom",
             "email": "Votre email",
             "message": "Comment pouvons-nous vous aider ?"
+        },
+        "promo": {
+            "prefix": "Offre Pionnier :",
+            "text": "-50% pendant 3 mois sur les plans Pro & Enterprise avec le code"
         }
     },
     "dashboard": {
