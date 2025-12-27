@@ -11,40 +11,78 @@
         </div>
         
         <!-- Usage Bar -->
-        <div v-if="usage" class="flex flex-wrap gap-4 bg-slate-800/50 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 items-center w-full md:w-auto justify-between md:justify-start">
-          <div class="min-w-[140px] flex-1 md:flex-none">
-            <div class="flex justify-between text-xs mb-1.5 text-slate-400">
-              <span>📦 {{ $t('dashboard.stats.models') }}</span>
-              <strong class="text-white">{{ usage.models.used }} / {{ usage.models.limit === -1 ? '∞' : usage.models.limit }}</strong>
-            </div>
-            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div 
-                class="h-full bg-indigo-500 rounded-full transition-all duration-300"
+        <div v-if="usage" class="w-full md:w-auto bg-slate-800/50 backdrop-blur-md px-6 py-5 rounded-2xl border border-white/10 flex flex-col md:flex-row items-stretch gap-8 shadow-xl">
+          
+          <!-- Models -->
+          <div class="w-full md:w-44 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center text-xs mb-3 text-slate-400 font-medium tracking-wide">
+                <span class="flex items-center gap-1.5"><span class="text-indigo-400 text-sm">📦</span> {{ $t('dashboard.stats.models') }}</span>
+                <strong class="text-white bg-white/5 px-2 py-0.5 rounded text-[11px]">{{ usage.models.used }} / {{ usage.models.limit === -1 ? '∞' : usage.models.limit }}</strong>
+              </div>
+              <div class="h-2 bg-slate-700/30 rounded-full overflow-hidden">
+                <div 
+                  class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full transition-all duration-500 ease-out shadow-[0_0_10px_rgba(99,102,241,0.5)]"
                 :style="{ width: usage.models.limit === -1 ? '10%' : `${(usage.models.used / usage.models.limit) * 100}%` }"
                 :class="{ 'bg-red-500': usage.models.limit !== -1 && usage.models.used >= usage.models.limit }"
               ></div>
             </div>
           </div>
-          <div class="min-w-[140px] flex-1 md:flex-none">
-            <div class="flex justify-between text-xs mb-1.5 text-slate-400">
-              <span>📁 {{ $t('dashboard.stats.collections') }}</span>
-              <strong class="text-white">{{ usage.collections.used }} / {{ usage.collections.limit === -1 ? '∞' : usage.collections.limit }}</strong>
-            </div>
-            <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div 
-                class="h-full bg-indigo-500 rounded-full transition-all duration-300"
+          </div>
+
+          <!-- Divider -->
+          <div class="hidden md:block w-px h-8 bg-white/5"></div>
+
+          <!-- Collections -->
+          <div class="w-full md:w-44 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center text-xs mb-3 text-slate-400 font-medium tracking-wide">
+                <span class="flex items-center gap-1.5"><span class="text-indigo-400 text-sm">📁</span> {{ $t('dashboard.stats.collections') }}</span>
+                <strong class="text-white bg-white/5 px-2 py-0.5 rounded text-[11px]">{{ usage.collections.used }} / {{ usage.collections.limit === -1 ? '∞' : usage.collections.limit }}</strong>
+              </div>
+              <div class="h-2 bg-slate-700/30 rounded-full overflow-hidden">
+                <div 
+                  class="h-full bg-gradient-to-r from-fuchsia-500 to-purple-600 rounded-full transition-all duration-500 ease-out shadow-[0_0_10px_rgba(192,38,211,0.5)]"
                 :style="{ width: usage.collections.limit === -1 ? '10%' : `${(usage.collections.used / usage.collections.limit) * 100}%` }"
                 :class="{ 'bg-red-500': usage.collections.limit !== -1 && usage.collections.used >= usage.collections.limit }"
               ></div>
             </div>
           </div>
-          <div class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase text-white" 
-            :class="{
-              'bg-emerald-500': usage.plan === 'free',
-              'bg-indigo-500': usage.plan === 'pro',
-              'bg-amber-500': usage.plan === 'enterprise'
-            }">
-            {{ usage.plan_name }}
+          </div>
+
+          <!-- Divider -->
+          <div class="hidden md:block w-px h-8 bg-white/5"></div>
+
+          <!-- Views -->
+          <div class="w-full md:w-52 flex flex-col justify-between relative group">
+            <div>
+              <div class="flex justify-between items-center text-xs mb-3 text-slate-400 font-medium tracking-wide">
+                <span class="flex items-center gap-1.5"><span class="text-indigo-400 text-sm">👁️</span> {{ $t('dashboard.stats.monthlyViews') }}</span>
+                <strong class="text-white bg-white/5 px-2 py-0.5 rounded text-[11px]">{{ usage.views.used }} / {{ usage.views.limit === -1 ? '∞' : usage.views.limit }}</strong>
+              </div>
+              <div class="h-2 bg-slate-700/30 rounded-full overflow-hidden relative">
+                <div 
+                  class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500 ease-out shadow-[0_0_10px_rgba(52,211,153,0.5)]"
+                :style="{ width: usage.views.limit === -1 ? '10%' : `${Math.min((usage.views.used / usage.views.limit) * 100, 100)}%` }"
+                :class="{ 'bg-red-500': usage.views.limit !== -1 && usage.views.used >= usage.views.limit }"
+              ></div>
+            </div>
+            </div>
+            <div class="text-[10px] text-slate-500 text-right">
+              {{ $t('dashboard.stats.resetsOn') }} {{ usage.views.reset_date }}
+            </div>
+          </div>
+
+          <!-- Plan Badge -->
+          <div class="w-full md:w-auto flex justify-end md:block pl-2">
+            <div class="px-4 py-1.5 rounded-lg text-xs font-bold uppercase text-white shadow-lg tracking-wider" 
+              :class="{
+                'bg-gradient-to-r from-emerald-500 to-emerald-600': usage.plan === 'free',
+                'bg-gradient-to-r from-indigo-500 to-violet-600': usage.plan === 'pro',
+                'bg-gradient-to-r from-amber-500 to-orange-600': usage.plan === 'enterprise'
+              }">
+              {{ $t(`pricing.${usage.plan}`) }}
+            </div>
           </div>
         </div>
       </div>

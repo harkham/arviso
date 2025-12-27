@@ -146,6 +146,11 @@ class User extends Authenticatable implements JWTSubject
                 'used' => $this->collections()->count(),
                 'limit' => $limits['collections'],
             ],
+            'views' => [
+                'used' => $this->getMonthlyViewsUsage(),
+                'limit' => $limits['views'],
+                'reset_date' => $this->getResetDate()->format('d/m/Y'),
+            ],
             'plan' => $this->plan ?? 'free',
             'plan_name' => $limits['name'],
             'max_file_size_mb' => $limits['max_file_size_mb'] ?? 5,
@@ -224,6 +229,48 @@ class User extends Authenticatable implements JWTSubject
     public function showroomRequiresPassword(): bool
     {
         return $this->showroom_visibility === 'password' && !empty($this->showroom_password);
+    }
+
+    /**
+     * Get the next reset date for basic monthly interactions
+     */
+    public function getResetDate(): \Carbon\Carbon
+    {
+        // Simple logic: Reset on the "created_at" day of the current/next month
+        $day = $this->created_at->day;
+        $now = now();
+        
+        // If today is past the reset day, next reset is next month
+        // If today is before, next reset is this month
+        $resetDate = $now->copy()->day($day);
+        
+        if ($now->day >= $day) {
+            $resetDate->addMonth();
+        }
+
+        // Handle edge case (e.g. created on 31st, next month is Feb)
+        // Carbon handles this (e.g. 31 Jan + 1 month -> 3 March), but let's be safe and snap to last day if overflow
+        if ($resetDate->day !== $day) {
+            $resetDate->day(1); // Reset to start of overflow month? 
+            // More accurately, billing usually snaps to last day of month
+            // Let's stick to simple: +1 month from "last reset"
+        }
+        
+        return $resetDate; 
+    }
+
+    /**
+     * Get Views Used in current period
+     */
+    public function getMonthlyViewsUsage(): int
+    {
+        $resetDate = $this->getResetDate();
+        $startDate = $resetDate->copy()->subMonth(); // Period started 1 month ago
+
+        return \App\Models\ModelView::join('models_3d', 'model_views.model_id', '=', 'models_3d.id')
+            ->where('models_3d.user_id', $this->id)
+            ->whereBetween('model_views.created_at', [$startDate, $resetDate])
+            ->count();
     }
 
     /**

@@ -201,6 +201,8 @@
             "title": "Statistiques",
             "viewsPerDay": "Vues par jour",
             "viewsPerModel": "Vues par modèle",
+            "monthlyViews": "Vues mensuelles",
+            "resetsOn": "Réinit. le",
             "table": {
                 "model": "Modèle",
                 "views": "Vues"
