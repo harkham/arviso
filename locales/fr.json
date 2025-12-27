@@ -23,7 +23,8 @@
         "all": "Tout",
         "browse": "Parcourir",
         "search": "Rechercher...",
-        "optional": "Optionnel"
+        "optional": "Optionnel",
+        "remove": "Retirer"
     },
     "header": {
         "profile": "Mon Profil",
@@ -455,13 +456,16 @@
             },
             "upload": {
                 "title": "Glissez votre fichier ici",
-                "subtitle": "ou cliquez pour parcourir (GLB, GLTF)",
+                "dragDrop": "Glissez-déposez votre 3D",
+                "subtitle": "GLB, GLTF ou USDZ (Conversion automatique)",
                 "cancel": "Annuler",
                 "submit": "Publier le modèle",
                 "uploading": "Upload...",
+                "invalidFormat": "Format non supporté. Utilisez GLB, GLTF, USDZ ou ZIP.",
                 "success": "Modèle uploadé !",
                 "error": "Échec de l'upload"
             },
+            "add": "Ajouter un modèle",
             "empty": {
                 "title": "Aucun modèle trouvé",
                 "collection": "Cette collection est vide",
@@ -487,7 +491,9 @@
             "edit": {
                 "title": "Modifier le modèle",
                 "name": "Nom du modèle",
+                "namePlaceholder": "Ex: Canapé Design",
                 "shortDescription": "Description courte",
+                "descPlaceholder": "Brève description...",
                 "longDescription": "Description détaillée",
                 "collection": "Collection",
                 "noCollection": "Aucune collection",

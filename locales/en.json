@@ -23,7 +23,8 @@
         "all": "All",
         "browse": "Browse",
         "search": "Search...",
-        "optional": "Optional"
+        "optional": "Optional",
+        "remove": "Remove"
     },
     "header": {
         "profile": "My Profile",
@@ -441,13 +442,16 @@
             },
             "upload": {
                 "title": "Drop your file here",
-                "subtitle": "or click to browse (GLB, GLTF)",
+                "dragDrop": "Drag & drop your 3D file",
+                "subtitle": "GLB, GLTF or USDZ (Auto-conversion)",
                 "cancel": "Cancel",
                 "submit": "Publish Model",
                 "uploading": "Uploading...",
+                "invalidFormat": "Invalid format. Use GLB, GLTF, USDZ or ZIP.",
                 "success": "Model uploaded!",
                 "error": "Upload failed"
             },
+            "add": "Add Model",
             "empty": {
                 "title": "No models found",
                 "collection": "This collection is empty",
@@ -473,7 +477,9 @@
             "edit": {
                 "title": "Edit Model",
                 "name": "Model Name",
+                "namePlaceholder": "Ex: Design Sofa",
                 "shortDescription": "Short Description",
+                "descPlaceholder": "Brief description...",
                 "longDescription": "Extended Description",
                 "collection": "Collection",
                 "noCollection": "No Collection",

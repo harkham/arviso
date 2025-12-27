@@ -1,131 +1,100 @@
 <template>
   <div class="bg-slate-800/50 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 border-b border-white/10 pb-4">
-      <h2 class="text-xl font-bold text-white">{{ $t('dashboard.models.title') }}</h2>
 
-      <!-- Search + Viewer Button -->
-      <div class="flex items-center gap-3 w-full sm:w-auto">
-        <!-- Search -->
-        <div class="relative flex-1 sm:flex-initial">
-          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    
+    <!-- Unified Toolbar -->
+    <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 mb-8">
+      
+      <!-- Title & Search (Left Side) -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full xl:w-auto flex-1">
+        <h2 class="text-xl font-bold text-white whitespace-nowrap hidden md:block">{{ $t('dashboard.models.title') }}</h2>
+        
+        <!-- Search Input -->
+        <div class="relative w-full sm:max-w-md">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
             v-model="searchQuery"
-            :placeholder="$t('common.search')"
-            class="w-full sm:w-56 pl-9 pr-4 py-2 bg-slate-900/50 border border-white/10 rounded-lg text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+            :placeholder="$t('common.search') + ' (' + models.length + ' modèles)'"
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-900/80 border border-white/10 rounded-xl text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all shadow-sm"
           />
         </div>
-
-        <!-- Open Viewer Button -->
-        <NuxtLink
-          to="/viewer"
-          class="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors border border-indigo-500/50 shadow-lg shadow-indigo-500/20"
-          :title="$t('dashboard.models.openViewer')"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-          </svg>
-          <span class="hidden sm:inline">{{ $t('dashboard.models.openViewer') }}</span>
-        </NuxtLink>
       </div>
-    </div>
 
-    <!-- Upload Zone -->
-    <div 
-      class="border-2 border-dashed border-white/10 rounded-2xl p-10 text-center mb-8 bg-white/[0.02] transition-all" 
-      :class="{ 'border-indigo-500 bg-indigo-500/10': isDragging }"
-      @dragover.prevent="isDragging = true"
-      @dragleave.prevent="isDragging = false"
-      @drop.prevent="handleDrop"
-    >
-      <div class="space-y-4">
-        <div class="text-5xl mb-4 block">
-          <span v-if="!modelFile">📦</span>
-          <span v-else>✅</span>
-        </div>
-        <div v-if="!modelFile" class="space-y-2">
-          <h3 class="text-lg font-medium text-white">{{ $t('dashboard.models.upload.title') }}</h3>
-          <p class="text-slate-400">{{ $t('dashboard.models.upload.subtitle') }}</p>
-        </div>
-        <div v-else class="space-y-2">
-          <h3 class="text-lg font-medium text-white">{{ modelFile.name }}</h3>
-          <p class="text-slate-400">{{ (modelFile.size / 1024 / 1024).toFixed(2) }} MB</p>
-        </div>
+      <!-- Actions & Filters (Right Side) -->
+      <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto">
         
-        <input 
-          type="file" 
-          @change="handleFileChange" 
-          accept=".glb,.gltf,.zip" 
-          class="hidden"
-          id="model-file-input"
-        />
-        <label for="model-file-input" class="inline-block mt-4 px-5 py-2.5 bg-white/10 hover:bg-white/20 rounded-xl cursor-pointer transition-colors text-white font-medium" v-if="!modelFile">
-          {{ $t('common.browse') }}
-        </label>
-      </div>
-      
-      <!-- Upload Form (appears when file selected) -->
-      <form v-if="modelFile" @submit.prevent="uploadModel" class="mt-6 text-left max-w-lg mx-auto bg-slate-900/50 p-6 rounded-xl border border-white/10">
-        <div class="space-y-3 mb-6">
-          <input v-model="modelName" :placeholder="$t('dashboard.models.edit.name') + ' *'" required class="w-full px-4 py-3 bg-slate-900/80 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 transition-colors" />
-          <input v-model="modelDesc" :placeholder="$t('dashboard.models.edit.shortDescription') + ' (' + $t('common.optional') + ')'" class="w-full px-4 py-3 bg-slate-900/80 border border-white/10 rounded-xl text-white focus:outline-none focus:border-indigo-500 transition-colors" />
-        </div>
-        <div class="flex gap-3 justify-end">
-          <button type="button" @click="clearUpload" class="px-4 py-2 text-slate-400 hover:text-white transition-colors">{{ $t('dashboard.models.upload.cancel') }}</button>
-          <button type="submit" :disabled="uploading" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium border border-indigo-500/50 shadow-lg shadow-indigo-500/20 disabled:opacity-70 disabled:cursor-not-allowed">
-            {{ uploading ? '⏳ ' + $t('dashboard.models.upload.uploading') : '🚀 ' + $t('dashboard.models.upload.submit') }}
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Collection Filter Bar -->
-    <div class="flex flex-wrap justify-between items-center mb-6 gap-3" v-if="collections.length > 0 || models.length > 0">
-      <div class="flex flex-wrap gap-2 items-center">
-        <button 
-          class="px-3 py-1.5 rounded-full border text-xs font-medium transition-colors" 
-          :class="!selectedCollection ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent text-slate-400 border-white/10 hover:border-white/20'"
-          @click="selectedCollection = null"
-        >
-          {{ $t('common.all') }} ({{ models.length }})
-        </button>
-        
-        <div 
-          v-for="col in collections" 
-          :key="col.id"
-          class="group relative flex items-center"
-        >
+        <!-- Collection Filter Pills -->
+        <div class="flex flex-wrap gap-2 items-center mr-auto xl:mr-0">
           <button 
-            class="px-3 py-1.5 rounded-full border text-xs font-medium transition-colors"
-            :class="selectedCollection === col.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent text-slate-400 border-white/10 hover:border-white/20'"
-            :style="selectedCollection === col.id ? {} : { borderColor: col.color + '40', color: col.color }"
-            @click="selectedCollection = col.id"
+            class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors" 
+            :class="!selectedCollection ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-900/20' : 'bg-slate-800/50 text-slate-400 border-white/10 hover:border-white/20 hover:text-white'"
+            @click="selectedCollection = null"
           >
-            {{ col.name }} ({{ col.models_count || 0 }})
+            {{ $t('common.all') }}
           </button>
+          
+          <div 
+            v-for="col in collections" 
+            :key="col.id"
+            class="group relative flex items-center"
+          >
+            <button 
+              class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors"
+              :class="selectedCollection === col.id ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-900/20' : 'bg-slate-800/50 text-slate-400 border-white/10 hover:border-white/20 hover:text-white'"
+              @click="selectedCollection = col.id"
+            >
+              {{ col.name }}
+            </button>
+            <button 
+              class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-slate-700 text-slate-300 rounded-full flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:text-white transition-all cursor-pointer shadow-md transform scale-90 hover:scale-110" 
+              @click.stop="deleteCollection(col)"
+              :title="$t('common.delete')"
+            >×</button>
+          </div>
+          
           <button 
-            class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer shadow-md" 
-            @click.stop="deleteCollection(col)"
-            :title="$t('common.delete')"
-          >×</button>
+            v-if="!showAddCollection"
+            class="px-2 py-1.5 rounded-lg border border-dashed border-white/20 text-xs text-slate-500 hover:text-indigo-400 hover:border-indigo-400/50 transition-colors flex items-center gap-1" 
+            @click="showAddCollection = true"
+          >
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+          </button>
         </div>
         
-        <button class="px-3 py-1.5 rounded-full border border-dashed border-white/20 text-xs text-slate-400 hover:text-white hover:border-white/40 transition-colors" @click="showAddCollection = !showAddCollection">
-          + {{ $t('dashboard.collections.add') }}
-        </button>
-      </div>
-      
-      <!-- Inline Add Collection -->
-      <div v-if="showAddCollection" class="flex gap-2">
-        <input 
-          v-model="newCollectionName" 
-          :placeholder="$t('dashboard.collections.newPlaceholder')" 
-          @keyup.enter="createCollection"
-          class="px-3 py-1.5 bg-slate-900/50 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-indigo-500 w-40"
-        />
-        <button @click="createCollection" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors">{{ $t('dashboard.collections.create') }}</button>
+        <!-- Inline Add Collection Input -->
+        <div v-if="showAddCollection" class="flex gap-2 items-center animate-fade-in-right">
+          <input 
+            v-model="newCollectionName" 
+            ref="newCollectionInput"
+            :placeholder="$t('dashboard.collections.newPlaceholder')" 
+            @keyup.enter="createCollection"
+            @blur="!newCollectionName && (showAddCollection = false)"
+            class="px-3 py-1.5 bg-slate-900/80 border border-white/10 rounded-lg text-white text-xs focus:outline-none focus:border-indigo-500 w-32"
+          />
+          <button @click="createCollection" class="p-1.5 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+          </button>
+        </div>
+
+        <div class="w-px h-8 bg-white/10 hidden xl:block mx-1"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-3 w-full sm:w-auto ml-auto sm:ml-0">
+           <!-- Add Model Button -->
+           <button
+            type="button"
+            @click="openUploadModal"
+            class="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transform hover:-translate-y-0.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>{{ $t('dashboard.models.add') || 'Ajouter un modèle' }}</span>
+          </button>
+        </div>
+
       </div>
     </div>
 
@@ -342,12 +311,20 @@
       @save="saveModel"
       @update-model="handleModelUpdate"
     />
+
+    <!-- Upload Modal -->
+    <DashboardModelUploadModal
+      :show="showUploadModal"
+      @close="showUploadModal = false"
+      @upload-success="handleUploadSuccess"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import DashboardModelEditModal from './ModelEditModal.vue'
+import DashboardModelUploadModal from './ModelUploadModal.vue'
 import { useToast } from '~/composables/useToast'
 import { useApi } from '~/composables/useApi'
 import { useI18n } from 'vue-i18n'
@@ -363,12 +340,6 @@ const { t } = useI18n()
 const toast = useToast()
 
 // State
-const isDragging = ref(false)
-const modelFile = ref<File | null>(null)
-const modelName = ref('')
-const modelDesc = ref('')
-const uploading = ref(false)
-
 const selectedCollection = ref<number | null>(null)
 const showAddCollection = ref(false)
 const newCollectionName = ref('')
@@ -376,8 +347,9 @@ const newCollectionName = ref('')
 // View State
 const searchQuery = ref('')
 
-// Edit Modal State
+// Modal States
 const showEditModal = ref(false)
+const showUploadModal = ref(false)
 const editingModel = ref<any>(null)
 
 // Computed
@@ -407,52 +379,14 @@ const formatPrice = (price: number, currency: string) => {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(price)
 }
 
-// Upload Handlers
-const handleDrop = (e: DragEvent) => {
-  isDragging.value = false
-  const files = e.dataTransfer?.files
-  if (files && files[0]) {
-    modelFile.value = files[0]
-    modelName.value = files[0].name.replace(/\.[^/.]+$/, '') 
-  }
+const openUploadModal = () => {
+  showUploadModal.value = true
 }
 
-const handleFileChange = (e: Event) => {
-  const files = (e.target as HTMLInputElement).files
-  if (files && files[0]) {
-    modelFile.value = files[0]
-    modelName.value = files[0].name.replace(/\.[^/.]+$/, '') 
-  }
-}
-
-const clearUpload = () => {
-  modelFile.value = null
-  modelName.value = ''
-  modelDesc.value = ''
-}
-
-const uploadModel = async () => {
-  if (!modelFile.value || !modelName.value) return
-  uploading.value = true
-  
-  const formData = new FormData()
-  formData.append('file', modelFile.value)
-  formData.append('name', modelName.value)
-  if (modelDesc.value) formData.append('description', modelDesc.value)
-
-  try {
-    await useApi('/api/models', {
-      method: 'POST',
-      body: formData
-    })
-    toast.success(t('dashboard.models.upload.success'))
-    clearUpload()
-    emit('refresh')
-  } catch (e) {
-    toast.error(t('dashboard.models.upload.error'))
-  } finally {
-    uploading.value = false
-  }
+const handleUploadSuccess = (newModel: any) => {
+  emit('refresh')
+  // Optional: open edit modal immediately after upload to add more details?
+  // openEditModal(newModel) 
 }
 
 // Collection Handlers
