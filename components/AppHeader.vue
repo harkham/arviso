@@ -1,6 +1,6 @@
 <template>
   <header class="w-full fixed top-0 left-0 z-50 bg-slate-900/70 backdrop-blur-md border-b border-white/10 flex flex-col">
-    <PromoBanner />
+    <PromoBanner v-if="route.path === '/'" />
     <div class="max-w-[1200px] mx-auto px-5 h-[80px] w-full flex items-center justify-between">
       <NuxtLink to="/" class="no-underline text-2xl font-bold tracking-tighter text-slate-50 flex items-center">
         <span class="bg-gradient-to-br from-white to-slate-400 bg-clip-text text-transparent">ARVISO</span>
@@ -140,6 +140,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 
+const route = useRoute()
 const { user, token, logout, fetchUser } = useAuth()
 const showMenu = ref(false)
 const showMobileMenu = ref(false)

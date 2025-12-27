@@ -650,6 +650,7 @@
         "yearly": "Yearly",
         "perMonth": "/month",
         "perYear": "/year",
+        "months": "months",
         "cta": {
             "free": "Start for free",
             "pro": "Subscribe",

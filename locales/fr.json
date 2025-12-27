@@ -661,6 +661,7 @@
         "yearly": "Annuel",
         "perMonth": "/mois",
         "perYear": "/an",
+        "months": "mois",
         "cta": {
             "free": "Démarrer gratuitement",
             "pro": "S'abonner",
