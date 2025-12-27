@@ -61,83 +61,67 @@
     },
     "home": {
         "hero": {
-            "badge": "🚀 Nouvelle génération e-commerce",
-            "title": "Donnez vie à vos produits grâce à la",
-            "titleHighlight": "Réalité Augmentée",
-            "subtitle": "ARVISO transforme votre catalogue en expérience immersive. Vos clients visualisent vos produits chez eux, sans application.",
-            "cta": "Commencer Gratuitement"
+            "badge": "✨ La plateforme AR Professionnelle",
+            "title": "Votre Showroom Privé",
+            "titleHighlight": "Premium",
+            "subtitle": "Créez des présentations en Réalité Augmentée époustouflantes. Partagez en toute sécurité avec vos équipes, clients ou partenaires.",
+            "cta": "Créer mon Showroom"
         },
         "showroom": {
             "title": "Showroom Immersif",
             "subtitle": "Découvrez la qualité de nos rendus 3D en temps réel."
         },
-        "hero3d": {
-            "chair": {
-                "title": "Expérience Immersive",
-                "subtitle": "Bluffez vos clients instantanément",
-                "feature1": "Projection à taille réelle",
-                "feature2": "Textures ultra-réalistes",
-                "feature3": "Accélérez la décision"
-            },
-            "showroom": {
-                "title": "Votre Showroom",
-                "subtitle": "Créez votre vitrine virtuelle",
-                "feature1": "Ajoutez vos produits",
-                "feature2": "Générez un lien ou QR code",
-                "feature3": "C'est prêt !"
-            }
-        },
         "features": {
-            "title": "Tout ce qu'il vous faut pour",
-            "titleHighlight": "réussir",
-            "subtitle": "Une plateforme complète pour transformer votre catalogue en expérience immersive."
+            "title": "Des outils pro pour une",
+            "titleHighlight": "présentation parfaite",
+            "subtitle": "Une plateforme complète pour organiser, visualiser et partager vos actifs 3D professionnellement."
         },
         "featureList": [
             {
-                "title": "AR sans App",
-                "description": "Vos clients visualisent les produits directement dans leur espace, sans téléchargement."
+                "title": "Thèmes Personnalisables",
+                "description": "Choisissez parmi 8+ mises en page premium : Grille, Cinématique, Story... Adaptez le style à votre image."
             },
             {
-                "title": "Conversion Auto",
-                "description": "Uploadez un GLB ou USDZ, on génère automatiquement l'autre format. Compatible Android & iOS."
+                "title": "Partage Sécurisé",
+                "description": "Contrôlez l'accès avec des liens privés et mot de passe. Idéal pour les revues internes ou collections confidentielles."
             },
             {
-                "title": "Studio 3D",
-                "description": "Composez des scènes 3D avec vos modèles et exportez en un clic."
+                "title": "Visualiseur 3D & AR",
+                "description": "Rendu haute fidélité. Compatible WebAR sur iOS & Android sans aucune application."
             },
             {
-                "title": "Showroom Pro",
-                "description": "8 thèmes personnalisables pour votre vitrine : Grille, Vitrine, Carousel, Immersif... Partagez un lien unique avec vos clients."
+                "title": "Catalogue Intelligent",
+                "description": "Organisez vos actifs par collection. Ajoutez spécifications, descriptions et variantes."
+            },
+            {
+                "title": "Tous Formats",
+                "description": "Conversion automatique GLB, USDZ et OBJ. Nous gérons la technique pour vous."
+            },
+            {
+                "title": "Interne & Externe",
+                "description": "Utilisez pour la validation design, les présentations commerciales B2B ou les vitrines publiques."
             },
             {
                 "title": "Analytics",
-                "description": "Suivez les vues et l'engagement sur vos modèles en temps réel."
-            },
-            {
-                "title": "Leads Intégrés",
-                "description": "Récupérez les demandes de devis directement dans votre dashboard."
-            },
-            {
-                "title": "Collections",
-                "description": "Organisez vos produits par catégories et collections."
+                "description": "Suivez l'engagement et les vues sur vos liens partagés."
             }
         ],
         "stats": [
             {
-                "value": "🤖+🍎",
-                "label": "Android & iOS"
+                "value": "8+",
+                "label": "Thèmes Premium"
             },
             {
-                "value": "GLB ↔ USDZ",
-                "label": "Conversion auto"
+                "value": "WebXR",
+                "label": "Mode Studio"
             },
             {
-                "value": "< 1min",
-                "label": "Intégration"
+                "value": "AR Native",
+                "label": "iOS & Android"
             },
             {
-                "value": "0",
-                "label": "App requise"
+                "value": "GLB & USDZ",
+                "label": "Format Auto"
             }
         ],
         "howItWorks": {
@@ -152,25 +136,25 @@
             "step3Desc": "Envoyez votre lien showroom et recevez des demandes de devis."
         },
         "useCases": {
-            "title": "Parfait pour",
-            "titleHighlight": "votre industrie",
-            "subtitle": "ARVISO s'adapte à tous les secteurs qui ont besoin de présenter des produits en 3D.",
+            "title": "Polyvalent pour",
+            "titleHighlight": "tous vos besoins",
+            "subtitle": "De la validation interne à la vente publique, ARVISO s'adapte à votre flux de travail.",
             "items": [
                 {
-                    "title": "Mobilier & Décoration",
-                    "description": "Vos clients visualisent canapés, tables et décorations directement dans leur salon."
+                    "title": "Équipes Design",
+                    "description": "Validez les concepts 3D en interne avant production. Partagez des liens privés avec les parties prenantes."
                 },
                 {
-                    "title": "Immobilier & Architecture",
-                    "description": "Présentez des maquettes 3D et plans d'aménagement en réalité augmentée."
+                    "title": "Ventes & B2B",
+                    "description": "Équipez vos commerciaux d'un catalogue digital. Présentez les produits en AR lors des rendez-vous clients."
                 },
                 {
-                    "title": "Industrie & B2B",
-                    "description": "Montrez vos machines et équipements industriels à l'échelle réelle."
+                    "title": "Vitrines Marketing",
+                    "description": "Créez des collections saisonnières publiques ou des pop-up stores virtuels."
                 },
                 {
-                    "title": "Mode & Accessoires",
-                    "description": "Permettez l'essayage virtuel de bijoux, lunettes et accessoires."
+                    "title": "Catalogues Produits",
+                    "description": "Centralisez tous vos actifs 3D dans une bibliothèque belle et accessible."
                 }
             ]
         },
@@ -203,20 +187,16 @@
                     "answer": "Non ! ARVISO est conçu pour être utilisé sans aucune compétence technique. Uploadez vos modèles 3D et c'est tout."
                 },
                 {
-                    "question": "Mes clients doivent-ils installer une application ?",
-                    "answer": "Non, c'est l'avantage principal d'ARVISO. La réalité augmentée fonctionne directement depuis le navigateur mobile (Safari sur iOS, Chrome sur Android)."
+                    "question": "Puis-je l'utiliser en interne ?",
+                    "answer": "Absolument. Vous pouvez garder votre showroom privé (mot de passe) pour des revues internes ou des présentations clients spécifiques."
                 },
                 {
-                    "question": "Quels formats 3D sont supportés ?",
-                    "answer": "Nous supportons les formats GLB et GLTF, qui sont les standards du web 3D. La plupart des outils de modélisation 3D peuvent exporter dans ces formats."
+                    "question": "Comment fonctionnent les thèmes ?",
+                    "answer": "Nous proposons des thèmes professionnels (Grille, Cinématique, etc.). Vous pouvez changer de thème instantanément pour trouver le meilleur style."
                 },
                 {
-                    "question": "Comment fonctionne la tarification ?",
-                    "answer": "Nous proposons un plan gratuit pour démarrer (3 modèles), puis des plans Pro (29€/mois) et Enterprise (99€/mois) pour plus de fonctionnalités."
-                },
-                {
-                    "question": "Puis-je personnaliser l'apparence de mon showroom ?",
-                    "answer": "Oui ! Ajoutez votre logo, choisissez votre couleur de thème, et personnalisez l'URL de votre showroom. Les clients Enterprise peuvent même utiliser leur propre domaine."
+                    "question": "Faut-il installer une app ?",
+                    "answer": "Non. Votre showroom s'ouvre dans n'importe quel navigateur, et l'AR fonctionne directement sur les téléphones iOS et Android."
                 }
             ]
         },
