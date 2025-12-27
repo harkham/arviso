@@ -507,7 +507,9 @@
                 "conversionInProgress": "Conversion in progress...",
                 "conversionFailed": "Conversion failed",
                 "convertTo": "Convert to",
-                "allFormatsAvailable": "All formats available"
+                "allFormatsAvailable": "All formats available",
+                "cancel": "Cancel",
+                "retry": "Retry"
             }
         },
         "profile": {

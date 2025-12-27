@@ -252,6 +252,28 @@ class Model3DController extends Controller
     }
 
     /**
+     * Cancel an ongoing conversion
+     */
+    public function cancelConversion($id)
+    {
+        $model = auth()->user()->models3d()->find($id);
+
+        if (!$model) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        // Only cancel if conversion is in progress
+        if (!in_array($model->conversion_status, ['pending', 'processing'])) {
+            return response()->json(['error' => 'No conversion in progress'], 400);
+        }
+
+        $model->conversion_status = 'cancelled';
+        $model->save();
+
+        return response()->json($model->fresh()->load('images'));
+    }
+
+    /**
      * Update model files (GLB or USDZ)
      */
     public function updateFile(Request $request, $id)
@@ -286,7 +308,7 @@ class Model3DController extends Controller
 
             // Store new file
             $model->file_path = $request->file('file')->store('models', 'public');
-            $model->conversion_status = null; // Reset conversion status
+            $model->conversion_status = ''; // Reset conversion status
         }
 
         // Handle USDZ file
@@ -307,7 +329,7 @@ class Model3DController extends Controller
 
             // Store new file
             $model->usdz_path = $request->file('file_usdz')->store('models', 'public');
-            $model->conversion_status = null; // Reset conversion status
+            $model->conversion_status = ''; // Reset conversion status
         }
 
         $model->save();
@@ -340,7 +362,7 @@ class Model3DController extends Controller
         }
 
         $model->file_path = null;
-        $model->conversion_status = null;
+        $model->conversion_status = '';
         $model->save();
 
         return response()->json($model->fresh()->load('images'));
@@ -371,7 +393,7 @@ class Model3DController extends Controller
         }
 
         $model->usdz_path = null;
-        $model->conversion_status = null;
+        $model->conversion_status = '';
         $model->save();
 
         return response()->json($model->fresh()->load('images'));

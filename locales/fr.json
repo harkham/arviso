@@ -521,7 +521,9 @@
                 "conversionInProgress": "Conversion en cours...",
                 "conversionFailed": "Échec de la conversion",
                 "convertTo": "Convertir en",
-                "allFormatsAvailable": "Tous les formats disponibles"
+                "allFormatsAvailable": "Tous les formats disponibles",
+                "cancel": "Annuler",
+                "retry": "Réessayer"
             }
         },
         "status": {

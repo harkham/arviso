@@ -116,14 +116,34 @@
 
           <!-- Conversion Section -->
           <div class="conversion-section" v-if="model">
-            <div class="conversion-status" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'">
-              <span class="conversion-indicator processing"></span>
-              <span>{{ $t('dashboard.models.files3d.conversionInProgress') }}</span>
+            <!-- In Progress -->
+            <div class="conversion-status-row" v-if="model.conversion_status === 'pending' || model.conversion_status === 'processing'">
+              <div class="conversion-status">
+                <span class="conversion-indicator processing"></span>
+                <span>{{ $t('dashboard.models.files3d.conversionInProgress') }}</span>
+              </div>
+              <button type="button" @click="cancelConversion" class="btn-cancel-conversion" :disabled="cancellingConversion">
+                {{ cancellingConversion ? '⏳' : '✕' }} {{ $t('dashboard.models.files3d.cancel') }}
+              </button>
             </div>
-            <div class="conversion-status" v-else-if="model.conversion_status === 'failed'">
-              <span class="conversion-indicator failed"></span>
-              <span>{{ $t('dashboard.models.files3d.conversionFailed') }}</span>
+
+            <!-- Failed -->
+            <div class="conversion-status-row" v-else-if="model.conversion_status === 'failed'">
+              <div class="conversion-status">
+                <span class="conversion-indicator failed"></span>
+                <span>{{ $t('dashboard.models.files3d.conversionFailed') }}</span>
+              </div>
+              <button
+                type="button"
+                @click="retryConversion"
+                class="btn-retry-conversion"
+                :disabled="convertingFormat !== null"
+              >
+                🔄 {{ $t('dashboard.models.files3d.retry') }}
+              </button>
             </div>
+
+            <!-- Can Convert (no status, cancelled, or completed) -->
             <div class="conversion-actions" v-else>
               <button
                 v-if="model.file_path && !model.usdz_path"
@@ -289,6 +309,7 @@ watch(() => props.model, (newModel) => {
 const uploadingGlb = ref(false)
 const uploadingUsdz = ref(false)
 const convertingFormat = ref<string | null>(null)
+const cancellingConversion = ref(false)
 
 // GLB File Handlers
 const handleGlbUpload = async (event: Event) => {
@@ -388,6 +409,34 @@ const triggerConversion = async (targetFormat: string) => {
   } finally {
     convertingFormat.value = null
   }
+}
+
+// Cancel Conversion
+const cancelConversion = async () => {
+  if (!props.model) return
+
+  cancellingConversion.value = true
+  try {
+    const res = await useApi<any>(`/api/models/${props.model.id}/conversion/cancel`, {
+      method: 'POST'
+    })
+    toast.success('Conversion annulée')
+    emit('update-model', res)
+    stopPolling()
+  } catch (e: any) {
+    toast.error(e.data?.error || 'Erreur lors de l\'annulation')
+  } finally {
+    cancellingConversion.value = false
+  }
+}
+
+// Retry Conversion
+const retryConversion = async () => {
+  if (!props.model) return
+
+  // Determine which format to convert to
+  const targetFormat = props.model.file_path && !props.model.usdz_path ? 'usdz' : 'glb'
+  await triggerConversion(targetFormat)
 }
 
 // Polling for conversion status
@@ -967,12 +1016,59 @@ const save = () => {
   border-top: 1px solid var(--glass-border);
 }
 
+.conversion-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .conversion-status {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+.btn-cancel-conversion {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.btn-cancel-conversion:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.btn-cancel-conversion:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.btn-retry-conversion {
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #a5b4fc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.btn-retry-conversion:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.2);
+}
+
+.btn-retry-conversion:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 
 .conversion-indicator {
