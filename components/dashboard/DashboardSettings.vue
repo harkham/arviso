@@ -344,7 +344,7 @@
                          
                          <!-- Locked Badge -->
                          <div v-if="isThemeLocked(theme.id)" class="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex items-center justify-center z-10">
-                            <span class="px-1.5 py-0.5 bg-amber-500/20 border border-amber-500/30 text-amber-400 text-[8px] font-bold rounded backdrop-blur-md uppercase tracking-wide">PRO</span>
+                            <span class="px-1.5 py-0.5 bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 text-[8px] font-bold rounded backdrop-blur-md uppercase tracking-wide">PRO</span>
                          </div>
                          
                          <!-- Active Indicator -->
