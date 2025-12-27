@@ -13,7 +13,10 @@ return new class extends Migration
     public function up(): void
     {
         // Modify the ENUM to add 'cancelled' status
-        DB::statement("ALTER TABLE models_3d MODIFY COLUMN conversion_status ENUM('none', 'pending', 'processing', 'completed', 'failed', 'cancelled') DEFAULT 'none'");
+        // SQLite doesn't support modify column and doesn't verify ENUMs (it's TEXT), so we can skip
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE models_3d MODIFY COLUMN conversion_status ENUM('none', 'pending', 'processing', 'completed', 'failed', 'cancelled') DEFAULT 'none'");
+        }
     }
 
     /**
@@ -25,6 +28,8 @@ return new class extends Migration
         DB::table('models_3d')->where('conversion_status', 'cancelled')->update(['conversion_status' => 'none']);
         
         // Then remove 'cancelled' from the ENUM
-        DB::statement("ALTER TABLE models_3d MODIFY COLUMN conversion_status ENUM('none', 'pending', 'processing', 'completed', 'failed') DEFAULT 'none'");
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement("ALTER TABLE models_3d MODIFY COLUMN conversion_status ENUM('none', 'pending', 'processing', 'completed', 'failed') DEFAULT 'none'");
+        }
     }
 };

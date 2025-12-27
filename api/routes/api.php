@@ -93,3 +93,4 @@ Route::get('widget/{id}', [App\Http\Controllers\WidgetController::class, 'show']
 
 // Public Configuration
 Route::get('config/plans', [App\Http\Controllers\SubscriptionController::class, 'plans']);
+Route::post('contact', [App\Http\Controllers\ContactController::class, 'send']);

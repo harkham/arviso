@@ -202,6 +202,13 @@
             "title": "Prêt à révolutionner votre catalogue ?",
             "subtitle": "Créez votre showroom AR en quelques minutes. Aucune carte bancaire requise.",
             "button": "Démarrer maintenant"
+        },
+        "contact": {
+            "title": "Contactez-nous",
+            "subtitle": "Une question ? Laissez-nous un message.",
+            "name": "Votre nom",
+            "email": "Votre email",
+            "message": "Comment pouvons-nous vous aider ?"
         }
     },
     "dashboard": {

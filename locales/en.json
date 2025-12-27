@@ -202,6 +202,13 @@
             "title": "Ready to revolutionize your catalog?",
             "subtitle": "Create your AR showroom in minutes. No credit card required.",
             "button": "Start now"
+        },
+        "contact": {
+            "title": "Contact Us",
+            "subtitle": "Have a question? Leave us a message.",
+            "name": "Your name",
+            "email": "Your email",
+            "message": "How can we help you?"
         }
     },
     "dashboard": {

@@ -354,6 +354,7 @@ const toggleFaq = (index: number) => {
       </section>
     </main>
 
+    <SupportWidget />
     <AppFooter />
   </div>
 </template>
