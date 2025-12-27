@@ -130,7 +130,9 @@ const toggleFaq = (index: number) => {
           </div>
           
           <div class="flex justify-center h-[500px] lg:h-[600px] w-full relative z-20">
-            <LandingHero3D />
+            <ClientOnly>
+              <LandingHero3D />
+            </ClientOnly>
           </div>
         </div>
         
