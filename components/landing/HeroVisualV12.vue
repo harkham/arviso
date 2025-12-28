@@ -49,7 +49,7 @@ let autoRotate: any
 const runSequence = () => {
     phase.value = 'select'
     rotationX.value = -20
-    rotationY.value = 45
+    rotationY.value = 225 // Adjusted +180deg to face front
 
     // Timing
     setTimeout(() => { phase.value = 'scan' }, 4000)
@@ -98,8 +98,8 @@ onUnmounted(() => {
     <div class="relative transition-all duration-1000 ease-in-out z-20"
          :class="phase === 'orbit' ? 'scale-100' : 'scale-100'">
         
-        <!-- The Device Frame -->
-        <div class="relative w-[300px] h-[600px] bg-slate-950 rounded-[55px] shadow-[0_30px_80px_rgba(0,0,0,0.6),0_0_0_2px_rgba(255,255,255,0.1)] border-[8px] border-slate-900 overflow-hidden ring-1 ring-white/10 transition-all duration-700"
+        <!-- The Device Frame (Slightly Reduced Size) -->
+        <div class="relative w-[280px] h-[580px] bg-slate-950 rounded-[50px] shadow-[0_30px_80px_rgba(0,0,0,0.6),0_0_0_2px_rgba(255,255,255,0.1)] border-[8px] border-slate-900 overflow-hidden ring-1 ring-white/10 transition-all duration-700"
              :class="phase === 'orbit' ? 'opacity-0 scale-90 blur-xl translate-y-20 pointer-events-none' : 'opacity-100'">
             
             <!-- Dynamic Island / Notch -->
@@ -250,6 +250,8 @@ onUnmounted(() => {
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] border border-indigo-400/50 rounded-full animate-shockwave pointer-events-none"></div>
         </div>
     </Transition>
+
+
 
   </div>
 </template>
