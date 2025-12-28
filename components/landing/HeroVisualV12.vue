@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 
-type Phase = 'select' | 'scan' | 'orbit'
-const phase = ref<Phase>('select')
+const phase = ref<'select' | 'scan' | 'orbit'>('select')
+const viewMode = ref<'sequence' | 'showcase'>('showcase') // Start with showcase
+const carouselIndex = ref(0) // 0: Analytics, 1: Commerce, 2: Global
 
 // Orbit Logic
 const rotationX = ref(-20)
@@ -22,8 +23,8 @@ const onMouseMove = (e: MouseEvent) => {
     mouseX.value = (clientX - left - width / 2) / 25
     mouseY.value = (clientY - top - height / 2) / 25
 
-    // Orbit Drag
-    if (isDragging.value && phase.value === 'orbit') {
+    // Orbit Drag (Only in sequence mode)
+    if (isDragging.value && phase.value === 'orbit' && viewMode.value === 'sequence') {
         const deltaX = e.clientX - startX.value
         const deltaY = e.clientY - startY.value
         rotationY.value += deltaX * 0.5
@@ -34,7 +35,7 @@ const onMouseMove = (e: MouseEvent) => {
 }
 
 const onMouseDown = (e: MouseEvent) => {
-    if (phase.value !== 'orbit') return
+    if (phase.value !== 'orbit' || viewMode.value !== 'sequence') return
     isDragging.value = true
     startX.value = e.clientX
     startY.value = e.clientY
@@ -45,33 +46,62 @@ const onMouseUp = () => { isDragging.value = false }
 // Animation Sequence
 let sequenceTimer: any
 let autoRotate: any
+let mainLoopTimer: any
+let carouselTimer: any
 
 const runSequence = () => {
+    // Reset to start of sequence
     phase.value = 'select'
     rotationX.value = -20
-    rotationY.value = 225 // Adjusted +180deg to face front
+    rotationY.value = 225 
 
-    // Timing
-    setTimeout(() => { phase.value = 'scan' }, 4000)
-    setTimeout(() => { phase.value = 'orbit' }, 8500)
+    // Sequence Timeline
+    setTimeout(() => { if(viewMode.value === 'sequence') phase.value = 'scan' }, 4000)
+    setTimeout(() => { if(viewMode.value === 'sequence') phase.value = 'orbit' }, 8500)
+}
+
+const startMainLoop = () => {
+    // 1. CAROUSEL SEQUENCE (3 slides x 5s = 15s)
+    viewMode.value = 'showcase'
+    carouselIndex.value = 0
+    
+    const nextSlide = () => {
+        if (viewMode.value !== 'showcase') return
+        
+        if (carouselIndex.value < 2) {
+            carouselIndex.value++
+            carouselTimer = setTimeout(nextSlide, 5000)
+        } else {
+             // 2. TRIGGER SCAN SEQUENCE (16s)
+             viewMode.value = 'sequence'
+             runSequence()
+             
+             // Schedule return to Carousel
+             mainLoopTimer = setTimeout(() => {
+                 startMainLoop() // Recursion
+             }, 16000)
+        }
+    }
+
+    // Start first slide timer
+    carouselTimer = setTimeout(nextSlide, 5000)
 }
 
 onMounted(() => {
-    runSequence()
-    sequenceTimer = setInterval(() => {
-        if (!isDragging.value) runSequence()
-    }, 20000)
-
+    startMainLoop()
+    
     window.addEventListener('mouseup', onMouseUp)
     autoRotate = setInterval(() => {
-        if (!isDragging.value && phase.value === 'orbit') {
+        // Only rotate in orbit phase of sequence
+        if (!isDragging.value && phase.value === 'orbit' && viewMode.value === 'sequence') {
             rotationY.value += 0.15 
         }
     }, 16)
 })
 
 onUnmounted(() => {
-    clearInterval(sequenceTimer)
+    clearTimeout(mainLoopTimer)
+    clearTimeout(carouselTimer)
     clearInterval(autoRotate)
     window.removeEventListener('mouseup', onMouseUp)
 })
@@ -94,13 +124,19 @@ onUnmounted(() => {
          <div class="absolute bottom-1/3 right-1/4 w-1.5 h-1.5 bg-indigo-300 rounded-full shadow-[0_0_15px_#818cf8] animate-twinkle-delay"></div>
     </div>
 
-    <!-- MAIN DEVICE CONTAINER -->
-    <div class="relative transition-all duration-1000 ease-in-out z-20"
-         :class="phase === 'orbit' ? 'scale-100' : 'scale-100'">
+    <!-- MODE SWITCH TRANSITION -->
+    <Transition name="mode-switch" mode="out-in">
         
-        <!-- The Device Frame (Slightly Reduced Size) -->
-        <div class="relative w-[280px] h-[580px] bg-slate-950 rounded-[50px] shadow-[0_30px_80px_rgba(0,0,0,0.6),0_0_0_2px_rgba(255,255,255,0.1)] border-[8px] border-slate-900 overflow-hidden ring-1 ring-white/10 transition-all duration-700"
-             :class="phase === 'orbit' ? 'opacity-0 scale-90 blur-xl translate-y-20 pointer-events-none' : 'opacity-100'">
+        <!-- MODE 1: THE JOURNEY SEQUENCE -->
+        <div v-if="viewMode === 'sequence'" key="sequence" class="relative w-full h-full flex items-center justify-center">
+
+            <!-- MAIN DEVICE CONTAINER -->
+            <div class="relative transition-all duration-[1.5s] ease-[cubic-bezier(0.23,1,0.32,1)] z-20"
+                 :class="phase === 'orbit' ? 'translate-y-[150px] scale-90 will-change-transform' : 'scale-100'">
+                
+                <!-- The Device Frame (Slightly Reduced Size) -->
+                <div class="relative w-[280px] h-[580px] bg-slate-950 rounded-[50px] shadow-[0_30px_80px_rgba(0,0,0,0.6),0_0_0_2px_rgba(255,255,255,0.1)] border-[8px] border-slate-900 overflow-hidden ring-1 ring-white/10 transition-all duration-[1.5s] ease-[cubic-bezier(0.23,1,0.32,1)] transform-style-3d bg-gradient-to-br from-slate-900 via-slate-950 to-black"
+                     :class="phase === 'orbit' ? 'projector-mode shadow-[0_0_50px_rgba(99,102,241,0.3)]' : ''">
             
             <!-- Dynamic Island / Notch -->
             <div class="absolute top-6 left-1/2 -translate-x-1/2 w-32 h-9 bg-black rounded-full z-50 flex items-center justify-center gap-2 transition-all duration-500 shadow-lg"
@@ -202,62 +238,229 @@ onUnmounted(() => {
             <div class="absolute inset-0 bg-gradient-to-tr from-white/10 via-transparent to-transparent pointer-events-none z-50 transition-opacity duration-200"
                  :style="{ opacity: 0.1 + (mouseX * 0.005) }"></div>
 
+
+
         </div>
     </div>
 
 
-    <!-- 3. ORBIT PHASE: THE ISOMETRIC ROOM (Mini-Showroom) -->
-    <Transition name="hologram-materialize">
-        <div v-show="phase === 'orbit'" class="absolute z-30 [perspective:1200px] pointer-events-auto cursor-grab active:cursor-grabbing">
-             <div class="scene">
-                <!-- The Room Container -->
-                <div class="room" :style="{ transform: `rotateX(${rotationX}deg) rotateY(${rotationY}deg)` }">
-                    <!-- Floor -->
-                    <div class="room-face floor">
-                        <div class="absolute inset-0 grid-pattern"></div>
-                    </div>
-                    <!-- Back Left Wall -->
-                    <div class="room-face wall-left">
-                        <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-indigo-500/10 to-transparent"></div>
-                    </div>
-                    <!-- Back Right Wall -->
-                    <div class="room-face wall-right">
-                        <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-purple-500/10 to-transparent"></div>
-                    </div>
+            <!-- 3. ORBIT PHASE: THE ISOMETRIC ROOM (Mini-Showroom) -->
+            <Transition name="hologram-materialize">
+                <div v-show="phase === 'orbit'" class="absolute z-30 [perspective:1200px] pointer-events-auto cursor-grab active:cursor-grabbing">
+                     <div class="scene">
+                        <!-- The Room Container -->
+                        <div class="room" :style="{ transform: `rotateX(${rotationX}deg) rotateY(${rotationY}deg)` }">
+                            <!-- Floor -->
+                            <div class="room-face floor">
+                                <div class="absolute inset-0 grid-pattern"></div>
+                            </div>
+                            <!-- Back Left Wall -->
+                            <div class="room-face wall-left">
+                                <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-indigo-500/10 to-transparent"></div>
+                            </div>
+                            <!-- Back Right Wall -->
+                            <div class="room-face wall-right">
+                                <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-purple-500/10 to-transparent"></div>
+                            </div>
 
-                    <!-- The Feature Piece (Pedestal + Floating Art) -->
-                    <div class="pedestal">
-                        <div class="pedestal-top"></div>
-                        <div class="pedestal-side s1"></div>
-                        <div class="pedestal-side s2"></div>
-                        <div class="pedestal-side s3"></div>
-                        <div class="pedestal-side s4"></div>
-                    </div>
-                    
-                    <!-- Floating Artifact (The "Piece") -->
-                    <div class="artifact animate-float-slow">
-                        <div class="artifact-core"></div>
-                        <div class="artifact-ring-1"></div>
-                        <div class="artifact-ring-2"></div>
-                    </div>
+                            <!-- The Feature Piece (Pedestal + Floating Art) -->
+                            <div class="pedestal">
+                                <div class="pedestal-top"></div>
+                                <div class="pedestal-side s1"></div>
+                                <div class="pedestal-side s2"></div>
+                                <div class="pedestal-side s3"></div>
+                                <div class="pedestal-side s4"></div>
+                            </div>
+                            
+                            <!-- Artifact: 3D PHONE -->
+                            <div class="artifact animate-float-complex">
+                                <!-- Phone Body -->
+                                <div class="phone-3d">
+                                    <div class="phone-face phone-front">
+                                        <div class="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-1 bg-black rounded-full"></div>
+                                        <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-[4px] border border-white/20"></div>
+                                    </div>
+                                    <div class="phone-face phone-back"></div>
+                                    <div class="phone-face phone-right"></div>
+                                    <div class="phone-face phone-left"></div>
+                                    <div class="phone-face phone-top"></div>
+                                    <div class="phone-face phone-bottom"></div>
+                                </div>
+                                <!-- Orbiting Rings -->
+                                <div class="artifact-ring-1 animate-spin-slow-reverse"></div>
+                                <div class="artifact-ring-2 animate-spin-slow"></div>
+                            </div>
 
-                    <!-- Volumetric Glow -->
-                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 bg-indigo-500/20 blur-3xl rounded-full pointer-events-none"></div>
+                            <!-- Particles inside Room -->
+                            <div class="absolute inset-0 pointer-events-none">
+                                <div v-for="n in 5" :key="n" class="absolute w-1 h-1 bg-white rounded-full animate-float-particle" 
+                                     :style="{ top: `${Math.random()*100}%`, left: `${Math.random()*100}%`, animationDelay: `${n*0.5}s` }"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            
-            <!-- Shockwave Ring Effect on Enter -->
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] border border-indigo-400/50 rounded-full animate-shockwave pointer-events-none"></div>
+            </Transition>
         </div>
-    </Transition>
+
+        <div v-else key="showcase" class="relative w-full h-full flex items-center justify-center p-10">
+            <!-- MODE 2: CAROUSEL SHOWCASE (3 Visuals) -->
+            <!-- Glass Dashboard Container -->
+            <div class="relative w-[340px] h-[420px] bg-slate-900/40 backdrop-blur-2xl rounded-[40px] border border-white/10 shadow-[0_30px_60px_-10px_rgba(0,0,0,0.5)] overflow-hidden animate-float-card group cursor-pointer hover:border-indigo-500/30 transition-colors duration-500">
+                
+                <!-- Inner Glare -->
+                <div class="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none"></div>
+
+                <!-- CAROUSEL CONTENT TRANSITION -->
+                <Transition name="fade-slide" mode="out-in">
+                    
+                    <!-- SLIDE 1: ANALYTICS -->
+                    <div v-if="carouselIndex === 0" key="analytics" class="w-full h-full">
+                         <!-- Header -->
+                        <div class="absolute top-8 left-8 right-8 flex justify-between items-start z-10">
+                            <div>
+                                <div class="text-white font-bold text-lg leading-tight">AR Analytics</div>
+                                <div class="text-white/40 text-xs mt-1">Real-time Performance</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <div class="flex items-center gap-1.5 bg-green-500/20 px-2 py-1 rounded-full border border-green-500/20">
+                                    <div class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
+                                    <span class="text-[9px] font-bold text-green-400 uppercase tracking-wider">LIVE</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Chart Area -->
+                        <div class="absolute top-24 left-0 w-full h-32 px-4">
+                            <!-- SVG Chart Line -->
+                            <svg viewBox="0 0 100 40" class="w-full h-full overflow-visible drop-shadow-[0_4px_10px_rgba(99,102,241,0.3)]">
+                                <path d="M0,35 Q10,32 20,25 T40,20 T60,15 T80,10 T100,5" fill="none" stroke="url(#gradientLine)" stroke-width="2" stroke-linecap="round" class="animate-draw-line" />
+                                <defs>
+                                    <linearGradient id="gradientLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#818cf8" stop-opacity="0.2" />
+                                        <stop offset="50%" stop-color="#818cf8" />
+                                        <stop offset="100%" stop-color="#c084fc" />
+                                    </linearGradient>
+                                </defs>
+                                <!-- Floating Points -->
+                                <circle cx="20" cy="25" r="1.5" fill="white" class="animate-ping-slow" />
+                                <circle cx="60" cy="15" r="1.5" fill="white" class="animate-ping-slow" style="animation-delay: 1s" />
+                                <circle cx="100" cy="5" r="2" fill="white" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- SLIDE 2: COMMERCE (Product) -->
+                    <div v-else-if="carouselIndex === 1" key="commerce" class="w-full h-full">
+                         <!-- Header -->
+                        <div class="absolute top-8 left-8 right-8 flex justify-between items-start z-10">
+                            <div>
+                                <div class="text-white font-bold text-lg leading-tight">Immersive</div>
+                                <div class="text-white/40 text-xs mt-1">Product Experience</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-indigo-500/20 px-2 py-1 rounded-full border border-indigo-500/20">
+                                <span class="text-[9px] font-bold text-indigo-400 uppercase tracking-wider">3D VIEW</span>
+                            </div>
+                        </div>
+
+                        <!-- Central Product Icon -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 flex items-center justify-center">
+                             <div class="w-24 h-24 rounded-2xl bg-gradient-to-tr from-white/10 to-transparent border border-white/10 rotate-12 backdrop-blur-md flex items-center justify-center shadow-2xl">
+                                 <!-- Simple Chair Icon SVG -->
+                                 <svg viewBox="0 0 24 24" fill="none" class="w-12 h-12 text-white/80" stroke="currentColor" stroke-width="1.5">
+                                     <path d="M7 10v10M17 10v10M7 10h10v-3a4 4 0 00-8 0v3z" />
+                                 </svg>
+                             </div>
+                             <!-- Floating Tags -->
+                             <div class="absolute -right-4 top-0 bg-slate-800/90 text-[8px] text-white px-2 py-1 rounded-full border border-white/10 animate-float-slow">
+                                 $499.00
+                             </div>
+                             <div class="absolute -left-4 bottom-0 bg-slate-800/90 text-[8px] text-white px-2 py-1 rounded-full border border-white/10 animate-float-slow" style="animation-delay: 1.5s">
+                                 Velvet
+                             </div>
+                        </div>
+
+                        <!-- Action Button -->
+                        <div class="absolute bottom-8 left-1/2 -translate-x-1/2">
+                            <div class="bg-indigo-600 text-white text-[10px] font-bold py-2 px-6 rounded-full shadow-lg shadow-indigo-500/40 animate-pulse-slow">
+                                VIEW IN ROOM
+                            </div>
+                        </div>
+                    </div>
+                
+                    <!-- SLIDE 3: GLOBAL (Map) -->
+                    <div v-else-if="carouselIndex === 2" key="global" class="w-full h-full">
+                         <!-- Header -->
+                        <div class="absolute top-8 left-8 right-8 flex justify-between items-start z-10">
+                            <div>
+                                <div class="text-white font-bold text-lg leading-tight">Global Reach</div>
+                                <div class="text-white/40 text-xs mt-1">Active Users Worldwide</div>
+                            </div>
+                        </div>
+
+                        <!-- Globe/Map Visualization -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 opacity-50">
+                             <div class="w-full h-full rounded-full border border-white/10 flex items-center justify-center animate-spin-slow">
+                                 <div class="w-[90%] h-[90%] rounded-full border border-dashed border-white/10 flex items-center justify-center rotate-45">
+                                      <div class="w-2 h-2 bg-indigo-400 rounded-full shadow-[0_0_10px_#818cf8] absolute top-2"></div>
+                                      <div class="w-2 h-2 bg-pink-400 rounded-full shadow-[0_0_10px_#e879f9] absolute bottom-4 right-4"></div>
+                                 </div>
+                             </div>
+                        </div>
+
+                         <div class="absolute bottom-12 left-0 w-full text-center">
+                            <div class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">1.2M+</div>
+                            <div class="text-xs text-slate-400">Interactions</div>
+                        </div>
+                    </div>
+
+                </Transition>
 
 
+                <!-- Bottom Stats (Shared or Conditional) -->
+                <div v-if="carouselIndex === 0" class="absolute bottom-0 w-full p-6 bg-gradient-to-t from-black/50 to-transparent">
+                    <div class="flex justify-between items-end">
+                        <div class="flex -space-x-3">
+                            <div v-for="n in 3" :key="n" class="w-8 h-8 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center text-[10px] text-white font-bold relative z-10">
+                                <span v-if="n<3">U{{n}}</span>
+                                <span v-else>+</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-white">4.2k</div>
+                            <div class="text-xs text-indigo-300">Active Views</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Floating Elements around Card -->
+            <div class="absolute top-1/4 left-1/4 w-32 h-32 bg-purple-500/20 rounded-full blur-3xl animate-pulse-slow -z-10"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl animate-pulse-slow -z-10" style="animation-delay: 1s"></div>
+        </div>
+    </Transition>  
 
   </div>
 </template>
 
 <style scoped>
-/* Keyframes */
+/* 3D Phone Styles */
+.phone-3d { 
+    position: absolute; top: 50%; left: 50%; width: 40px; height: 80px; 
+    transform-style: preserve-3d; 
+    transform: translate(-50%, -50%);
+}
+.phone-face { 
+    position: absolute; background: rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.2);
+}
+.phone-front { width: 40px; height: 80px; transform: translateZ(5px); background: #000; border-radius: 6px; overflow: hidden; }
+.phone-back { width: 40px; height: 80px; transform: translateZ(-5px) rotateY(180deg); background: linear-gradient(to bottom right, #333, #111); border-radius: 6px; }
+.phone-right { width: 10px; height: 80px; transform: rotateY(90deg) translateZ(35px); background: #222; }
+.phone-left { width: 10px; height: 80px; transform: rotateY(-90deg) translateZ(5px); background: #222; }
+.phone-top { width: 40px; height: 10px; transform: rotateX(90deg) translateZ(5px); background: #222; }
+.phone-bottom { width: 40px; height: 10px; transform: rotateX(-90deg) translateZ(75px); background: #222; }
+
+/* Existing Keyframes */
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .animate-blink { animation: blink 1s step-end infinite; }
 
