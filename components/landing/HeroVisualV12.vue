@@ -56,8 +56,8 @@ const runSequence = () => {
     rotationY.value = 225 
 
     // Sequence Timeline
-    setTimeout(() => { if(viewMode.value === 'sequence') phase.value = 'scan' }, 4000)
-    setTimeout(() => { if(viewMode.value === 'sequence') phase.value = 'orbit' }, 8500)
+    setTimeout(() => { if(viewMode.value === 'sequence') phase.value = 'scan' }, 2500)
+    setTimeout(() => { if(viewMode.value === 'sequence') phase.value = 'orbit' }, 5000)
 }
 
 const startMainLoop = () => {
@@ -70,21 +70,21 @@ const startMainLoop = () => {
         
         if (carouselIndex.value < 2) {
             carouselIndex.value++
-            carouselTimer = setTimeout(nextSlide, 5000)
+            carouselTimer = setTimeout(nextSlide, 3500)
         } else {
-             // 2. TRIGGER SCAN SEQUENCE (16s)
+             // 2. TRIGGER SCAN SEQUENCE (10s)
              viewMode.value = 'sequence'
              runSequence()
              
              // Schedule return to Carousel
              mainLoopTimer = setTimeout(() => {
                  startMainLoop() // Recursion
-             }, 16000)
+             }, 10000)
         }
     }
 
     // Start first slide timer
-    carouselTimer = setTimeout(nextSlide, 5000)
+    carouselTimer = setTimeout(nextSlide, 3500)
 }
 
 onMounted(() => {
@@ -113,16 +113,7 @@ onUnmounted(() => {
        :class="{ 'cursor-grab active:cursor-grabbing': phase === 'orbit' }"
        @mousedown="onMouseDown" @mousemove="onMouseMove">
     
-    <!-- Ambient Universe Background (Subtle) -->
-    <div class="absolute inset-0 pointer-events-none transition-transform duration-100 ease-out z-0"
-         :style="{ transform: `translate(${mouseX}px, ${mouseY}px)` }">
-         <!-- Very subtle ambient glow, no hard background -->
-         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow"></div>
-         
-         <!-- Starfield/Particles -->
-         <div class="absolute top-1/3 left-1/4 w-1 h-1 bg-white rounded-full shadow-[0_0_10px_white] animate-twinkle"></div>
-         <div class="absolute bottom-1/3 right-1/4 w-1.5 h-1.5 bg-indigo-300 rounded-full shadow-[0_0_15px_#818cf8] animate-twinkle-delay"></div>
-    </div>
+    <!-- Background Removed -->
 
     <!-- MODE SWITCH TRANSITION -->
     <Transition name="mode-switch" mode="out-in">
@@ -132,7 +123,7 @@ onUnmounted(() => {
 
             <!-- MAIN DEVICE CONTAINER -->
             <div class="relative transition-all duration-[1.5s] ease-[cubic-bezier(0.23,1,0.32,1)] z-20"
-                 :class="phase === 'orbit' ? 'translate-y-[150px] scale-90 will-change-transform' : 'scale-100'">
+                 :class="phase === 'orbit' ? 'translate-y-[200%] opacity-0 scale-90 will-change-transform' : 'scale-100'">
                 
                 <!-- The Device Frame (Slightly Reduced Size) -->
                 <div class="relative w-[280px] h-[580px] bg-slate-950 rounded-[50px] shadow-[0_30px_80px_rgba(0,0,0,0.6),0_0_0_2px_rgba(255,255,255,0.1)] border-[8px] border-slate-900 overflow-hidden ring-1 ring-white/10 transition-all duration-[1.5s] ease-[cubic-bezier(0.23,1,0.32,1)] transform-style-3d bg-gradient-to-br from-slate-900 via-slate-950 to-black"
@@ -263,29 +254,10 @@ onUnmounted(() => {
                                 <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-purple-500/10 to-transparent"></div>
                             </div>
 
-                            <!-- The Feature Piece (Pedestal + Floating Art) -->
-                            <div class="pedestal">
-                                <div class="pedestal-top"></div>
-                                <div class="pedestal-side s1"></div>
-                                <div class="pedestal-side s2"></div>
-                                <div class="pedestal-side s3"></div>
-                                <div class="pedestal-side s4"></div>
-                            </div>
+                            <!-- (Pedestal Removed) -->
                             
-                            <!-- Artifact: 3D PHONE -->
-                            <div class="artifact animate-float-complex">
-                                <!-- Phone Body -->
-                                <div class="phone-3d">
-                                    <div class="phone-face phone-front">
-                                        <div class="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-1 bg-black rounded-full"></div>
-                                        <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-[4px] border border-white/20"></div>
-                                    </div>
-                                    <div class="phone-face phone-back"></div>
-                                    <div class="phone-face phone-right"></div>
-                                    <div class="phone-face phone-left"></div>
-                                    <div class="phone-face phone-top"></div>
-                                    <div class="phone-face phone-bottom"></div>
-                                </div>
+                            <!-- Artifact: RINGS ONLY (No Phone) -->
+                            <div class="artifact animate-float-slow">
                                 <!-- Orbiting Rings -->
                                 <div class="artifact-ring-1 animate-spin-slow-reverse"></div>
                                 <div class="artifact-ring-2 animate-spin-slow"></div>
@@ -444,22 +416,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-/* 3D Phone Styles */
-.phone-3d { 
-    position: absolute; top: 50%; left: 50%; width: 40px; height: 80px; 
-    transform-style: preserve-3d; 
-    transform: translate(-50%, -50%);
-}
-.phone-face { 
-    position: absolute; background: rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.2);
-}
-.phone-front { width: 40px; height: 80px; transform: translateZ(5px); background: #000; border-radius: 6px; overflow: hidden; }
-.phone-back { width: 40px; height: 80px; transform: translateZ(-5px) rotateY(180deg); background: linear-gradient(to bottom right, #333, #111); border-radius: 6px; }
-.phone-right { width: 10px; height: 80px; transform: rotateY(90deg) translateZ(35px); background: #222; }
-.phone-left { width: 10px; height: 80px; transform: rotateY(-90deg) translateZ(5px); background: #222; }
-.phone-top { width: 40px; height: 10px; transform: rotateX(90deg) translateZ(5px); background: #222; }
-.phone-bottom { width: 40px; height: 10px; transform: rotateX(-90deg) translateZ(75px); background: #222; }
-
 /* Existing Keyframes */
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .animate-blink { animation: blink 1s step-end infinite; }
@@ -566,30 +522,7 @@ onUnmounted(() => {
     border-left: 1px solid rgba(255,255,255,0.05); /* Corner accent */
 }
 
-/* Pedestal - Centered on floor */
-.pedestal {
-    position: absolute; top: 50%; left: 50%; width: 60px; height: 80px;
-    /* Move to floor level. Floor is at Y=+100 relative to center 0. 
-       Pedestal is 80 high. So bottom should be at +100. Center is +60. */
-    transform: translate(-50%, -50%) translateY(60px);
-    transform-style: preserve-3d;
-}
-/* Pedestal Sides - Glassy */
-.pedestal-side { 
-    position: absolute; width: 60px; height: 80px; 
-    background: rgba(255,255,255,0.03); 
-    border: 1px solid rgba(255,255,255,0.05); 
-}
-.s1 { transform: translateZ(30px); }
-.s2 { transform: rotateY(180deg) translateZ(30px); }
-.s3 { transform: rotateY(90deg) translateZ(30px); }
-.s4 { transform: rotateY(-90deg) translateZ(30px); }
-.pedestal-top { 
-    position: absolute; width: 60px; height: 60px; 
-    background: rgba(255,255,255,0.05); 
-    box-shadow: 0 0 20px rgba(99,102,241,0.2);
-    transform: rotateX(90deg) translateZ(40px); 
-}
+/* Pedestal Removed */
 
 /* Artifact - Centered above pedestal */
 .artifact {
