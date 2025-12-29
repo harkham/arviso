@@ -175,7 +175,7 @@ const submitContact = async () => {
         <div class="gate-header">
           <img 
             v-if="companyPreview?.logo" 
-            :src="`/storage/${companyPreview.logo}`" 
+            :src="companyPreview.logo" 
             class="gate-logo" 
             alt="Logo"
           />
@@ -223,13 +223,13 @@ const submitContact = async () => {
         <div 
           v-if="showroom.company.banner && showroom.company.plan !== 'free'" 
           class="header-banner-bg"
-          :style="{ backgroundImage: `url(/storage/${showroom.company.banner})` }"
+          :style="{ backgroundImage: `url(${showroom.company.banner})` }"
         ></div>
         
         <div class="company-info">
           <img 
             v-if="showroom.company.logo" 
-            :src="`/storage/${showroom.company.logo}`" 
+            :src="showroom.company.logo" 
             class="company-logo" 
             alt="Logo"
           />
@@ -286,7 +286,7 @@ const submitContact = async () => {
             <div class="model-preview">
               <ClientOnly>
                 <model-viewer 
-                  :src="`/storage/${model.file_path}`"
+                  :src="model.file_url"
                   camera-orbit="45deg 55deg 2.5m"
                   auto-rotate
                   auto-rotate-delay="0"
@@ -319,7 +319,7 @@ const submitContact = async () => {
           <div class="detail-viewer">
             <ClientOnly>
               <model-viewer 
-                :src="`/storage/${selectedModel.file_path}`"
+                :src="selectedModel.file_url"
                 camera-controls
                 auto-rotate
                 ar

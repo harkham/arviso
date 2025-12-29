@@ -3,7 +3,7 @@
     <!-- Header -->
     <header class="p-8 flex justify-between items-center z-10 relative">
       <div v-if="showroom.company.logo">
-        <img :src="`/storage/${showroom.company.logo}`" alt="Logo" class="h-12 w-auto object-contain" />
+        <img :src="showroom.company.logo" alt="Logo" class="h-12 w-auto object-contain" />
       </div>
       <h1 v-else class="text-2xl font-bold tracking-tight">{{ showroom.company.name }}</h1>
       
@@ -38,7 +38,7 @@
             <div class="bg-[radial-gradient(circle_at_center,#333_0%,#000_100%)] relative">
               <ClientOnly>
                 <model-viewer
-                  :src="`/storage/${model.file_path}`"
+                  :src="model.file_url"
                   camera-controls
                   auto-rotate
                   shadow-intensity="1"
@@ -83,7 +83,7 @@
                  <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain" />
                  <ClientOnly v-else-if="item.type === '3d'">
                     <model-viewer 
-                      :src="`/storage/${selectedModel.file_path}`"
+                      :src="selectedModel.file_url"
                       camera-controls
                       auto-rotate
                       ar
@@ -112,7 +112,7 @@
 
            <ClientOnly v-else>
              <model-viewer 
-               :src="`/storage/${selectedModel.file_path}`"
+               :src="selectedModel.file_url"
                camera-controls
                auto-rotate
                ar
@@ -190,7 +190,7 @@ const mediaList = computed(() => {
   
   if (selectedModel.value.images && selectedModel.value.images.length > 0) {
     selectedModel.value.images.forEach((img: any) => {
-      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
+      const url = img.url
       list.push({ type: 'image', url: url })
     })
   }

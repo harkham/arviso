@@ -184,7 +184,7 @@
                 />
                 <div v-else class="w-full h-full bg-zinc-800">
                   <model-viewer
-                    :src="`/storage/${model.file_path}`"
+                    :src="model.file_url"
                     class="w-full h-full"
                     disable-zoom
                     disable-pan
@@ -377,7 +377,7 @@
                     />
                     <div v-else class="w-full h-full bg-zinc-800">
                       <model-viewer
-                        :src="`/storage/${model.file_path}`"
+                        :src="model.file_url"
                         class="w-full h-full"
                         disable-zoom
                         disable-pan
@@ -836,7 +836,7 @@ let ghostMesh = null
 function loadPendingModel() {
   if (!pendingModel.value) return
 
-  const modelPath = `/storage/${pendingModel.value.file_path}`
+  const modelPath = pendingModel.value.file_url
   loadingModelId.value = pendingModel.value.id
 
   // Check cache first
@@ -945,7 +945,7 @@ function placeModel() {
   const quaternion = ghostMesh.quaternion.clone()
   const scale = ghostMesh.scale.clone()
   const modelToPlace = pendingModel.value
-  const modelPath = `/storage/${modelToPlace.file_path}`
+  const modelPath = modelToPlace.file_url
 
   // Remove ghost
   scene.remove(ghostMesh)
@@ -1145,7 +1145,7 @@ function loadPreviewModel(model) {
   loadingModelId.value = model.id
 
   loader.load(
-    `/storage/${model.file_path}`,
+    model.file_url,
     (gltf) => {
       previewModel = gltf.scene
 
@@ -1264,7 +1264,7 @@ function getPlacedCount(modelId) {
 const getModelImage = (model) => {
   if (model.images && model.images.length > 0) {
     const thumbnail = model.images.find(img => img.is_thumbnail)
-    return thumbnail ? `/storage/${thumbnail.file_path}` : `/storage/${model.images[0].file_path}`
+    return thumbnail ? thumbnail.url : model.images[0].url
   }
   return null
 }

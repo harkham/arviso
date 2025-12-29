@@ -172,6 +172,11 @@
       <path value="$PROJECT_DIR$/api/vendor/intervention/gif" />
       <path value="$PROJECT_DIR$/api/vendor/intervention/image" />
       <path value="$PROJECT_DIR$/api/vendor/_laravel_idea" />
+      <path value="$PROJECT_DIR$/api/vendor/league/flysystem-aws-s3-v3" />
+      <path value="$PROJECT_DIR$/api/vendor/aws/aws-sdk-php" />
+      <path value="$PROJECT_DIR$/api/vendor/aws/aws-crt-php" />
+      <path value="$PROJECT_DIR$/api/vendor/symfony/filesystem" />
+      <path value="$PROJECT_DIR$/api/vendor/mtdowling/jmespath.php" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.2" />

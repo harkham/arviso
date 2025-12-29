@@ -32,14 +32,14 @@ class WidgetController extends Controller
             'id' => $model->id,
             'name' => $model->name,
             'description' => $model->description,
-            'file_path' => $model->file_path,
-            'usdz_path' => $model->usdz_path,
+            'file_url' => $model->file_url,
+            'usdz_url' => $model->usdz_url,
             'ar_scale_locked' => $model->ar_scale_locked,
             'price' => $model->price,
             'currency' => $model->currency,
             'company' => [
                 'name' => $model->user->company_name,
-                'logo' => $model->user->company_logo,
+                'logo' => $model->user->company_logo_url,
                 'theme_color' => $model->user->theme_color ?? '#6366f1',
             ]
         ]);

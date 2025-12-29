@@ -7,7 +7,7 @@
     <header class="absolute top-0 left-0 w-full p-3 md:p-6 lg:p-8 z-30 flex justify-center pointer-events-none">
       <div v-if="showroom.company.logo" class="backdrop-blur-sm bg-black/30 rounded-xl md:rounded-2xl px-4 py-2 md:px-6 md:py-3 shadow-2xl">
         <img
-          :src="`/storage/${showroom.company.logo}`"
+          :src="showroom.company.logo"
           alt="Logo"
           class="h-8 md:h-12 lg:h-16 w-auto object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]"
         />
@@ -57,7 +57,7 @@
 
                   <ClientOnly>
                     <model-viewer
-                      :src="`/storage/${activeModel.file_path}`"
+                      :src="activeModel.file_url"
                       camera-controls
                       auto-rotate
                       autoplay
@@ -73,7 +73,7 @@
                       class="w-full h-full"
                       :ar="activeModel.file_path ? true : false"
                       ar-modes="scene-viewer quick-look webxr"
-                      :ios-src="activeModel.usdz_file_path ? `/storage/${activeModel.usdz_file_path}` : undefined"
+                      :ios-src="activeModel.usdz_url"
                       :data-model-id="activeModel.id"
                       @load="onModelLoad"
                     >
@@ -221,19 +221,19 @@
                 <div class="absolute inset-0 bg-gradient-to-br from-zinc-800 to-zinc-900">
                   <img
                     v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
-                    :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
+                    :src="model.images.find((i:any) => i.is_thumbnail).url"
                     class="w-full h-full object-cover transition-transform duration-400 group-hover:scale-110"
                     :alt="model.name"
                   />
                   <img
                     v-else-if="model.images && model.images.length > 0"
-                    :src="`/storage/${model.images[0].file_path}`"
+                    :src="model.images[0].url"
                     class="w-full h-full object-cover transition-transform duration-400 group-hover:scale-110"
                     :alt="model.name"
                   />
                   <ClientOnly v-else>
                     <model-viewer
-                      :src="`/storage/${model.file_path}`"
+                      :src="model.file_url"
                       disable-zoom
                       auto-rotate
                       auto-rotate-delay="0"

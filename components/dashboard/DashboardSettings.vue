@@ -33,7 +33,7 @@
               <!-- Logo Upload - Compact -->
               <div class="flex flex-col items-center gap-1.5">
                 <div class="relative w-16 h-16 rounded-xl overflow-hidden bg-white/5 border border-dashed border-white/20 group hover:border-indigo-500 transition-all cursor-pointer" :class="{ 'border-solid border-white/10': localCompanyForm.company_logo }">
-                  <img v-if="localCompanyForm.company_logo" :src="`/storage/${localCompanyForm.company_logo}`" alt="Logo" class="w-full h-full object-cover" />
+                  <img v-if="localCompanyForm.company_logo" :src="getLogoUrl()" alt="Logo" class="w-full h-full object-cover" />
                   <div v-else class="flex items-center justify-center h-full opacity-50">
                     <span class="text-xl">📷</span>
                   </div>
@@ -566,6 +566,14 @@ const syncLocalForms = () => {
     url_type: props.user.showroom_private_token ? 'generated' : 'custom',
     password_enabled: Boolean(props.user.showroom_password)
   }
+}
+
+// Helper to get logo URL (handle cloud vs local storage)
+const getLogoUrl = () => {
+  const logo = localCompanyForm.value.company_logo
+  if (!logo) return ''
+  if (logo.startsWith('http://') || logo.startsWith('https://')) return logo
+  return `/storage/${logo}`
 }
 
 // Computed

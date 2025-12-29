@@ -6,14 +6,14 @@
       <div
         v-if="showroom.company.banner && showroom.company.plan !== 'free'"
         class="absolute inset-0 bg-cover bg-center opacity-10"
-        :style="{ backgroundImage: `url(/storage/${showroom.company.banner})` }"
+        :style="{ backgroundImage: `url(${showroom.company.banner})` }"
       />
       <div class="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-900/95 to-slate-900" />
 
       <div class="relative max-w-3xl mx-auto" v-if="showroom.company.plan !== 'free'">
         <div v-if="showroom.company.logo" class="mb-3 sm:mb-6">
           <img
-            :src="`/storage/${showroom.company.logo}`"
+            :src="showroom.company.logo"
             class="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 object-contain rounded-xl sm:rounded-2xl bg-white p-1.5 sm:p-2 shadow-xl mx-auto"
             alt="Logo"
           />
@@ -90,7 +90,7 @@
             />
             <ClientOnly v-else>
               <model-viewer
-                :src="`/storage/${model.file_path}`"
+                :src="getModelUrl(model)"
                 camera-orbit="45deg 55deg 2.5m"
                 auto-rotate
                 disable-zoom
@@ -161,14 +161,14 @@
                         <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-4 sm:p-12" />
                         <ClientOnly v-else-if="item.type === '3d'">
                           <model-viewer
-                            :src="`/storage/${selectedModel.file_path}`"
+                            :src="getModelUrl(selectedModel)"
                             camera-controls
                             auto-rotate
                             autoplay
                             ar
                             ar-modes="scene-viewer quick-look webxr"
                             :ar-scale="selectedModel.ar_scale_locked ? 'fixed' : 'auto'"
-                            :ios-src="selectedModel.usdz_file_path ? `/storage/${selectedModel.usdz_file_path}` : undefined"
+                            :ios-src="getUsdzUrl(selectedModel) || undefined"
                             class="w-full h-full"
                             :data-model-id="selectedModel.id"
                             @load="onModelLoad"
@@ -340,6 +340,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from '~/composables/useToast'
 import { useTracking } from '~/composables/useTracking'
+import { useStorageUrl } from '~/composables/useStorageUrl'
 import IconAR from '~/components/icons/IconAR.vue'
 import ShowroomStudio from '~/components/showroom/ShowroomStudio.vue'
 import { register } from 'swiper/element/bundle'
@@ -353,6 +354,7 @@ const props = defineProps<{
 
 const toast = useToast()
 const { t } = useI18n()
+const { getThumbnailUrl, getImageUrl, getModelUrl, getUsdzUrl } = useStorageUrl()
 
 const selectedModel = ref<any>(null)
 const selectedCollection = ref<number | null>(null)
@@ -378,11 +380,7 @@ const filteredModels = computed(() => {
 })
 
 const getModelImage = (model: any) => {
-  if (model.images?.length > 0) {
-    const thumb = model.images.find((i: any) => i.is_thumbnail) || model.images[0]
-    return `/storage/${thumb.file_path}`
-  }
-  return undefined
+  return getThumbnailUrl(model)
 }
 
 const mediaList = computed(() => {
@@ -391,7 +389,8 @@ const mediaList = computed(() => {
 
   if (selectedModel.value.images?.length > 0) {
     selectedModel.value.images.forEach((img: any) => {
-      list.push({ type: 'image', url: `/storage/${img.file_path}` })
+      const url = getImageUrl(img)
+      if (url) list.push({ type: 'image', url })
     })
   }
   list.push({ type: '3d' })

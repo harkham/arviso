@@ -14,7 +14,7 @@
         <div class="relative animate-slide-in-left">
           <img
             v-if="showroom.company.logo"
-            :src="`/storage/${showroom.company.logo}`"
+            :src="showroom.company.logo"
             class="h-8 md:h-12 w-auto invert drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]"
             :alt="showroom.company.name"
           />
@@ -148,7 +148,7 @@
               <div class="relative w-full h-full overflow-hidden backdrop-blur-sm">
                 <img
                   v-if="model.images && model.images.length > 0"
-                  :src="`/storage/${model.images[0].file_path}`"
+                  :src="model.images[0].url"
                   :alt="model.name"
                   class="w-full h-full object-cover transition-all duration-300"
                   :class="[
@@ -279,7 +279,7 @@
           <div class="relative inline-block mb-6">
             <img
               v-if="showroom.company.logo"
-              :src="`/storage/${showroom.company.logo}`"
+              :src="showroom.company.logo"
               class="h-16 md:h-24 w-auto invert mx-auto"
               :alt="showroom.company.name"
             />

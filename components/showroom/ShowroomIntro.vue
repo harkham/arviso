@@ -21,7 +21,7 @@
       <template v-if="!isFree">
         <img 
           v-if="showroom.company.logo" 
-          :src="`/storage/${showroom.company.logo}`" 
+          :src="showroom.company.logo" 
           class="h-32 w-auto drop-shadow-2xl"
         />
         <h1 v-else class="text-6xl font-bold uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-br from-slate-900 to-slate-500 drop-shadow-2xl">

@@ -131,14 +131,8 @@
             <td class="px-4 py-3">
               <div class="w-12 h-12 bg-slate-800 rounded-lg overflow-hidden border border-white/10 flex items-center justify-center">
                 <img
-                  v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
-                  :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
-                  class="w-full h-full object-cover"
-                  alt=""
-                />
-                <img
-                  v-else-if="model.images && model.images.length > 0"
-                  :src="`/storage/${model.images[0].file_path}`"
+                  v-if="getThumbnailUrl(model)"
+                  :src="getThumbnailUrl(model)"
                   class="w-full h-full object-cover"
                   alt=""
                 />
@@ -230,14 +224,8 @@
             <!-- Thumbnail -->
             <div class="w-16 h-16 flex-shrink-0 bg-slate-800 rounded-lg overflow-hidden border border-white/10 flex items-center justify-center">
               <img
-                v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
-                :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
-                class="w-full h-full object-cover"
-                alt=""
-              />
-              <img
-                v-else-if="model.images && model.images.length > 0"
-                :src="`/storage/${model.images[0].file_path}`"
+                v-if="getThumbnailUrl(model)"
+                :src="getThumbnailUrl(model)"
                 class="w-full h-full object-cover"
                 alt=""
               />
@@ -336,6 +324,7 @@ import DashboardModelEditModal from './ModelEditModal.vue'
 import DashboardModelUploadModal from './ModelUploadModal.vue'
 import { useToast } from '~/composables/useToast'
 import { useApi } from '~/composables/useApi'
+import { useStorageUrl } from '~/composables/useStorageUrl'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
@@ -347,6 +336,7 @@ const emit = defineEmits(['refresh', 'open-qr'])
 
 const { t } = useI18n()
 const toast = useToast()
+const { getThumbnailUrl } = useStorageUrl()
 
 // State
 const selectedCollection = ref<number | null>(null)

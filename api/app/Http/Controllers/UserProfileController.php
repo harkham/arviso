@@ -10,6 +10,10 @@ use Illuminate\Support\Str;
 
 class UserProfileController extends Controller
 {
+    protected function storageDisk(): string
+    {
+        return config('filesystems.default');
+    }
     public function update(Request $request, ImageService $imageService)
     {
         $user = auth()->user();
@@ -23,8 +27,8 @@ class UserProfileController extends Controller
         // Handle logo file upload with compression
         if ($request->hasFile('company_logo')) {
             // Delete old logo if exists
-            if ($user->company_logo && Storage::disk('public')->exists($user->company_logo)) {
-                Storage::disk('public')->delete($user->company_logo);
+            if ($user->company_logo && Storage::disk($this->storageDisk())->exists($user->company_logo)) {
+                Storage::disk($this->storageDisk())->delete($user->company_logo);
             }
             
             $path = $imageService->compressAndStore(
@@ -96,8 +100,8 @@ class UserProfileController extends Controller
         // Handle banner file upload with compression
         if ($request->hasFile('showroom_banner')) {
             // Delete old banner if exists
-            if ($user->showroom_banner && Storage::disk('public')->exists($user->showroom_banner)) {
-                Storage::disk('public')->delete($user->showroom_banner);
+            if ($user->showroom_banner && Storage::disk($this->storageDisk())->exists($user->showroom_banner)) {
+                Storage::disk($this->storageDisk())->delete($user->showroom_banner);
             }
             
             $path = $imageService->compressAndStore(

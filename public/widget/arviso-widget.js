@@ -8,18 +8,18 @@
  */
 
 (function () {
-    'use strict';
+  'use strict';
 
-    const ARVISO_BASE_URL = window.ARVISO_BASE_URL || window.location.origin;
-    const MODEL_VIEWER_CDN = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js';
+  const ARVISO_BASE_URL = window.ARVISO_BASE_URL || window.location.origin;
+  const MODEL_VIEWER_CDN = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js';
 
-    // Inject styles
-    const injectStyles = () => {
-        if (document.getElementById('arviso-widget-styles')) return;
+  // Inject styles
+  const injectStyles = () => {
+    if (document.getElementById('arviso-widget-styles')) return;
 
-        const styles = document.createElement('style');
-        styles.id = 'arviso-widget-styles';
-        styles.textContent = `
+    const styles = document.createElement('style');
+    styles.id = 'arviso-widget-styles';
+    styles.textContent = `
       .arviso-ar-btn {
         display: inline-flex;
         align-items: center;
@@ -170,30 +170,30 @@
         }
       }
     `;
-        document.head.appendChild(styles);
-    };
+    document.head.appendChild(styles);
+  };
 
-    // Load model-viewer library
-    const loadModelViewer = () => {
-        return new Promise((resolve) => {
-            if (customElements.get('model-viewer')) {
-                resolve();
-                return;
-            }
+  // Load model-viewer library
+  const loadModelViewer = () => {
+    return new Promise((resolve) => {
+      if (customElements.get('model-viewer')) {
+        resolve();
+        return;
+      }
 
-            const script = document.createElement('script');
-            script.type = 'module';
-            script.src = MODEL_VIEWER_CDN;
-            script.onload = () => {
-                // Give it a moment to register
-                setTimeout(resolve, 100);
-            };
-            document.head.appendChild(script);
-        });
-    };
+      const script = document.createElement('script');
+      script.type = 'module';
+      script.src = MODEL_VIEWER_CDN;
+      script.onload = () => {
+        // Give it a moment to register
+        setTimeout(resolve, 100);
+      };
+      document.head.appendChild(script);
+    });
+  };
 
-    // Create AR icon SVG
-    const arIconSVG = `
+  // Create AR icon SVG
+  const arIconSVG = `
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M12 2L2 7l10 5 10-5-10-5z"/>
       <path d="M2 17l10 5 10-5"/>
@@ -201,33 +201,33 @@
     </svg>
   `;
 
-    // Fetch model data
-    const fetchModelData = async (modelId) => {
-        const response = await fetch(`${ARVISO_BASE_URL}/api/widget/${modelId}`);
-        if (!response.ok) {
-            throw new Error('Model not found');
-        }
-        return response.json();
-    };
+  // Fetch model data
+  const fetchModelData = async (modelId) => {
+    const response = await fetch(`${ARVISO_BASE_URL}/api/widget/${modelId}`);
+    if (!response.ok) {
+      throw new Error('Model not found');
+    }
+    return response.json();
+  };
 
-    // Create modal
-    const createModal = (modelData) => {
-        const existingModal = document.getElementById('arviso-modal');
-        if (existingModal) existingModal.remove();
+  // Create modal
+  const createModal = (modelData) => {
+    const existingModal = document.getElementById('arviso-modal');
+    if (existingModal) existingModal.remove();
 
-        const themeColor = modelData.company?.theme_color || '#6366f1';
-        const arScale = modelData.ar_scale_locked ? 'fixed' : 'auto';
+    const themeColor = modelData.company?.theme_color || '#6366f1';
+    const arScale = modelData.ar_scale_locked ? 'fixed' : 'auto';
 
-        const modal = document.createElement('div');
-        modal.id = 'arviso-modal';
-        modal.className = 'arviso-modal-overlay';
-        modal.innerHTML = `
+    const modal = document.createElement('div');
+    modal.id = 'arviso-modal';
+    modal.className = 'arviso-modal-overlay';
+    modal.innerHTML = `
       <div class="arviso-modal">
         <button class="arviso-modal-close" onclick="ArvisoWidget.closeModal()">×</button>
         <div class="arviso-viewer-container">
           <model-viewer
-            src="${ARVISO_BASE_URL}/storage/${modelData.file_path}"
-            ${modelData.usdz_path ? `ios-src="${ARVISO_BASE_URL}/storage/${modelData.usdz_path}"` : ''}
+            src="${modelData.file_url}"
+            ${modelData.usdz_url ? `ios-src="${modelData.usdz_url}"` : ''}
             camera-controls
             auto-rotate
             ar
@@ -254,111 +254,111 @@
       </div>
     `;
 
-        document.body.appendChild(modal);
+    document.body.appendChild(modal);
 
-        // Close on overlay click
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                ArvisoWidget.closeModal();
-            }
-        });
+    // Close on overlay click
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        ArvisoWidget.closeModal();
+      }
+    });
 
-        // Animate in
-        requestAnimationFrame(() => {
-            modal.classList.add('active');
-        });
+    // Animate in
+    requestAnimationFrame(() => {
+      modal.classList.add('active');
+    });
 
-        // Close on escape
-        document.addEventListener('keydown', handleEscape);
-    };
+    // Close on escape
+    document.addEventListener('keydown', handleEscape);
+  };
 
-    const handleEscape = (e) => {
-        if (e.key === 'Escape') {
-            ArvisoWidget.closeModal();
-        }
-    };
-
-    const formatPrice = (price, currency = 'EUR') => {
-        return new Intl.NumberFormat('fr-FR', {
-            style: 'currency',
-            currency: currency
-        }).format(price);
-    };
-
-    // Initialize widget
-    const initWidget = async (container) => {
-        const modelId = container.dataset.modelId;
-        if (!modelId) return;
-
-        const buttonText = container.dataset.buttonText || 'Voir en 3D / AR';
-        const buttonColor = container.dataset.buttonColor || '#6366f1';
-
-        // Create button
-        const button = document.createElement('button');
-        button.className = 'arviso-ar-btn';
-        button.style.background = buttonColor;
-        button.style.color = 'white';
-        button.innerHTML = `${arIconSVG} ${buttonText}`;
-
-        button.addEventListener('click', async () => {
-            button.disabled = true;
-            button.innerHTML = `⏳ Chargement...`;
-
-            try {
-                await loadModelViewer();
-                const modelData = await fetchModelData(modelId);
-                createModal(modelData);
-            } catch (error) {
-                console.error('Arviso Widget Error:', error);
-                alert('Impossible de charger le modèle 3D');
-            } finally {
-                button.disabled = false;
-                button.innerHTML = `${arIconSVG} ${buttonText}`;
-            }
-        });
-
-        container.appendChild(button);
-    };
-
-    // Public API
-    window.ArvisoWidget = {
-        init: () => {
-            injectStyles();
-            const containers = document.querySelectorAll('.arviso-ar-widget');
-            containers.forEach(initWidget);
-        },
-
-        closeModal: () => {
-            const modal = document.getElementById('arviso-modal');
-            if (modal) {
-                modal.classList.remove('active');
-                setTimeout(() => modal.remove(), 300);
-            }
-            document.removeEventListener('keydown', handleEscape);
-        },
-
-        // Manual widget creation
-        create: (elementOrSelector, modelId, options = {}) => {
-            const container = typeof elementOrSelector === 'string'
-                ? document.querySelector(elementOrSelector)
-                : elementOrSelector;
-
-            if (!container) return;
-
-            container.classList.add('arviso-ar-widget');
-            container.dataset.modelId = modelId;
-            if (options.buttonText) container.dataset.buttonText = options.buttonText;
-            if (options.buttonColor) container.dataset.buttonColor = options.buttonColor;
-
-            injectStyles();
-            initWidget(container);
-        }
-    };
-
-    // Auto-init on DOM ready
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => ArvisoWidget.init());
-    } else {
-        ArvisoWidget.init();
+  const handleEscape = (e) => {
+    if (e.key === 'Escape') {
+      ArvisoWidget.closeModal();
     }
+  };
+
+  const formatPrice = (price, currency = 'EUR') => {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: currency
+    }).format(price);
+  };
+
+  // Initialize widget
+  const initWidget = async (container) => {
+    const modelId = container.dataset.modelId;
+    if (!modelId) return;
+
+    const buttonText = container.dataset.buttonText || 'Voir en 3D / AR';
+    const buttonColor = container.dataset.buttonColor || '#6366f1';
+
+    // Create button
+    const button = document.createElement('button');
+    button.className = 'arviso-ar-btn';
+    button.style.background = buttonColor;
+    button.style.color = 'white';
+    button.innerHTML = `${arIconSVG} ${buttonText}`;
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.innerHTML = `⏳ Chargement...`;
+
+      try {
+        await loadModelViewer();
+        const modelData = await fetchModelData(modelId);
+        createModal(modelData);
+      } catch (error) {
+        console.error('Arviso Widget Error:', error);
+        alert('Impossible de charger le modèle 3D');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = `${arIconSVG} ${buttonText}`;
+      }
+    });
+
+    container.appendChild(button);
+  };
+
+  // Public API
+  window.ArvisoWidget = {
+    init: () => {
+      injectStyles();
+      const containers = document.querySelectorAll('.arviso-ar-widget');
+      containers.forEach(initWidget);
+    },
+
+    closeModal: () => {
+      const modal = document.getElementById('arviso-modal');
+      if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => modal.remove(), 300);
+      }
+      document.removeEventListener('keydown', handleEscape);
+    },
+
+    // Manual widget creation
+    create: (elementOrSelector, modelId, options = {}) => {
+      const container = typeof elementOrSelector === 'string'
+        ? document.querySelector(elementOrSelector)
+        : elementOrSelector;
+
+      if (!container) return;
+
+      container.classList.add('arviso-ar-widget');
+      container.dataset.modelId = modelId;
+      if (options.buttonText) container.dataset.buttonText = options.buttonText;
+      if (options.buttonColor) container.dataset.buttonColor = options.buttonColor;
+
+      injectStyles();
+      initWidget(container);
+    }
+  };
+
+  // Auto-init on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => ArvisoWidget.init());
+  } else {
+    ArvisoWidget.init();
+  }
 })();

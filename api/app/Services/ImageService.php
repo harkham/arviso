@@ -10,6 +10,10 @@ use Intervention\Image\Encoders\JpegEncoder;
 
 class ImageService
 {
+    protected function storageDisk(): string
+    {
+        return config('filesystems.default');
+    }
     /**
      * Compress and store an uploaded image.
      *
@@ -55,7 +59,7 @@ class ImageService
         $path = "{$directory}/{$filename}";
 
         // Store the compressed image
-        Storage::disk('public')->put($path, $encoded->toString());
+        Storage::disk($this->storageDisk())->put($path, $encoded->toString());
 
         return $path;
     }
@@ -69,7 +73,9 @@ class ImageService
      */
     public function compressExisting(string $path, string $type = 'model_image'): ?string
     {
-        if (!Storage::disk('public')->exists($path)) {
+        $disk = $this->storageDisk();
+
+        if (!Storage::disk($disk)->exists($path)) {
             return null;
         }
 
@@ -85,8 +91,9 @@ class ImageService
         $convertToWebp = config('images.convert_to_webp', true);
 
         try {
-            $fullPath = Storage::disk('public')->path($path);
-            $image = Image::read($fullPath);
+            // For cloud storage, we need to download the file first
+            $fileContent = Storage::disk($disk)->get($path);
+            $image = Image::read($fileContent);
 
             // Scale down if needed
             $image->scaleDown($maxWidth, $maxHeight);
@@ -107,11 +114,11 @@ class ImageService
             $newPath = "{$directory}/{$newFilename}";
 
             // Store compressed version
-            Storage::disk('public')->put($newPath, $encoded->toString());
+            Storage::disk($disk)->put($newPath, $encoded->toString());
 
             // Delete original if different path
             if ($newPath !== $path) {
-                Storage::disk('public')->delete($path);
+                Storage::disk($disk)->delete($path);
             }
 
             return $newPath;

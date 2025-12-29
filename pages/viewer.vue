@@ -2,6 +2,7 @@
 const { user, token } = useAuth()
 const route = useRoute()
 const config = useRuntimeConfig()
+const { getModelUrl, getUsdzUrl, getThumbnailUrl } = useStorageUrl()
 
 // No default model - show loading state until real model loads
 const currentModelSrc = ref('')
@@ -56,9 +57,8 @@ const error = ref('')
 const selectModel = (model: any) => {
     error.value = ''
     selectedModelId.value = model.id
-    const path = model.file_path.startsWith('/') ? model.file_path.substring(1) : model.file_path
-    currentModelSrc.value = `/storage/${path}`
-    currentModelIos.value = model.usdz_path ? `/storage/${model.usdz_path}` : ''
+    currentModelSrc.value = getModelUrl(model) || ''
+    currentModelIos.value = getUsdzUrl(model) || ''
 }
 
 const onModelError = (e: any) => {
@@ -67,11 +67,7 @@ const onModelError = (e: any) => {
 }
 
 const getModelThumbnail = (model: any) => {
-    if (model.images && model.images.length > 0) {
-        const thumb = model.images.find((img: any) => img.is_thumbnail) || model.images[0]
-        return `/storage/${thumb.file_path}`
-    }
-    return undefined
+    return getThumbnailUrl(model)
 }
 
 const toast = useToast()

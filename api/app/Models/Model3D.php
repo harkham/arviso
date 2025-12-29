@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\Storage;
 
 class Model3D extends Model
 {
@@ -39,6 +39,32 @@ class Model3D extends Model
         'ar_scale_locked' => 'boolean',
         'embed_enabled' => 'boolean',
     ];
+
+    protected $appends = [
+        'file_url',
+        'usdz_url',
+    ];
+
+    protected function storageDisk(): string
+    {
+        return config('filesystems.default');
+    }
+
+    public function getFileUrlAttribute(): ?string
+    {
+        if (!$this->file_path) {
+            return null;
+        }
+        return Storage::disk($this->storageDisk())->url($this->file_path);
+    }
+
+    public function getUsdzUrlAttribute(): ?string
+    {
+        if (!$this->usdz_path) {
+            return null;
+        }
+        return Storage::disk($this->storageDisk())->url($this->usdz_path);
+    }
 
     public function user()
     {

@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
 use Laravel\Cashier\Billable;
@@ -56,6 +57,16 @@ class User extends Authenticatable implements JWTSubject
     ];
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var list<string>
+     */
+    protected $appends = [
+        'company_logo_url',
+        'showroom_banner_url',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -90,6 +101,27 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims()
     {
         return [];
+    }
+
+    protected function storageDisk(): string
+    {
+        return config('filesystems.default');
+    }
+
+    public function getCompanyLogoUrlAttribute(): ?string
+    {
+        if (!$this->company_logo) {
+            return null;
+        }
+        return Storage::disk($this->storageDisk())->url($this->company_logo);
+    }
+
+    public function getShowroomBannerUrlAttribute(): ?string
+    {
+        if (!$this->showroom_banner) {
+            return null;
+        }
+        return Storage::disk($this->storageDisk())->url($this->showroom_banner);
     }
 
     public function models3d()

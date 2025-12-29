@@ -5,7 +5,7 @@
       <div class="flex items-center gap-3">
         <img
           v-if="showroom.company.logo"
-          :src="`/storage/${showroom.company.logo}`"
+          :src="showroom.company.logo"
           class="h-8 sm:h-10 lg:h-12 w-auto object-contain rounded-lg"
           :alt="showroom.company.name"
         />
@@ -33,7 +33,7 @@
       <div class="absolute inset-0 z-[1] w-full h-full">
         <ClientOnly>
           <model-viewer
-            :src="`/storage/${featuredModel.file_path}`"
+            :src="featuredModel.file_url"
             camera-orbit="45deg 55deg 2.5m"
             auto-rotate
             interaction-prompt="auto"
@@ -137,19 +137,19 @@
           <div class="aspect-square bg-slate-800 rounded-2xl sm:rounded-3xl mb-4 sm:mb-5 overflow-hidden border border-white/5 transition-all duration-300 group-hover:bg-slate-700 group-hover:border-white/10 group-hover:shadow-2xl relative">
             <img
               v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
-              :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
+              :src="model.images.find((i:any) => i.is_thumbnail).url"
               class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               :alt="model.name"
             />
             <img
               v-else-if="model.images && model.images.length > 0"
-              :src="`/storage/${model.images[0].file_path}`"
+              :src="model.images[0].url"
               class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               :alt="model.name"
             />
             <ClientOnly v-else>
               <model-viewer
-                :src="`/storage/${model.file_path}`"
+                :src="model.file_url"
                 camera-orbit="45deg 55deg 2.5m"
                 disable-zoom
                 loading="lazy"
@@ -248,7 +248,7 @@
                     />
                     <ClientOnly v-else-if="item.type === '3d'">
                       <model-viewer
-                        :src="`/storage/${selectedModel.file_path}`"
+                        :src="selectedModel.file_url"
                         camera-controls
                         auto-rotate
                         ar
@@ -290,7 +290,7 @@
               <!-- Only 3D Model (No Images) -->
               <ClientOnly v-else>
                 <model-viewer
-                  :src="`/storage/${selectedModel.file_path}`"
+                  :src="selectedModel.file_url"
                   camera-controls
                   auto-rotate
                   ar
@@ -400,7 +400,7 @@
           <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
             <img
               v-if="showroom.company.logo"
-              :src="`/storage/${showroom.company.logo}`"
+              :src="showroom.company.logo"
               class="h-8 w-auto object-contain rounded-lg opacity-80"
               :alt="showroom.company.name"
             />
@@ -501,7 +501,7 @@ const mediaList = computed(() => {
 
   if (selectedModel.value.images && selectedModel.value.images.length > 0) {
     selectedModel.value.images.forEach((img: any) => {
-      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
+      const url = img.url
       list.push({ type: 'image', url: url })
     })
   }

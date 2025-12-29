@@ -29,6 +29,7 @@ class ModelImage extends Model
 
     public function getUrlAttribute()
     {
-        return Storage::disk('public')->url($this->file_path);
+        $disk = config('filesystems.default');
+        return Storage::disk($disk)->url($this->file_path);
     }
 }

@@ -8,6 +8,10 @@ use App\Jobs\ConvertModelFormat;
 
 class Model3DController extends Controller
 {
+    protected function storageDisk(): string
+    {
+        return config('filesystems.default');
+    }
     public function index()
     {
         return response()->json(auth()->user()->models3d()->with('images')->get());
@@ -102,7 +106,7 @@ class Model3DController extends Controller
             if (!in_array($mimeType, $allowedMimes) && !in_array($file->getClientOriginalExtension(), ['glb', 'gltf', 'zip'])) {
                 return response()->json(['error' => 'Type de fichier non autorisé'], 422);
             }
-            $data['file_path'] = $file->store('models', 'public');
+            $data['file_path'] = $file->store('models', $this->storageDisk());
         }
 
         // Handle USDZ file
@@ -114,7 +118,7 @@ class Model3DController extends Controller
             if (!in_array($mimeType, $allowedMimes) && !in_array($file->getClientOriginalExtension(), ['usdz', 'zip'])) {
                 return response()->json(['error' => 'Type de fichier non autorisé'], 422);
             }
-            $data['usdz_path'] = $file->store('models', 'public');
+            $data['usdz_path'] = $file->store('models', $this->storageDisk());
         }
 
         $model = $user->models3d()->create($data);
@@ -143,13 +147,13 @@ class Model3DController extends Controller
         }
 
         // Delete GLB file from storage
-        if ($model->file_path && Storage::disk('public')->exists($model->file_path)) {
-            Storage::disk('public')->delete($model->file_path);
+        if ($model->file_path && Storage::disk($this->storageDisk())->exists($model->file_path)) {
+            Storage::disk($this->storageDisk())->delete($model->file_path);
         }
 
         // Delete USDZ file from storage
-        if ($model->usdz_path && Storage::disk('public')->exists($model->usdz_path)) {
-            Storage::disk('public')->delete($model->usdz_path);
+        if ($model->usdz_path && Storage::disk($this->storageDisk())->exists($model->usdz_path)) {
+            Storage::disk($this->storageDisk())->delete($model->usdz_path);
         }
 
         $model->delete();
@@ -379,12 +383,12 @@ class Model3DController extends Controller
             }
 
             // Delete old file if exists
-            if ($model->file_path && Storage::disk('public')->exists($model->file_path)) {
-                Storage::disk('public')->delete($model->file_path);
+            if ($model->file_path && Storage::disk($this->storageDisk())->exists($model->file_path)) {
+                Storage::disk($this->storageDisk())->delete($model->file_path);
             }
 
             // Store new file
-            $model->file_path = $file->store('models', 'public');
+            $model->file_path = $file->store('models', $this->storageDisk());
             $model->conversion_status = ''; // Reset conversion status
         }
 
@@ -409,12 +413,12 @@ class Model3DController extends Controller
             }
 
             // Delete old file if exists
-            if ($model->usdz_path && Storage::disk('public')->exists($model->usdz_path)) {
-                Storage::disk('public')->delete($model->usdz_path);
+            if ($model->usdz_path && Storage::disk($this->storageDisk())->exists($model->usdz_path)) {
+                Storage::disk($this->storageDisk())->delete($model->usdz_path);
             }
 
             // Store new file
-            $model->usdz_path = $file->store('models', 'public');
+            $model->usdz_path = $file->store('models', $this->storageDisk());
             $model->conversion_status = ''; // Reset conversion status
         }
 
@@ -443,8 +447,8 @@ class Model3DController extends Controller
         }
 
         // Delete file from storage
-        if ($model->file_path && Storage::disk('public')->exists($model->file_path)) {
-            Storage::disk('public')->delete($model->file_path);
+        if ($model->file_path && Storage::disk($this->storageDisk())->exists($model->file_path)) {
+            Storage::disk($this->storageDisk())->delete($model->file_path);
         }
 
         $model->file_path = null;
@@ -474,8 +478,8 @@ class Model3DController extends Controller
         }
 
         // Delete file from storage
-        if ($model->usdz_path && Storage::disk('public')->exists($model->usdz_path)) {
-            Storage::disk('public')->delete($model->usdz_path);
+        if ($model->usdz_path && Storage::disk($this->storageDisk())->exists($model->usdz_path)) {
+            Storage::disk($this->storageDisk())->delete($model->usdz_path);
         }
 
         $model->usdz_path = null;

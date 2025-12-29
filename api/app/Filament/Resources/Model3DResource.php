@@ -41,7 +41,9 @@ class Model3DResource extends Resource
                     ->label('Description'),
                 Forms\Components\FileUpload::make('file_path')
                     ->label('Fichier 3D (.glb, .gltf)')
+                    ->disk(config('filesystems.default'))
                     ->directory('models')
+                    ->visibility('public')
                     ->required(),
                 Forms\Components\Select::make('visibility')
                     ->label('Visibilité')

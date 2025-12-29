@@ -17,7 +17,7 @@
         <div class="mb-10 animate-fade-in-up">
           <img
             v-if="showroom.company.logo"
-            :src="`/storage/${showroom.company.logo}`"
+            :src="showroom.company.logo"
             alt="Logo"
             class="h-24 lg:h-32 mx-auto drop-shadow-lg object-contain"
           />
@@ -103,7 +103,7 @@
           <!-- 3D Model with Lazy Loading - only render when near current section -->
           <ClientOnly v-if="shouldLoadModel(Number(index) + 1)">
             <model-viewer
-              :src="`/storage/${model.file_path}`"
+              :src="model.file_url"
               auto-rotate
               rotation-per-second="10deg"
               camera-controls
@@ -367,7 +367,7 @@
                 <div v-if="currentMediaIndex === 0" class="w-full h-full">
                   <ClientOnly>
                     <model-viewer
-                      :src="`/storage/${selectedModel.file_path}`"
+                      :src="selectedModel.file_url"
                       ar
                       camera-controls
                       auto-rotate
@@ -390,7 +390,7 @@
                 <!-- Images -->
                 <div v-else class="w-full h-full flex items-center justify-center p-4">
                   <img
-                    :src="`/storage/${selectedModel.images[currentMediaIndex - 1]?.file_path}`"
+                    :src="selectedModel.images[currentMediaIndex - 1]?.url"
                     class="max-w-full max-h-full object-contain"
                   />
                 </div>

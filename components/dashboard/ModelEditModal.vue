@@ -180,7 +180,7 @@
           <label>📷 Photos</label>
           <div class="photos-grid">
             <div v-for="img in currentImages" :key="img.id" class="photo-card" :class="{ thumbnail: img.is_thumbnail }">
-              <img :src="`/storage/${img.file_path}`" alt="Model photo" />
+              <img :src="getImageUrl(img)" alt="Model photo" />
               <div class="photo-actions">
                 <button type="button" @click="setThumbnail(img.id)" :class="{ active: img.is_thumbnail }" title="Définir comme miniature">
                    {{ img.is_thumbnail ? '★' : '☆' }}
@@ -247,6 +247,7 @@
 import { ref, watch, onUnmounted } from 'vue'
 import { useToast } from '~/composables/useToast'
 import { useApi } from '~/composables/useApi'
+import { useStorageUrl } from '~/composables/useStorageUrl'
 
 const props = defineProps<{
   show: boolean
@@ -256,6 +257,7 @@ const props = defineProps<{
 
 const emit = defineEmits(['close', 'save', 'update-model'])
 const toast = useToast()
+const { getImageUrl } = useStorageUrl()
 
 const form = ref<any>({
   name: '',

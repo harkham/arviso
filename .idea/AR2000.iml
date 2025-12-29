@@ -159,6 +159,11 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/image" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/image-laravel" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/_laravel_idea" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/aws/aws-crt-php" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/aws/aws-sdk-php" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/league/flysystem-aws-s3-v3" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/mtdowling/jmespath.php" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/symfony/filesystem" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

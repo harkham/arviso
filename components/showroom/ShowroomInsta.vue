@@ -33,7 +33,7 @@
               <div class="w-full h-full rounded-full border-[3px] border-black overflow-hidden bg-neutral-800">
                 <img
                   v-if="showroom.company.logo"
-                  :src="`/storage/${showroom.company.logo}`"
+                  :src="showroom.company.logo"
                   :alt="`${showroom.company.name} logo`"
                   class="w-full h-full object-cover"
                 />
@@ -165,7 +165,7 @@
               />
               <ClientOnly v-else>
                 <model-viewer
-                  :src="`/storage/${model.file_path}`"
+                  :src="model.file_url"
                   disable-zoom
                   auto-rotate
                   interaction-prompt="none"
@@ -246,7 +246,7 @@
                       <!-- 3D Model Slide -->
                       <ClientOnly v-else-if="item.type === '3d'">
                         <model-viewer
-                          :src="`/storage/${selectedModel.file_path}`"
+                          :src="selectedModel.file_url"
                           ar
                           ar-modes="webxr scene-viewer quick-look"
                           camera-controls
@@ -310,7 +310,7 @@
                       <div class="w-full h-full rounded-full border-2 border-black overflow-hidden bg-neutral-800">
                         <img
                           v-if="showroom.company.logo"
-                          :src="`/storage/${showroom.company.logo}`"
+                          :src="showroom.company.logo"
                           :alt="`${showroom.company.name} logo`"
                           class="w-full h-full object-cover"
                         />
@@ -336,7 +336,7 @@
                     <div class="w-8 h-8 rounded-full flex-shrink-0 overflow-hidden bg-neutral-800">
                       <img
                         v-if="showroom.company.logo"
-                        :src="`/storage/${showroom.company.logo}`"
+                        :src="showroom.company.logo"
                         :alt="`${showroom.company.name} logo`"
                         class="w-full h-full object-cover"
                       />
@@ -449,7 +449,7 @@
                     <div class="w-full h-full rounded-full border-2 border-black overflow-hidden bg-neutral-800">
                       <img
                         v-if="showroom.company.logo"
-                        :src="`/storage/${showroom.company.logo}`"
+                        :src="showroom.company.logo"
                         :alt="`${showroom.company.name} logo`"
                         class="w-full h-full object-cover"
                       />
@@ -547,7 +547,7 @@ const mediaList = computed(() => {
     selectedModel.value.images.forEach((img: any) => {
       const url = img.file_path.startsWith('http')
         ? img.url
-        : `/storage/${img.file_path}`
+        : img.url
       list.push({ type: 'image', url })
     })
   }
@@ -563,10 +563,10 @@ const getThumbnailImage = (model: any) => {
 
   const thumbnail = model.images.find((i: any) => i.is_thumbnail)
   if (thumbnail) {
-    return `/storage/${thumbnail.file_path}`
+    return thumbnail.url
   }
 
-  return `/storage/${model.images[0].file_path}`
+  return model.images[0].url
 }
 
 const getCategoryInitials = (category: string) => {

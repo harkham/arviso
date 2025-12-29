@@ -7,7 +7,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      <img v-if="showroom.company.logo" :src="`/storage/${showroom.company.logo}`" alt="Logo" class="h-8 object-contain" />
+      <img v-if="showroom.company.logo" :src="showroom.company.logo" alt="Logo" class="h-8 object-contain" />
       <h1 v-else class="text-lg font-bold text-gray-900">{{ showroom.company.name }}</h1>
       <div class="w-10"></div>
     </div>
@@ -26,7 +26,7 @@
 
       <!-- Company Info -->
       <div class="p-6 border-b border-gray-100">
-        <img v-if="showroom.company.logo" :src="`/storage/${showroom.company.logo}`" alt="Logo" class="max-w-[140px] max-h-[70px] object-contain mb-3" />
+        <img v-if="showroom.company.logo" :src="showroom.company.logo" alt="Logo" class="max-w-[140px] max-h-[70px] object-contain mb-3" />
         <h1 v-else class="text-xl font-bold text-gray-900 mb-2">{{ showroom.company.name }}</h1>
         <p class="text-sm text-gray-600 leading-relaxed">{{ showroom.company.description }}</p>
       </div>
@@ -159,19 +159,19 @@
                   <div class="w-14 h-14 bg-gray-100 rounded-md overflow-hidden border border-gray-200 flex items-center justify-center">
                     <img
                        v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
-                       :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
+                       :src="model.images.find((i:any) => i.is_thumbnail).url"
                        class="w-full h-full object-cover"
                        alt=""
                     />
                     <img
                        v-else-if="model.images && model.images.length > 0"
-                       :src="`/storage/${model.images[0].file_path}`"
+                       :src="model.images[0].url"
                        class="w-full h-full object-cover"
                        alt=""
                     />
                     <ClientOnly v-else>
                       <model-viewer
-                        :src="`/storage/${model.file_path}`"
+                        :src="model.file_url"
                         disable-zoom
                         auto-rotate
                         class="w-full h-full pointer-events-none"
@@ -231,19 +231,19 @@
                 <div class="w-20 h-20 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
                   <img
                      v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
-                     :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
+                     :src="model.images.find((i:any) => i.is_thumbnail).url"
                      class="w-full h-full object-cover"
                      alt=""
                   />
                   <img
                      v-else-if="model.images && model.images.length > 0"
-                     :src="`/storage/${model.images[0].file_path}`"
+                     :src="model.images[0].url"
                      class="w-full h-full object-cover"
                      alt=""
                   />
                   <ClientOnly v-else>
                     <model-viewer
-                      :src="`/storage/${model.file_path}`"
+                      :src="model.file_url"
                       disable-zoom
                       auto-rotate
                       class="w-full h-full pointer-events-none"
@@ -316,19 +316,19 @@
             <div class="aspect-square bg-gray-100 relative overflow-hidden border-b border-gray-200">
               <img
                  v-if="model.images && model.images.find((i:any) => i.is_thumbnail)"
-                 :src="`/storage/${model.images.find((i:any) => i.is_thumbnail).file_path}`"
+                 :src="model.images.find((i:any) => i.is_thumbnail).url"
                  class="w-full h-full object-cover"
                  alt=""
               />
               <img
                  v-else-if="model.images && model.images.length > 0"
-                 :src="`/storage/${model.images[0].file_path}`"
+                 :src="model.images[0].url"
                  class="w-full h-full object-cover"
                  alt=""
               />
               <ClientOnly v-else>
                 <model-viewer
-                  :src="`/storage/${model.file_path}`"
+                  :src="model.file_url"
                   disable-zoom
                   auto-rotate
                   class="w-full h-full pointer-events-none"
@@ -417,7 +417,7 @@
               <img v-if="item.type === 'image'" :src="item.url" class="w-full h-full object-contain p-8" />
               <ClientOnly v-else-if="item.type === '3d'">
                 <model-viewer
-                  :src="`/storage/${activeModel.file_path}`"
+                  :src="activeModel.file_url"
                   ar
                   ar-modes="scene-viewer quick-look"
                   camera-controls
@@ -433,7 +433,7 @@
           <!-- Fallback 3D Viewer when no images -->
           <ClientOnly v-else>
             <model-viewer
-              :src="`/storage/${activeModel.file_path}`"
+              :src="activeModel.file_url"
               ar
               ar-modes="scene-viewer quick-look"
               camera-controls
@@ -681,7 +681,7 @@ const mediaList = computed(() => {
 
   if (activeModel.value.images && activeModel.value.images.length > 0) {
     activeModel.value.images.forEach((img: any) => {
-      const url = img.file_path.startsWith('http') ? img.url : `/storage/${img.file_path}`
+      const url = img.url
       list.push({ type: 'image', url: url })
     })
   }

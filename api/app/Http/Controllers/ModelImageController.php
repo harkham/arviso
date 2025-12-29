@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Storage;
 
 class ModelImageController extends Controller
 {
+    protected function storageDisk(): string
+    {
+        return config('filesystems.default');
+    }
     public function store(Request $request, $modelId, ImageService $imageService)
     {
         $model = auth()->user()->models3d()->findOrFail($modelId);
@@ -40,8 +44,8 @@ class ModelImageController extends Controller
             $query->where('user_id', auth()->id());
         })->findOrFail($id);
 
-        if (Storage::disk('public')->exists($image->file_path)) {
-            Storage::disk('public')->delete($image->file_path);
+        if (Storage::disk($this->storageDisk())->exists($image->file_path)) {
+            Storage::disk($this->storageDisk())->delete($image->file_path);
         }
         
         $wasThumbnail = $image->is_thumbnail;

@@ -50,7 +50,7 @@ class ShowroomController extends Controller
                 'requires_password' => true,
                 'company' => [
                     'name' => $user->company_name ?? $user->name,
-                    'logo' => $user->company_logo,
+                    'logo' => $user->company_logo_url,
                     'theme_color' => $user->theme_color ?? '#6366f1',
                 ]
             ]);
@@ -107,11 +107,11 @@ class ShowroomController extends Controller
         return response()->json([
             'company' => [
                 'name' => $user->company_name ?? $user->name,
-                'logo' => $user->company_logo,
+                'logo' => $user->company_logo_url,
                 'description' => $user->company_description,
                 'theme_color' => $user->theme_color ?? '#6366f1',
                 'plan' => $user->plan ?? 'free',
-                'banner' => $user->showroom_banner,
+                'banner' => $user->showroom_banner_url,
                 'showroom_theme' => $user->showroom_theme ?? 'grid',
                 'showroom_intro_enabled' => $user->showroom_intro_enabled ?? false,
                 'showroom_studio_enabled' => $user->showroom_studio_enabled ?? true,
