@@ -79,8 +79,8 @@ class Model3DController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'file' => 'nullable|file|mimes:glb,gltf,zip',
-            'file_usdz' => 'nullable|file|mimes:usdz,zip',
+            'file' => 'nullable|file|mimes:glb,gltf,zip|max:' . ($maxSizeMB * 1024),
+            'file_usdz' => 'nullable|file|mimes:usdz,zip|max:' . ($maxSizeMB * 1024),
         ]);
 
         // At least one file required
@@ -95,12 +95,26 @@ class Model3DController extends Controller
 
         // Handle GLB file
         if ($request->hasFile('file')) {
-            $data['file_path'] = $request->file('file')->store('models', 'public');
+            $file = $request->file('file');
+            // Additional security: verify MIME type
+            $allowedMimes = ['model/gltf-binary', 'model/gltf+json', 'application/zip', 'application/octet-stream'];
+            $mimeType = $file->getMimeType();
+            if (!in_array($mimeType, $allowedMimes) && !in_array($file->getClientOriginalExtension(), ['glb', 'gltf', 'zip'])) {
+                return response()->json(['error' => 'Type de fichier non autorisé'], 422);
+            }
+            $data['file_path'] = $file->store('models', 'public');
         }
 
         // Handle USDZ file
         if ($request->hasFile('file_usdz')) {
-            $data['usdz_path'] = $request->file('file_usdz')->store('models', 'public');
+            $file = $request->file('file_usdz');
+            // Additional security: verify MIME type
+            $allowedMimes = ['model/vnd.usdz+zip', 'application/zip', 'application/octet-stream'];
+            $mimeType = $file->getMimeType();
+            if (!in_array($mimeType, $allowedMimes) && !in_array($file->getClientOriginalExtension(), ['usdz', 'zip'])) {
+                return response()->json(['error' => 'Type de fichier non autorisé'], 422);
+            }
+            $data['usdz_path'] = $file->store('models', 'public');
         }
 
         $model = $user->models3d()->create($data);
@@ -346,13 +360,22 @@ class Model3DController extends Controller
 
         // Handle GLB file
         if ($request->hasFile('file')) {
-            if ($request->file('file')->getSize() > $maxSizeBytes) {
-                $fileSizeMB = round($request->file('file')->getSize() / 1024 / 1024, 1);
+            $file = $request->file('file');
+            
+            if ($file->getSize() > $maxSizeBytes) {
+                $fileSizeMB = round($file->getSize() / 1024 / 1024, 1);
                 return response()->json([
                     'error' => 'Fichier trop volumineux',
                     'message' => "Le fichier GLB ({$fileSizeMB} MB) dépasse la limite de {$maxSizeMB} MB pour votre plan.",
                     'upgrade' => true
                 ], 413);
+            }
+
+            // Additional security: verify MIME type
+            $allowedMimes = ['model/gltf-binary', 'model/gltf+json', 'application/zip', 'application/octet-stream'];
+            $mimeType = $file->getMimeType();
+            if (!in_array($mimeType, $allowedMimes) && !in_array($file->getClientOriginalExtension(), ['glb', 'gltf', 'zip'])) {
+                return response()->json(['error' => 'Type de fichier non autorisé'], 422);
             }
 
             // Delete old file if exists
@@ -361,19 +384,28 @@ class Model3DController extends Controller
             }
 
             // Store new file
-            $model->file_path = $request->file('file')->store('models', 'public');
+            $model->file_path = $file->store('models', 'public');
             $model->conversion_status = ''; // Reset conversion status
         }
 
         // Handle USDZ file
         if ($request->hasFile('file_usdz')) {
-            if ($request->file('file_usdz')->getSize() > $maxSizeBytes) {
-                $fileSizeMB = round($request->file('file_usdz')->getSize() / 1024 / 1024, 1);
+            $file = $request->file('file_usdz');
+            
+            if ($file->getSize() > $maxSizeBytes) {
+                $fileSizeMB = round($file->getSize() / 1024 / 1024, 1);
                 return response()->json([
                     'error' => 'Fichier trop volumineux',
                     'message' => "Le fichier USDZ ({$fileSizeMB} MB) dépasse la limite de {$maxSizeMB} MB pour votre plan.",
                     'upgrade' => true
                 ], 413);
+            }
+
+            // Additional security: verify MIME type
+            $allowedMimes = ['model/vnd.usdz+zip', 'application/zip', 'application/octet-stream'];
+            $mimeType = $file->getMimeType();
+            if (!in_array($mimeType, $allowedMimes) && !in_array($file->getClientOriginalExtension(), ['usdz', 'zip'])) {
+                return response()->json(['error' => 'Type de fichier non autorisé'], 422);
             }
 
             // Delete old file if exists
@@ -382,7 +414,7 @@ class Model3DController extends Controller
             }
 
             // Store new file
-            $model->usdz_path = $request->file('file_usdz')->store('models', 'public');
+            $model->usdz_path = $file->store('models', 'public');
             $model->conversion_status = ''; // Reset conversion status
         }
 

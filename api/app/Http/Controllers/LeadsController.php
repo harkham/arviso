@@ -36,10 +36,11 @@ class LeadsController extends Controller
             $product = Model3D::where('id', $validated['model_id'])
                 ->where('user_id', $user->id)
                 ->first();
-        }
 
-        if (!$product) {
-            return response()->json(['error' => 'Product not found'], 404);
+            // Only return error if model_id was provided but product not found
+            if (!$product) {
+                return response()->json(['error' => 'Product not found'], 404);
+            }
         }
 
         // Send email to showroom owner

@@ -90,10 +90,11 @@ class ShowroomController extends Controller
     private function getShowroomData(User $user, bool $verified = false)
     {
         // Get only public/featured models with collection and images
+        // Order: featured first, then public (using CASE for better SQL compatibility)
         $models = $user->models3d()
             ->with(['collection:id,name,color', 'images'])
             ->whereIn('visibility', ['public', 'featured'])
-            ->orderByRaw("FIELD(visibility, 'featured', 'public')")
+            ->orderByRaw("CASE WHEN visibility = 'featured' THEN 0 ELSE 1 END")
             ->get();
 
         // Get collections that have public models
