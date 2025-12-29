@@ -83,6 +83,23 @@ const noModels = computed(() => {
   }))
 })
 
+// Security - from translations with merge
+const securityData = [
+  { icon: '🛡️', color: '#10b981' },
+  { icon: '⏱️', color: '#f59e0b' },
+  { icon: '🔒', color: '#6366f1' },
+  { icon: '🔑', color: '#ec4899' }
+]
+
+const securityItems = computed(() => {
+  const list = tm('home.security.items') as any[]
+  return (list || []).map((item, index) => ({
+    title: rt(item.title),
+    description: rt(item.description),
+    ...securityData[index]
+  }))
+})
+
 // FAQ - from translations with open state
 const faqsData = computed(() => {
   const list = tm('home.faq.items') as any[]
@@ -209,6 +226,39 @@ const toggleFaq = (index: number) => {
               <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform group-hover:scale-110" :style="{ background: `${feature.color}20`, color: feature.color }">{{ feature.icon }}</div>
               <h3 class="text-xl font-bold mb-3 text-white">{{ feature.title }}</h3>
               <p class="text-slate-400 leading-relaxed">{{ feature.description }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Security Section -->
+      <section class="py-32 relative overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none">
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-emerald-500/5 rounded-full blur-[120px]"></div>
+        </div>
+        
+        <div class="max-w-[1200px] mx-auto px-5 relative z-10">
+          <div class="text-center mb-20">
+             <span class="inline-block px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-full text-sm text-emerald-400 mb-6 font-medium">Protection Maximale</span>
+            <h2 class="text-4xl font-bold mb-4 text-white">
+              {{ $t('home.security.title') }} 
+              <span class="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">{{ $t('home.security.titleHighlight') }}</span>
+            </h2>
+            <p class="text-lg text-slate-400 max-w-2xl mx-auto">{{ $t('home.security.subtitle') }}</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div v-for="item in securityItems" :key="item.title" class="flex gap-6 p-8 rounded-3xl bg-slate-800/30 border border-white/5 hover:bg-slate-800/50 hover:border-emerald-500/30 transition-all group">
+              <div class="w-16 h-16 rounded-2xl flex-shrink-0 flex items-center justify-center text-3xl bg-slate-900 border border-white/10 group-hover:scale-110 transition-transform shadow-lg shadow-black/20" :style="{ color: item.color }">
+                {{ item.icon }}
+              </div>
+              <div>
+                <h3 class="text-xl font-bold mb-3 text-white flex items-center gap-3">
+                  {{ item.title }}
+                  <span v-if="item.icon === '⏱️'" class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/20">Nouveau</span>
+                </h3>
+                <p class="text-slate-400 leading-relaxed">{{ item.description }}</p>
+              </div>
             </div>
           </div>
         </div>
