@@ -107,29 +107,25 @@
             }
         ],
         "security": {
-            "title": "Sécurité de Grade",
-            "titleHighlight": "Entreprise",
-            "subtitle": "Vos actifs 3D sont précieux. Nous les protégeons avec les meilleures technologies du marché.",
+            "title": "Infrastructure Cloud",
+            "titleHighlight": "Globale",
+            "subtitle": "Une distribution mondiale ultra-rapide et sécurisée, propulsée par le réseau Edge de Cloudflare.",
             "items": [
                 {
-                    "title": "Contrôle de Domaine",
-                    "description": "Limitez l'affichage de vos modèles à vos propres sites web (Whitelist)."
+                    "title": "Réseau Edge Mondial",
+                    "description": "Vos modèles sont distribués via +300 points de présence pour un chargement instantané partout."
                 },
                 {
-                    "title": "URLs Signées",
-                    "description": "Les liens expirent après 5-15 min, empêchant le partage non autorisé de vos fichiers sources."
+                    "title": "Protection Anti-Vol",
+                    "description": "Liens signés temporaires (expirent en 5 min) empêchant le téléchargement direct des fichiers."
                 },
                 {
-                    "title": "Stockage Cloud & CDN",
-                    "description": "Vos fichiers ne sont pas stockés localement mais distribués mondialement par Cloudflare R2 (99.9% uptime)."
+                    "title": "Contrôle d'Accès",
+                    "description": "Verrouillage par nom de domaine (Whitelist) : vos widgets ne fonctionnent que chez vous."
                 },
                 {
-                    "title": "Chiffrement SSL",
-                    "description": "Toutes les données transitent par des canaux sécurisés HTTPS avec chiffrement TLS 1.3."
-                },
-                {
-                    "title": "Accès Privé",
-                    "description": "Protégez vos showrooms sensibles via des liens secrets et mots de passe."
+                    "title": "Sécurité Défensive",
+                    "description": "Infrastructure protégée contre les attaques DDoS et filtrage WAF Enterprise."
                 }
             ]
         },

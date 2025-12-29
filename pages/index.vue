@@ -85,11 +85,10 @@ const noModels = computed(() => {
 
 // Security - from translations with merge
 const securityData = [
-  { icon: '🛡️', color: '#10b981' },
+  { icon: '🌍', color: '#3b82f6' },
   { icon: '⏱️', color: '#f59e0b' },
-  { icon: '☁️', color: '#3b82f6' },
   { icon: '🔒', color: '#6366f1' },
-  { icon: '🔑', color: '#ec4899' }
+  { icon: '🛡️', color: '#10b981' }
 ]
 
 const securityItems = computed(() => {
@@ -245,7 +244,16 @@ const toggleFaq = (index: number) => {
               {{ $t('home.security.title') }} 
               <span class="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">{{ $t('home.security.titleHighlight') }}</span>
             </h2>
-            <p class="text-lg text-slate-400 max-w-2xl mx-auto">{{ $t('home.security.subtitle') }}</p>
+            <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-8">{{ $t('home.security.subtitle') }}</p>
+            
+            <!-- Cloudflare Badge -->
+            <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-xl bg-[#F38020]/10 border border-[#F38020]/20 text-[#F38020]">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                <path d="M19.32 8.7a4.9 4.9 0 00-7.3-3.6 5 5 0 00-2 4 4 4 0 00-3.5 1.5 4 4 0 00.5 5.4H19a5 5 0 00.32-7.3zM15.5 6a3.5 3.5 0 011 6.8V13h2a3.5 3.5 0 010 7H7.7a2.5 2.5 0 010-5h.5a3.5 3.5 0 010-7h.6a2.5 2.5 0 014.2-1.7l1.1 1.2.6-1A3.5 3.5 0 0115.5 6z"/>
+                <path d="M9.85 10.5h.03l.6 1 1.1-1.2h.02a2.5 2.5 0 014.2 1.7 3.5 3.5 0 01-1.2 2.6l-.6 1h-7.6l-.6-1a3.5 3.5 0 01-1.2-2.6 2.5 2.5 0 014.2-1.7h.03z" fill="none"/>
+              </svg>
+              <span class="font-bold">Secured by Cloudflare</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">

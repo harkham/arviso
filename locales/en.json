@@ -107,29 +107,25 @@
             }
         ],
         "security": {
-            "title": "Enterprise Grade",
-            "titleHighlight": "Security",
-            "subtitle": "Your 3D assets are valuable. We protect them with industry-leading technology.",
+            "title": "Global Cloud",
+            "titleHighlight": "Infrastructure",
+            "subtitle": "Ultra-fast and secure global distribution, powered by Cloudflare's Edge Network.",
             "items": [
                 {
-                    "title": "Domain Control",
-                    "description": "Restrict where your models can be embedded (Domain Whitelisting)."
+                    "title": "Global Edge Network",
+                    "description": "Your models are distributed via 300+ points of presence for instant loading anywhere in the world."
                 },
                 {
-                    "title": "Signed URLs",
-                    "description": "Links expire after 5-15 min, preventing unauthorized sharing or hotlinking."
+                    "title": "Anti-Theft Protection",
+                    "description": "Temporary signed links (expire in 5 min) prevent direct file downloads."
                 },
                 {
-                    "title": "Cloud Storage & CDN",
-                    "description": "Files are distributed globally via Cloudflare R2 (99.9% uptime), ensuring lightning-fast loading speeds."
+                    "title": "Access Control",
+                    "description": "Domain locking (Whitelist): your widgets only work on your websites."
                 },
                 {
-                    "title": "SSL Encryption",
-                    "description": "All data is transmitted via secure HTTPS channels with TLS 1.3 encryption."
-                },
-                {
-                    "title": "Private Access",
-                    "description": "Protect your sensitive showrooms with private links and password protection."
+                    "title": "Defensive Security",
+                    "description": "Infrastructure protected against DDoS attacks and Enterprise WAF filtering."
                 }
             ]
         },
