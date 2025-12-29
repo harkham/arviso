@@ -22,6 +22,8 @@ class UserProfileController extends Controller
             'company_name' => 'nullable|string|max:255',
             'company_description' => 'nullable|string',
             'company_logo' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'allowed_embed_domains' => 'nullable|array',
+            'allowed_embed_domains.*' => 'string|max:255',
         ]);
 
         // Handle logo file upload with compression

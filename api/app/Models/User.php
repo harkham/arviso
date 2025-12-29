@@ -43,6 +43,7 @@ class User extends Authenticatable implements JWTSubject
         'showroom_studio_enabled',
         'showroom_contact_enabled',
         'showroom_contact_email',
+        'allowed_embed_domains',
     ];
 
     /**
@@ -80,6 +81,7 @@ class User extends Authenticatable implements JWTSubject
             'showroom_intro_enabled' => 'boolean',
             'showroom_studio_enabled' => 'boolean',
             'showroom_contact_enabled' => 'boolean',
+            'allowed_embed_domains' => 'array',
         ];
     }
 

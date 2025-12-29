@@ -45,7 +45,7 @@ class Model3D extends Model
         'usdz_url',
     ];
 
-    protected function storageDisk(): string
+    public function storageDisk(): string
     {
         return config('filesystems.default');
     }
