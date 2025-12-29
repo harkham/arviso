@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'stripe/*',
         ]);
         
+        // Custom CORS handling for dynamic custom domains
+        $middleware->append(\App\Http\Middleware\HandleCors::class);
+        
         // Return JSON for unauthenticated API requests
         $middleware->redirectGuestsTo(function (Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {

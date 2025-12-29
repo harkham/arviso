@@ -19,6 +19,8 @@ return [
 
     'allowed_methods' => ['*'],
 
+    // Static allowed origins (from .env)
+    // Custom domains are handled dynamically in HandleCors middleware
     'allowed_origins' => env('CORS_ALLOWED_ORIGINS', '*') !== '*' 
         ? explode(',', env('CORS_ALLOWED_ORIGINS', '*'))
         : ['*'],
