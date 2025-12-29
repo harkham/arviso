@@ -120,6 +120,10 @@
                     "description": "Les liens expirent après 5-15 min, empêchant le partage non autorisé de vos fichiers sources."
                 },
                 {
+                    "title": "Stockage Cloud & CDN",
+                    "description": "Vos fichiers ne sont pas stockés localement mais distribués mondialement par Cloudflare R2 (99.9% uptime)."
+                },
+                {
                     "title": "Chiffrement SSL",
                     "description": "Toutes les données transitent par des canaux sécurisés HTTPS avec chiffrement TLS 1.3."
                 },

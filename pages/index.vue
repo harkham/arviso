@@ -87,6 +87,7 @@ const noModels = computed(() => {
 const securityData = [
   { icon: '🛡️', color: '#10b981' },
   { icon: '⏱️', color: '#f59e0b' },
+  { icon: '☁️', color: '#3b82f6' },
   { icon: '🔒', color: '#6366f1' },
   { icon: '🔑', color: '#ec4899' }
 ]
