@@ -201,11 +201,8 @@ onUnmounted(() => {
                                  <div class="absolute bottom-[-1px] right-[-1px] w-6 h-6 border-b-2 border-r-2 border-white rounded-br-[10px]"></div>
                                  
                                  <!-- The Wireframe Cube -->
-                                 <div class="relative w-32 h-32 transform-style-3d animate-spin-scan">
-                                     <div v-for="face in ['front', 'back', 'right', 'left', 'top', 'bottom']" :key="face"
-                                          class="absolute inset-0 border border-green-500/40 bg-green-500/5 box-shadow-glow"
-                                          :class="face"></div>
-                                 </div>
+                                 <!-- Artifact Removed -->
+                                 <div class="absolute inset-0 border border-white/10 rounded-[40px]"></div>
                              </div>
 
                              <div class="mt-8 flex flex-col items-center gap-2">

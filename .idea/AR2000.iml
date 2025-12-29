@@ -158,6 +158,7 @@
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/gif" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/image" />
       <excludeFolder url="file://$MODULE_DIR$/api/vendor/intervention/image-laravel" />
+      <excludeFolder url="file://$MODULE_DIR$/api/vendor/_laravel_idea" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

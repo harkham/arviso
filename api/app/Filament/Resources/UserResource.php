@@ -50,10 +50,14 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('id')
+                    ->label('ID')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('name')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('email')
-                    ->searchable(),
+                    ->searchable()
+                    ->copyable(),
                 Tables\Columns\TextColumn::make('plan')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
@@ -62,22 +66,71 @@ class UserResource extends Resource
                         'enterprise' => 'success',
                         default => 'gray',
                     }),
+                Tables\Columns\TextColumn::make('models_quota')
+                    ->label('Modèles')
+                    ->getStateUsing(function ($record) {
+                        $usage = $record->getUsage();
+                        $limit = $usage['models']['limit'] === -1 ? '∞' : $usage['models']['limit'];
+                        return $usage['models']['used'] . ' / ' . $limit;
+                    })
+                    ->badge()
+                    ->color(function ($record) {
+                        $usage = $record->getUsage();
+                        if ($usage['models']['limit'] === -1) return 'success';
+                        $percentage = $usage['models']['used'] / max(1, $usage['models']['limit']);
+                        return $percentage >= 1 ? 'danger' : ($percentage >= 0.8 ? 'warning' : 'success');
+                    }),
+                Tables\Columns\TextColumn::make('collections_quota')
+                    ->label('Collections')
+                    ->getStateUsing(function ($record) {
+                        $usage = $record->getUsage();
+                        $limit = $usage['collections']['limit'] === -1 ? '∞' : $usage['collections']['limit'];
+                        return $usage['collections']['used'] . ' / ' . $limit;
+                    })
+                    ->badge()
+                    ->color(function ($record) {
+                        $usage = $record->getUsage();
+                        if ($usage['collections']['limit'] === -1) return 'success';
+                        $percentage = $usage['collections']['used'] / max(1, $usage['collections']['limit']);
+                        return $percentage >= 1 ? 'danger' : ($percentage >= 0.8 ? 'warning' : 'success');
+                    }),
+                Tables\Columns\TextColumn::make('views_quota')
+                    ->label('Vues/mois')
+                    ->getStateUsing(function ($record) {
+                        $usage = $record->getUsage();
+                        $limit = $usage['views']['limit'] === -1 ? '∞' : $usage['views']['limit'];
+                        return $usage['views']['used'] . ' / ' . $limit;
+                    })
+                    ->badge()
+                    ->color(function ($record) {
+                        $usage = $record->getUsage();
+                        if ($usage['views']['limit'] === -1) return 'success';
+                        $percentage = $usage['views']['used'] / max(1, $usage['views']['limit']);
+                        return $percentage >= 1 ? 'danger' : ($percentage >= 0.8 ? 'warning' : 'success');
+                    }),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Inscrit le')
+                    ->dateTime('d/m/Y')
+                    ->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('plan')
+                    ->options([
+                        'free' => 'Free',
+                        'pro' => 'Pro',
+                        'enterprise' => 'Enterprise',
+                    ]),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array

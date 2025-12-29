@@ -23,23 +23,32 @@ class Model3DResource extends Resource
     {
         return $form
             ->schema([
+                // User: Only selectable on create, read-only on edit
                 Forms\Components\Select::make('user_id')
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'email')
+                    ->label('Propriétaire')
                     ->required()
-                    ->searchable(),
+                    ->searchable()
+                    ->preload()
+                    ->disabled(fn ($record) => $record !== null) // Disabled on edit
+                    ->helperText(fn ($record) => $record !== null ? 'Le propriétaire ne peut pas être modifié' : null),
+                    
                 Forms\Components\TextInput::make('name')
+                    ->label('Nom du modèle')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\Textarea::make('description'),
+                Forms\Components\Textarea::make('description')
+                    ->label('Description'),
                 Forms\Components\FileUpload::make('file_path')
-                    ->label('3D File (.glb, .gltf)')
+                    ->label('Fichier 3D (.glb, .gltf)')
                     ->directory('models')
                     ->required(),
-                Forms\Components\SELECT::make('visibility')
+                Forms\Components\Select::make('visibility')
+                    ->label('Visibilité')
                     ->options([
-                        'private' => 'Private',
+                        'private' => 'Privé',
                         'public' => 'Public',
-                        'featured' => 'Featured',
+                        'featured' => 'Mis en avant',
                     ])
                     ->required(),
             ]);
@@ -49,11 +58,21 @@ class Model3DResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\TextColumn::make('id')
+                    ->label('ID')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('Owner')
                     ->sortable()
                     ->searchable(),
+                Tables\Columns\TextColumn::make('user.email')
+                    ->label('Email')
+                    ->sortable()
+                    ->searchable()
+                    ->copyable()
+                    ->copyMessage('Email copié'),
                 Tables\Columns\TextColumn::make('name')
+                    ->label('Model Name')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('visibility')
                     ->badge()
@@ -63,22 +82,38 @@ class Model3DResource extends Resource
                         'featured' => 'warning',
                         default => 'gray',
                     }),
+                Tables\Columns\TextColumn::make('conversion_status')
+                    ->label('Status')
+                    ->badge()
+                    ->color(fn (?string $state): string => match ($state) {
+                        'completed' => 'success',
+                        'pending' => 'warning',
+                        'processing' => 'info',
+                        'failed' => 'danger',
+                        default => 'gray',
+                    }),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('user_id')
+                    ->label('Filtrer par utilisateur')
+                    ->relationship('user', 'email')
+                    ->searchable()
+                    ->preload(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\ViewAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array
